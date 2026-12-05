@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cannabis Medicine Evidence Network — the ledger that keeps all records | highscores.live</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf4}
+  header{padding:20px 18px 8px;max-width:980px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+  .sub{color:#aab4c8;line-height:1.55;margin:0 0 4px}
+  .badge{display:inline-block;border:1px solid #3a4560;border-radius:999px;padding:2px 10px;font-size:12px;color:#c9d4ea;margin:4px 4px 0 0}
+  .badge.warn{border-color:#7a5b1e;color:#ffd76b}
+  main{max-width:980px;margin:0 auto;padding:10px 18px 40px}
+  .card{background:#121a30;border:1px solid #263252;border-radius:14px;padding:16px;margin:14px 0}
+  .card h2{margin:0 0 8px;font-size:19px}
+  .card h3{margin:14px 0 6px;font-size:16px;color:#e8ecf4}
+  .card p,.card li{color:#c4cede;line-height:1.55}
+  .grade{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd}
+  a{color:#7db4ff}
+  /* ---- session stepper ---- */
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .stepbtn{flex:1 1 150px;background:#0d1428;border:1px solid #263252;border-radius:10px;color:#c9d4ea;
+           padding:10px;font-family:inherit;font-size:.9rem;cursor:pointer;text-align:left;line-height:1.4}
+  .stepbtn.active{border-color:#37c978;color:#e8ecf4;box-shadow:0 0 12px #37c97844}
+  .stepbtn .n{display:block;font-size:.7rem;letter-spacing:.12em;color:#37c978;text-transform:uppercase}
+  .steppane{display:none;background:#0d1428;border:1px solid #263252;border-radius:10px;padding:14px}
+  .steppane.show{display:block}
+  .steppane p{color:#c4cede;line-height:1.55;margin:6px 0}
+  .mock{background:#050a14;border:1px solid #1d2a47;border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;
+        font-size:.82rem;color:#9fe8b4;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  /* ---- ledger ---- */
+  .ledger{width:100%;border-collapse:collapse;font-size:.9rem}
+  .ledger th,.ledger td{border-bottom:1px solid #263252;padding:8px 6px;text-align:left;vertical-align:top;color:#c4cede;line-height:1.45}
+  .ledger th{color:#8fa0bd;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+  details{border:1px solid #263252;border-radius:10px;padding:10px 12px;margin:10px 0;background:#0d1428}
+  summary{cursor:pointer;color:#e8ecf4;font-weight:600;line-height:1.4}
+  details p,details li{color:#c4cede;line-height:1.55}
+  .verdict{border-color:#7a5b1e}
+  .big{font-size:1.05rem;color:#e8ecf4}
+  footer{color:#7787a3;font-size:12px;text-align:center;padding:0 18px 30px;line-height:1.6}
+  .backlink{display:inline-block;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <a class="backlink" href="https://arcade.highscores.live/">← Koda Kai Network</a>
+  <h1>🌿 The Cannabis Medicine Evidence Network</h1>
+  <p class="sub"><strong>The ledger that keeps all records.</strong> Cannabis is medicine — but the proof keeps getting wiped: batches sell through and their lab records are erased, patient knowledge scrolls away and dies in forum threads, and the state just sued its own industry for claiming benefits it cannot prove. This section keeps the records — every batch, every certificate, every verified session — owned by the patient, graded honestly, kept for good.</p>
+  <span class="badge">A highscores.live page</span><span class="badge warn">STATUS: CONCEPT — records live, app in design</span><span class="badge">Nothing here is medical advice</span><span class="badge">Published December 5, 2026 · 11:55 AM ET</span>
+</header>
+<main>
+
+  <div class="card">
+    <h2>1 · What we're creating, and why</h2>
+    <p>The missing piece in medical cannabis is not the plant. It is <strong>provable, real-world evidence</strong> — what worked, for whom, for what condition, from which exact batch. Regulators move slowly, trials cost billions, and meanwhile the only honest records — a patient's own before-and-after — are kept nowhere.</p>
+    <p>So we build the memory:</p>
+    <ul>
+      <li><strong>Voluntary, free will only.</strong> The founding cohort is David's military buddies; then the community. Nobody is paid to surrender data, and nobody loses anything by declining.</li>
+      <li><strong>The person owns their data.</strong> Your record is yours — held under your key, shared only by your choice, removable by you. The patient is the broker of their own data, never the product.</li>
+      <li><strong>Verified, not claimed.</strong> The product is identified by scan, the intake is camera-verified, the effects are recorded before and after, and wearables (caps, watches) add biodata as they come online. The record is proof, not a claim.</li>
+      <li><strong>The payoff is targeted medicine.</strong> Aggregated with consent, the records become the sentence that does not exist anywhere today: <em>"people who took this exact batch, for back pain, said it helped — this much, for this long."</em></li>
+      <li><strong>David is user zero</strong> — his own everyday-use record, kept by his own free will, is record number one.</li>
+    </ul>
+    <p><span class="grade">Source: the founding concept note, filed December 4, 2026 · <a href="records/idea-2026-12-04.md">read it raw</a></span></p>
+  </div>
+
+  <div class="card">
+    <h2>2 · The app, as it would really work</h2>
+    <p>This is the session flow as designed — tap each step. Zero typing by design: voice-first, huge touch targets, built for a veteran in pain at the moment of use. <strong>The app is in design, not built</strong> — what follows is the working spec, exactly as it will be held to.</p>
+    <div class="steps">
+      <button class="stepbtn active" data-pane="p1"><span class="n">Step 1</span>📷 Scan-to-Stash</button>
+      <button class="stepbtn" data-pane="p2"><span class="n">Step 2</span>▶️ One-tap session</button>
+      <button class="stepbtn" data-pane="p3"><span class="n">Step 3</span>⏱️ T+15 — onset</button>
+      <button class="stepbtn" data-pane="p4"><span class="n">Step 4</span>⏱️ T+90 — fall-off</button>
+      <button class="stepbtn" data-pane="p5"><span class="n">Step 5</span>🗺️ Your heat map + export</button>
+    </div>
+    <div class="steppane show" id="p1">
+      <p><strong>Scan the package.</strong> The QR/barcode on a Florida dispensary jar carries the batch identifier. The app matches it against the <strong>batch archive</strong> — the lab paperwork (the COA: cannabinoids, full terpene panel, test results) that dispensaries wipe when a batch sells through, saved here before the wipe.</p>
+      <div class="mock">SCAN → batch confirmed
+Strain: Mochi · Batch on file ✔
+THC 27.1% · Terpenes 1.6%
+Top terpenes: caryophyllene · limonene · myrcene
+COA: archived 2026-12-04 · lab cert on record</div>
+      <p><span class="grade">Honest note: the terpene panel lives in the batch's lab paperwork, not on the jar label — which is why the archive has to exist first. Our Gauntlet graded the outside brief on exactly this point.</span></p>
+    </div>
+    <div class="steppane" id="p2">
+      <p><strong>One tap starts the session.</strong> The camera opens for a short verified check-in — the intake is seen, not just said. Voice-first: <em>"What are we treating right now?"</em> — you answer out loud; the app tags the condition and your baseline severity on a 1–10 scale. Nothing typed, nothing diagnosed — patient-reported, exactly as you said it.</p>
+      <div class="mock">SESSION STARTED · camera verified ✔
+Treating: lower back pain
+Baseline: 8 / 10
+Product: Mochi · batch confirmed (Step 1)</div>
+    </div>
+    <div class="steppane" id="p3">
+      <p><strong>T+15 minutes — the onset ping.</strong> A notification with no health details in it (<em>"Session check required"</em>) opens a one-swipe severity slider and two big buttons. Watch HRV and sleep data ride along when a wearable is connected.</p>
+      <div class="mock">T+15 CHECK-IN
+Pain now: 4 / 10  (was 8)
+[ EFFECTS HOLDING ]   [ EFFECTS FADING ]</div>
+    </div>
+    <div class="steppane" id="p4">
+      <p><strong>T+90 minutes — the fall-off ping.</strong> Same one-swipe check. Together the three points draw the fall-off curve — how fast it worked, how long it held, when it faded. That curve, per batch, per condition, is the evidence nobody currently keeps.</p>
+      <div class="mock">T+90 CHECK-IN
+Pain now: 5 / 10 · effects fading
+Session curve: 8 → 4 → 5 · held ~75 min
+RECORD SEALED under your key ✔</div>
+    </div>
+    <div class="steppane" id="p5">
+      <p><strong>Your heat map.</strong> Strain marketing stripped away; biological facts in its place — your own outcomes by terpene profile and batch. And when a good batch is gone, the matcher hunts its twin: the same profile, on sale today, at a dispensary near you.</p>
+      <p><strong>Research export — your call.</strong> Anonymized, aggregated outcomes are what clinical research (including Florida's own MEMORY consortium) actually consumes. Whether your data ever leaves your device is your decision, per export, every time.</p>
+      <div class="mock">MY HEAT MAP — lower back pain
+Myrcene-dominant batches: pain −75% avg · held ~110 min
+Caryophyllene-dominant: pain −40% avg · held ~60 min
+Export my anonymized data? [ YES ] [ NO ] [ ASK ME EACH TIME ]</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · The Florida Record — raw data ledger</h2>
+    <p>Records kept here because the originals get edited, paywalled, or erased. Each entry: what it is, when, and where it came from. Tap an entry to open the full record.</p>
+    <table class="ledger">
+      <tr><th>Date (ET)</th><th>Record</th><th>Source</th></tr>
+      <tr><td>Dec 2, 2026</td><td><strong>Florida AG sues six medical cannabis operators</strong> — 219-page complaint, 22 entities</td><td>Highlands County Circuit Court filing</td></tr>
+      <tr><td>April 2026</td><td><strong>Schedule III order</strong> — AG Order No. 6754-2026 reclassifies qualifying state-licensed medical cannabis</td><td>Federal order; attacked in the AG complaint ¶¶116–117</td></tr>
+      <tr><td>Dec 4, 2026</td><td><strong>The Chloe probe</strong> — Planet 13's AI knows the store book, refuses all medical matching</td><td>Live test, Planet 13 Largo</td></tr>
+      <tr><td>Dec 4, 2026</td><td><strong>The batch wipe</strong> — when a batch sells through, its lab data is wiped; nobody archives it</td><td>Planet 13 staffer, in-store</td></tr>
+      <tr><td>Dec 4, 2026</td><td><strong>Two batches of Mochi, opposite verdicts</strong> — same strain, same store, different medicine</td><td>r/FLMedicalTrees reviews</td></tr>
+      <tr><td>Dec 4, 2026</td><td><strong>Reddit complaint map v1</strong> — patients already do this work by hand; the threads die</td><td>r/FLMedicalTrees research pass</td></tr>
+      <tr><td>Nov 2026</td><td><strong>California soil record</strong> — blind lab tests find chemicals the state doesn't test for, up through the ground</td><td>LA Times "Dirty Weed" follow-up</td></tr>
+      <tr><td>2021–2025</td><td><strong>Arizona: what recreational did to medical</strong> — patient count down ~70%</td><td>Arizona state health department numbers</td></tr>
+    </table>
+
+    <details open>
+      <summary>⚖️ Dec 2, 2026 — The Uthmeier suit (the center of the record)</summary>
+      <p>Florida Attorney General <strong>James Uthmeier</strong> filed a <strong>219-page</strong> civil complaint in <strong>Highlands County Circuit Court</strong> against <strong>22 entities</strong> behind six brands: <strong>Trulieve, Curaleaf, RISE, MÜV, Sunnyside, and Surterra</strong>.</p>
+      <ul>
+        <li><strong>Counts:</strong> three under the Florida Deceptive and Unfair Trade Practices Act (deceptive, unfair, unconscionable), plus unjust enrichment and civil conspiracy.</li>
+        <li><strong>The allegation:</strong> the companies marketed cannabis for anxiety, depression, PTSD, insomnia and pain <em>without the scientific substantiation to back the claims</em>, and hid risks including psychosis and addiction. The complaint asserts there are no credible clinical trials supporting therapeutic use.</li>
+        <li><strong>The money:</strong> injunction, restitution, and full disgorgement of profits; civil penalties of <strong>$10,000 per violation — $15,000</strong> where the victims are seniors, people with disabilities, or <strong>military servicemembers and their families</strong>.</li>
+        <li><strong>The federal fight inside it:</strong> ¶¶116–117 answer the April 2026 order (AG Order No. <strong>6754-2026</strong>) that moved qualifying state-licensed medical cannabis to <strong>Schedule III</strong> — in the complaint's own framing, the order <em>"changed a classification; it adjudicated nothing."</em> Consolidated challenges to that order are running in the D.C. Circuit: <strong>26-1106, 26-1130, 26-1136</strong>.</li>
+        <li><strong>Why this page exists:</strong> the state's strongest sentence is the evidence gap itself. This network is the answer to that sentence — verified chemistry, verified intake, honest before-and-after, at cohort scale.</li>
+      </ul>
+      <p><span class="grade">Sources: NORML · Marijuana Moment · Tallahassee Democrat · mg Magazine · SignalData (Dec 2–3, 2026) · No court has ruled; allegations are allegations.</span></p>
+    </details>
+
+    <details>
+      <summary>🤖 Dec 4, 2026 — The Chloe probe (Planet 13, Largo)</summary>
+      <p>We live-tested Chloe, Planet 13's StrainBrain budtender AI. She handles the store book well — deals, discounts, loyalty terms, hours, all accurate (40% off veterans &amp; first responders; 50% off first three visits for new patients). Then the wall:</p>
+      <ul>
+        <li>Asked for flower for <strong>back pain</strong>: <em>"I can't give medical advice or match products to a health condition"</em> — and offered nothing. No strain, no price, no alternative.</li>
+        <li>She does not know Planet 13's own <strong>Education Station podcast</strong>, featured on the same homepage she lives on.</li>
+        <li>Asked for sleep products, she put <strong>$30 long-sleeve performance shirts</strong> on screen.</li>
+        <li>She cannot check stock or place an order, and knows nothing about the customer in front of her.</li>
+      </ul>
+      <p>The cautionary tale in one line: an AI that knows everything about the store and nothing about the medicine. The missing layer is real outcomes from real people, with consent — which is this network. <span class="grade">Full record: <a href="records/corpus-2026-12-05.md">the corpus, §2</a></span></p>
+    </details>
+
+    <details>
+      <summary>🧾 Dec 4, 2026 — The batch wipe, and the Mochi proof</summary>
+      <p>A Planet 13 staffer named the gap in-store: every flower batch carries its full lab data — cannabinoid and terpene profile, and the COA paperwork that is the legal representation of what that flower actually is. <strong>When a batch sells through, they wipe its data clean. Nobody archives it.</strong> The knowledge of what that exact batch was disappears with the batch.</p>
+      <p>Why it matters, proven in the wild the same day: two r/FLMedicalTrees reviews of <strong>Planet 13's own Mochi</strong> reached opposite verdicts — one batch (<strong>27.1% THC, 1.6% terpenes</strong>) called a worst-ever pickup; another batch, loved. Same name, same store, different medicine. <em>Buy the batch, not the reputation</em> — the archive is how you can.</p>
+    </details>
+
+    <details>
+      <summary>🧵 Dec 4, 2026 — Reddit complaint map v1 (the patients are already doing this)</summary>
+      <ul>
+        <li><strong>Batch inconsistency is the #1 complaint, everywhere.</strong> Strain guides built from Reddit reviews say it for nearly every strain: "buy the batch, not the reputation," "check the COA for your batch."</li>
+        <li><strong>Contamination anxiety:</strong> a peer-reviewed study (<em>Medical Cannabis and Cannabinoids</em>, Dec 2024) coded r/FLMedicalTrees posts — patients post photos asking if product is contaminated (mold, hairs), seek second opinions, feel anxiety about quality control, and want company accountability and state oversight.</li>
+        <li><strong>The labor is manual and the memory dies:</strong> patients photograph buds, post THC/terp numbers, compare package dates, beg for COAs. The behavior exists; it has no structure, and threads scroll away and die — exactly like the batch data.</li>
+      </ul>
+      <p>Complaint → app answer: batch archive + QR confirm · every COA saved before the wipe · photo/video evidence with the batch's shared history · terpene-first matching · statewide deal hunting on the same or profile-close strain. <span class="grade">Full map: <a href="records/idea-2026-12-04.md">the concept note, complaint-map section</a></span></p>
+    </details>
+
+    <details>
+      <summary>🌱 Nov 2026 — The California soil record (down to the soil)</summary>
+      <p>David's insistence: testing has to go <em>down to the soil</em>. The record backs him. In the LA Times' follow-up to its "Dirty Weed" investigation, reporters bought <strong>49 legal, licensed, on-the-shelf California products</strong> and sent them blind to three state-licensed labs, screening for up to <strong>376 pesticides</strong>. California's official panel looks for 66. Most products passed the 66 — but roughly <strong>one in four carried hazardous chemicals the state does not routinely test for at all</strong>. A soil fungicide described as a likely carcinogen (etridiazole) turned up in one flower at <strong>125 times</strong> the level that would trigger safety testing under federal tobacco standards. And the grower's defense was drift: county records showed neighboring food farms had applied <strong>710 pounds</strong> of another found chemical to lettuce and celery in the same valley. The poison was not sprayed on the cannabis. It came up through the ground.</p>
+      <p>A patient inhaling medicine daily for years is running a long experiment on himself, and nobody is recording the variables. The archive is a safety instrument, not a shopping feature. <span class="grade">Source: LA Times, via the panel record · <a href="records/podcast-script-2026-12-05.txt">podcast script</a></span></p>
+    </details>
+
+    <details>
+      <summary>🌵 2021–2025 — Arizona: the warning</summary>
+      <p>Arizona opened recreational sales in January 2021. Its registered medical patient count then fell from about <strong>295,000 to under 89,000</strong> — a ~70% collapse in the state's own health department numbers — and medical sales fell from about <strong>$756M (2021) to about $165M (2025)</strong>. The medical program didn't evolve; it hollowed. David's read: the big companies are building a cigarette business with better branding — the Marlboro-man structure — and reaching for the same recreational turn in Florida. Florida medical is not dead. It is contested, in court, this week. This page is the other road.</p>
+    </details>
+  </div>
+
+  <div class="card verdict">
+    <h2>4 · The outside brief — and the Gauntlet's verdict</h2>
+    <p>On December 5, 2026, David was handed an outside design brief (a "$FLUID" veteran health-sharing token cooperative) and ordered it peer-reviewed, not built. The house Gauntlet — seven seats, Skeptic included — graded it claim by claim:</p>
+    <p class="big"><strong>REJECT the brief as an architecture — 5–2.</strong> Its economic and legal engine (the pay-for-data token, the promise-to-pay treasury, the health-sharing statute fit, pharma data sales) fails on the law as written and collides head-on with this house's doctrine: <em>the person owns their data; nobody is paid to surrender it.</em></p>
+    <p class="big"><strong>ADOPT its evidence-session core — 7–0.</strong> The scan-verify-track session shape is the Evidence Network restated by another hand — the flow in §2 above is the house version, kept.</p>
+    <p>Nothing gets in here by agreeing with us. <span class="grade">Full review: <a href="records/gauntlet-review-fluid-brief-2026-12-05.md">the Gauntlet review, raw</a> · The brief itself, preserved as received: <a href="records/fluid-brief-pasted-2026-12-05.md">the outside proposal</a> — outside proposal, under review, <strong>not</strong> this project's model.</span></p>
+  </div>
+
+  <div class="card">
+    <h2>5 · Listen &amp; read — the panel, the corpus, the raw files</h2>
+    <p><strong>🎙️ The podcast:</strong> a full panel session — Kodakai hosting, with the Decoder, the Historian, the Nodal Desk, Aegis, and the Skeptic — on what we're creating, the AG suit, the Marlboro structure, Arizona, the soil, and the future of medicine as instant testing and instant brokering of your own data. <span class="grade">Audio: in production — lands today.</span> The full script is a record like everything else here: <a href="records/podcast-script-2026-12-05.txt">read the podcast script</a>.</p>
+    <p><strong>📚 The corpus:</strong> everything David has built and said on cannabis + agentic AI, compiled December 5, 2026, each item with its source and honest status: <a href="records/corpus-2026-12-05.md">read the corpus, raw</a>.</p>
+    <p><strong>🗂️ The raw shelf:</strong> <a href="records/idea-2026-12-04.md">founding concept note (Dec 4)</a> · <a href="records/gauntlet-review-fluid-brief-2026-12-05.md">Gauntlet review (Dec 5)</a> · <a href="records/fluid-brief-pasted-2026-12-05.md">outside brief, as received (Dec 5)</a> · <a href="records/podcast-script-2026-12-05.txt">podcast script (Dec 5)</a></p>
+  </div>
+
+  <div class="card">
+    <h2>6 · First doors</h2>
+    <p><strong>Planet 13 is pitch target #1</strong> — David's call, December 4. Not a cold pitch: he is their patient and a veteran (40% off — he qualifies), and he tested their AI and found the gaps himself. The ask is small: 20 minutes with whoever owns Planet 13 Florida's digital experience, and a pilot on the Largo store's agent — wire it to everything they already have, and, with each patient's consent, let it learn what actually helped people like them. <span class="grade">Brief prepared, NOT sent. No outreach until David says go.</span></p>
+    <p><strong>Suite 201 — the research pointer:</strong> upstairs in Planet 13's own building (12955 Seminole Blvd, Largo), 6,500 SF, former Anytime Fitness, listed for lease (LoopNet 37111961, on market since August 4, 2025) — the possible physical home of the broker place, where sessions get recorded in person. David's ordering stands: <strong>the app first; the study runs without the building.</strong> Legal homework (Florida consumption law, Largo zoning, lease terms) gates any signing. No contact made. <span class="grade">Full research: <a href="records/idea-2026-12-04.md">the concept note, Suite 201 section</a></span></p>
+  </div>
+
+</main>
+<footer>
+  The Cannabis Medicine Evidence Network — a Koda Kai Network project.<br>
+  Records kept because the originals get wiped. Patient-reported outcomes only; this page makes no medical claims.<br>
+  Status, honestly: concept — records live, app in design. Nothing here was built, sent, or sold. · All times ET.
+</footer>
+<script>
+  document.querySelectorAll('.stepbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.stepbtn').forEach(function(x){ x.classList.remove('active'); });
+      document.querySelectorAll('.steppane').forEach(function(x){ x.classList.remove('show'); });
+      b.classList.add('active');
+      document.getElementById(b.dataset.pane).classList.add('show');
+    });
+  });
+</script>
+</body>
+</html>
