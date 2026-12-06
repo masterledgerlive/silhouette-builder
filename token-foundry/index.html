@@ -166,6 +166,10 @@
   }
   .joinCode { font-size: 15px; color: var(--cream); }
   .joinCode b { color: var(--brass-hi); letter-spacing: 1px; }
+  .joinBtn .joinBtnCode { display: block; font-size: 13px; font-weight: 600;
+    letter-spacing: 1.5px; margin-top: 3px; opacity: .8; }
+  .joinHow { font-size: 15px; color: var(--cream); margin: 10px 0 0; }
+  .joinHow strong { color: var(--brass-hi); letter-spacing: 1px; }
   /* Game panel */
   .fdH { margin: 14px 0 8px; font-size: 12px; letter-spacing: 3px; color: var(--brass-hi);
          text-transform: uppercase; font-weight: normal; }
@@ -277,17 +281,18 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.1</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.2</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
 
   <div class="card">
     <div class="joinRow">
-      <a class="joinBtn" href="https://muse.ai/join" target="_blank" rel="noopener">🌊 Join Muse</a>
+      <a class="joinBtn" href="https://muse.ai/join" target="_blank" rel="noopener">🌊 Join Muse<span class="joinBtnCode">our code: BUD12L</span></a>
       <a class="joinBtn" href="https://polymarket.us/join/nintendokid" target="_blank" rel="noopener">🎟️ Join Polymarket US</a>
     </div>
-    <p class="sub" style="margin:9px 0 0">New here? Our Muse code is <strong style="color:var(--brass-hi)">BUD12L</strong> — tap Join Muse and it rides with you. Polymarket US is where the machine plays: join there first if you need the account your key will come from.</p>
+    <p class="joinHow">Where the code goes: when the Muse sign-up screen opens, look for the invite / referral code box on that screen and type <strong>BUD12L</strong> there before you finish signing up.</p>
+    <p class="sub" style="margin:9px 0 0">Polymarket US is where the machine plays: join there first if you need the account your key will come from.</p>
   </div>
 
   <div class="card" id="fdPanel">
@@ -524,7 +529,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.1 · shell token-foundry-v1.1</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.2 · shell token-foundry-v1.2</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3512,8 +3517,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.1";
-  const SHELL = "token-foundry-v1.1";
+  const VERSION = "v1.2";
+  const SHELL = "token-foundry-v1.2";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
