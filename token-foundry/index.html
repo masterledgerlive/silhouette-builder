@@ -449,7 +449,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.1</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.2</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -791,7 +791,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.1 · shell token-foundry-v1.5.1</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.2 · shell token-foundry-v1.5.2</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3736,6 +3736,15 @@ const BIRGEERE = (() => {
     "tour-tickets": { file: "tour-tickets.mp3", transcript: "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed." },
     "tour-why": { file: "tour-why.mp3", transcript: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
     "tour-home": { file: "tour-home.mp3", transcript: "And this is my home — the radio, the lessons, the news, my workshop. I think here, I keep my own scoreboard here, and I roam from here when the board calls." },
+    "fly-signal": { file: "fly-signal.mp3", transcript: "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing moves before this speaks." },
+    "fly-pressure": { file: "fly-pressure.mp3", transcript: "This is the live pressure — Bitcoin's own price and the UP / DOWN lean, pulled fresh every few seconds. We read the lean, not the noise." },
+    "fly-ladder": { file: "fly-ladder.mp3", transcript: "This is THE LADDER — three $11 tokens, one at a time. Each token has to earn the next, so no single round can ever sink the ship." },
+    "fly-tickets": { file: "fly-tickets.mp3", transcript: "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed." },
+    "fly-why": { file: "fly-why.mp3", transcript: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
+    "tour-intro": { file: "tour-intro.mp3", transcript: "The full tour, then — this is this, and this is that. Follow me, and mind the gears." },
+    "tour-closing": { file: "tour-closing.mp3", transcript: "And that's the whole Foundry — you know where everything lives now. The Guide-me walk sets up your own key when you're ready." },
+    "roam-on": { file: "roam-on.mp3", transcript: "Roaming on — when the board calls, I'll fly to it. Home is still my favorite chair." },
+    "roam-off": { file: "roam-off.mp3", transcript: "Roaming off — I'll stay home and keep quiet. The board works exactly the same; my announcements print here only when you press my buttons." },
   };
   const LESSON_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("lesson-") === 0);
   const NEWS_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("news-") === 0);
@@ -4597,8 +4606,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.1";
-  const SHELL = "token-foundry-v1.5.1";
+  const VERSION = "v1.5.2";
+  const SHELL = "token-foundry-v1.5.2";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -7447,20 +7456,21 @@ function drawWaveMarks(ctx, cv) {
 
   /* ---------- fly & point: the board tour ---------- */
   const FLY = [
-    ["signal", "fdSignalRow", "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing moves before this speaks."],
-    ["pressure", "watchCard", "This is the live pressure — Bitcoin's own price and the UP / DOWN lean, pulled fresh every few seconds. We read the lean, not the noise."],
-    ["ladder", "fdTokens", "This is THE LADDER — three $11 tokens, one at a time. Each token has to earn the next, so no single round can ever sink the ship."],
-    ["tickets", "fdTickets", "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed."],
-    ["why", "fdWhy", "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine."],
+    ["signal", "fdSignalRow", "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing moves before this speaks.", "fly-signal"],
+    ["pressure", "watchCard", "This is the live pressure — Bitcoin's own price and the UP / DOWN lean, pulled fresh every few seconds. We read the lean, not the noise.", "fly-pressure"],
+    ["ladder", "fdTokens", "This is THE LADDER — three $11 tokens, one at a time. Each token has to earn the next, so no single round can ever sink the ship.", "fly-ladder"],
+    ["tickets", "fdTickets", "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed.", "fly-tickets"],
+    ["why", "fdWhy", "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine.", "fly-why"],
   ];
   let flyIdx = 0;
   el("birgFly").addEventListener("click", () => {
-    const [spot, target, line] = FLY[flyIdx++ % FLY.length];
+    const [spot, target, line, clip] = FLY[flyIdx++ % FLY.length];
     lastActivity = Date.now();
     say(line);
+    playClip(clip, { priority: true });
     if (!roamJob(el(target))) { avatarAct("fly", spot); setTimeout(() => highlight(target), 650); }
     else setTimeout(() => highlight(target), 900);
-    if (roamState === "out") setThenHome(3400);
+    if (roamState === "out") setThenHome(Math.max(3400, line.length * 72));
   });
 
   /* ---------- buttons: hello / guide / tour / teach / news / party / warn / dance ---------- */
@@ -7491,6 +7501,8 @@ function drawWaveMarks(ctx, cv) {
     tourBusy = true;
     const my = ++roamSeq;
     say("🗺️ The full tour, then — this is this, and this is that. Follow me, and mind the gears.");
+    playClip("tour-intro", { priority: true });
+    await new Promise(r => setTimeout(r, Math.max(6500, ((B.CLIPS["tour-intro"] || {}).transcript || "").length * 72)));
     for (const stop of B.TOUR) {
       if (my !== roamSeq && roamState === "home") break;
       lastActivity = Date.now();
@@ -7504,7 +7516,8 @@ function drawWaveMarks(ctx, cv) {
       await new Promise(r => setTimeout(r, stop.clip ? Math.max(6500, ((B.CLIPS[stop.clip] || {}).transcript || "").length * 72) : 4200));
     }
     say("🗺️ And that's the whole Foundry — you know where everything lives now. The Guide-me walk sets up your own key when you're ready.");
-    if (roamState === "out") setThenHome(2000);
+    playClip("tour-closing", { priority: true });
+    if (roamState === "out") setThenHome(Math.max(2000, ((B.CLIPS["tour-closing"] || {}).transcript || "").length * 72));
     tourBusy = false;
   });
   let lessonBag = B.lessonBag();
@@ -7550,8 +7563,10 @@ function drawWaveMarks(ctx, cv) {
       roamSeq++;
       if (roamState === "out") driftHome();
       say("Roaming off — I'll stay home and keep quiet. The board works exactly the same; my announcements print here only when you press my buttons.");
+      playClip("roam-off", { priority: true });
     } else {
       say("Roaming on — when the board calls, I'll fly to it. Home is still my favorite chair.");
+      playClip("roam-on", { priority: true });
     }
   });
 
