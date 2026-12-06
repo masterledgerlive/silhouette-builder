@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Token Foundry — Guide Avatar (3D proof)</title>
+<style>
+  :root{
+    --teal-deep:#0a2e35; --teal:#0d3a42; --teal-lit:#155263;
+    --brass:#d9a441; --brass-hi:#f0c268; --brass-dim:#8a6524;
+    --ink:#eaf6f4; --glow:#5ff2dd;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:linear-gradient(180deg,var(--teal-deep) 0%,var(--teal) 55%,#0b323b 100%);
+    color:var(--ink);
+    font-family:Verdana,Geneva,Tahoma,sans-serif;
+    min-height:100vh;
+    padding:14px 12px 30px;
+  }
+  header{text-align:center;margin:4px auto 10px;max-width:720px;}
+  h1{
+    font-family:Georgia,'Times New Roman',serif;
+    color:var(--brass-hi);
+    font-size:clamp(20px,5.4vw,32px);
+    letter-spacing:.06em;
+    margin:0 0 4px;
+    text-shadow:0 2px 0 #5d4310, 0 0 18px rgba(217,164,65,.35);
+  }
+  header p{margin:0;font-size:13px;color:#bfe3dc;letter-spacing:.04em;}
+
+  /* ---------- stage ---------- */
+  #stage{
+    position:relative;
+    max-width:720px;
+    margin:10px auto 0;
+    height:min(58vh,520px);
+    min-height:340px;
+    border:3px solid var(--brass-dim);
+    border-radius:14px;
+    background:
+      radial-gradient(120% 90% at 50% 20%, #125064 0%, var(--teal) 55%, #082830 100%);
+    box-shadow:inset 0 0 0 2px #06222a, inset 0 0 46px rgba(0,0,0,.45), 0 10px 28px rgba(0,0,0,.4);
+    overflow:hidden;
+  }
+  #stage canvas{display:block;width:100%;height:100%;}
+  .panel{
+    position:absolute;
+    z-index:3;
+    padding:7px 10px;
+    font-family:Georgia,serif;
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--brass-hi);
+    background:linear-gradient(180deg,#173f47,#0e323b);
+    border:2px solid var(--brass-dim);
+    border-radius:9px;
+    box-shadow:0 3px 10px rgba(0,0,0,.4);
+    transition:box-shadow .45s ease, border-color .45s ease, background .45s ease, color .45s ease;
+    pointer-events:none;
+    text-align:center;
+    max-width:38%;
+  }
+  .panel small{display:block;font-family:Verdana,sans-serif;letter-spacing:.02em;font-size:10px;color:#9fd4c9;margin-top:2px;}
+  .panel.lit{
+    border-color:var(--glow);
+    color:#eafffb;
+    background:linear-gradient(180deg,#1d5a68,#11424e);
+    box-shadow:0 0 0 2px rgba(95,242,221,.35), 0 0 26px rgba(95,242,221,.55), 0 3px 10px rgba(0,0,0,.4);
+  }
+  #panel-signal{top:10px;left:10px;}
+  #panel-pressure{top:10px;right:10px;}
+  #panel-ladder{bottom:10px;left:10px;}
+
+  /* ---------- speech plate ---------- */
+  #plate{
+    max-width:720px;
+    margin:12px auto 0;
+    background:linear-gradient(180deg,#123c45,#0c2f37);
+    border:2px solid var(--brass);
+    border-radius:12px;
+    padding:13px 15px;
+    min-height:74px;
+    box-shadow:inset 0 0 0 2px #06222a, 0 6px 18px rgba(0,0,0,.35);
+  }
+  #plate .who{
+    font-family:Georgia,serif;color:var(--brass-hi);
+    font-size:11px;letter-spacing:.22em;margin-bottom:5px;
+  }
+  #plateText{font-size:16.5px;line-height:1.45;color:#f4fffc;}
+  #plate.warn{border-color:#ffb347;box-shadow:inset 0 0 0 2px #06222a, 0 0 22px rgba(255,179,71,.35);}
+  #plate.party{border-color:var(--glow);box-shadow:inset 0 0 0 2px #06222a, 0 0 26px rgba(95,242,221,.5);}
+
+  /* ---------- buttons ---------- */
+  #buttons{
+    max-width:720px;margin:14px auto 0;
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  }
+  #buttons button{
+    flex:1 1 30%;
+    min-width:104px;
+    padding:15px 8px;
+    font-family:Georgia,serif;
+    font-size:16px;letter-spacing:.05em;
+    color:#2a1d05;
+    background:linear-gradient(180deg,var(--brass-hi),var(--brass) 55%,#b9832e);
+    border:2px solid #6e5013;
+    border-radius:11px;
+    box-shadow:0 4px 0 #6e5013, 0 8px 16px rgba(0,0,0,.35);
+    cursor:pointer;
+  }
+  #buttons button:active{transform:translateY(3px);box-shadow:0 1px 0 #6e5013, 0 4px 10px rgba(0,0,0,.35);}
+  #buttons button.warnbtn{background:linear-gradient(180deg,#ffd08a,#f5a94b 55%,#cf7f22);border-color:#7a4d10;box-shadow:0 4px 0 #7a4d10,0 8px 16px rgba(0,0,0,.35);}
+  .hint{max-width:720px;margin:14px auto 0;font-size:12px;line-height:1.5;color:#9fd4c9;text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚙ TOKEN FOUNDRY ⚙</h1>
+  <p>Guide Avatar — 3D proof · he flies, points, teaches, celebrates &amp; warns</p>
+</header>
+
+<div id="stage">
+  <div class="panel" id="panel-signal">THE SIGNAL<small>the call lands here first</small></div>
+  <div class="panel" id="panel-pressure">PRESSURE METER<small>buy vs sell lean</small></div>
+  <div class="panel" id="panel-ladder">THE LADDER<small>three $11 tokens</small></div>
+  <!-- Three.js canvas is inserted here by the script -->
+</div>
+
+<div id="plate">
+  <div class="who">THE GUIDE SAYS — IN PRINT, ALWAYS</div>
+  <div id="plateText">Warming up the forge…</div>
+</div>
+
+<div id="buttons">
+  <button id="btnHover"    type="button">Hover</button>
+  <button id="btnFly"      type="button">Fly &amp; Point</button>
+  <button id="btnTeach"    type="button">Teach</button>
+  <button id="btnParty"    type="button">Celebrate</button>
+  <button id="btnWarn"     type="button" class="warnbtn">Warn</button>
+</div>
+
+<p class="hint">Proof page: the avatar is real-time 3D, built from brass and light — no model files.
+In the finished Foundry he flies to the real board sections and speaks these lines aloud in his
+ElevenLabs voice; here, every line is printed on the plate, because words carry everything.</p>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ================================================================
+   TOKEN FOUNDRY — GUIDE AVATAR (3D proof)
+   Seed of the Foundry v1.4 avatar layer (see FOUNDRY-VOICE-AVATAR-SPEC-v1.md).
+   The robot is built procedurally from Three.js primitives — no model files.
+   Structure:
+     1. RIG BUILD   — materials + robot parts (named groups the actions drive)
+     2. TWEEN KIT   — tiny timeline helpers every action is sequenced with
+     3. ACTION SYSTEM — hover / fly&point / teach / celebrate / warn
+     4. LINES       — every spoken line is PRINTED on the plate (deaf-first rule)
+   ================================================================ */
+
+const plate     = document.getElementById('plate');
+const plateText = document.getElementById('plateText');
+const stage     = document.getElementById('stage');
+
+function say(text, mood){
+  plateText.textContent = text;
+  plate.classList.toggle('warn',  mood === 'warn');
+  plate.classList.toggle('party', mood === 'party');
+}
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d3a42);
+scene.environment = new THREE.PMREMGenerator(renderer)
+  .fromScene(new RoomEnvironment(), 0.04).texture;   // soft studio reflections for the brass
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 0.35, 6.4);
+camera.lookAt(0, 0.05, 0);
+
+scene.add(new THREE.HemisphereLight(0xbfeef2, 0x1c2a1e, 0.55));
+const key = new THREE.DirectionalLight(0xfff1cf, 2.0);
+key.position.set(3.5, 5, 4.5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x5ff2dd, 0.9);
+rim.position.set(-4, 2.5, -3.5);
+scene.add(rim);
+
+function fit(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  // pull the camera back on narrow (portrait phone) screens so the flight targets stay in frame
+  camera.position.z = Math.max(6.4, 2.7 / (Math.tan(THREE.MathUtils.degToRad(20)) * camera.aspect));
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', fit);
+
+/* ================================================================
+   1. RIG BUILD — the little brass quantum robot
+   root (flight position)
+    └ bank (banking tilt while flying)
+       └ spin (celebration spin)
+          └ bob (idle hover bob + celebration hop)
+             └ all body parts, ring system, glow handled separately
+   ================================================================ */
+const MAT = {
+  brass : new THREE.MeshStandardMaterial({ color:0xc9973f, metalness:0.9,  roughness:0.34 }),
+  brassD: new THREE.MeshStandardMaterial({ color:0x9a742f, metalness:0.9,  roughness:0.42 }),
+  gold  : new THREE.MeshStandardMaterial({ color:0xe3b34e, metalness:0.85, roughness:0.28 }),
+  copper: new THREE.MeshStandardMaterial({ color:0xb0662f, metalness:0.9,  roughness:0.38 }),
+  dark  : new THREE.MeshStandardMaterial({ color:0x2e2620, metalness:0.4,  roughness:0.6  }),
+  eyeW  : new THREE.MeshStandardMaterial({ color:0xffffff, metalness:0.05, roughness:0.25 }),
+  iris  : new THREE.MeshStandardMaterial({ color:0x8a5a18, metalness:0.2,  roughness:0.3  }),
+  pupil : new THREE.MeshStandardMaterial({ color:0x14100a, metalness:0.1,  roughness:0.35 }),
+  lens  : new THREE.MeshStandardMaterial({ color:0x1b7f8c, metalness:0.3,  roughness:0.08, emissive:0x0a3942, emissiveIntensity:0.7 }),
+  cheek : new THREE.MeshStandardMaterial({ color:0xd97b4f, metalness:0.1,  roughness:0.6, emissive:0x521f08, emissiveIntensity:0.5 }),
+};
+const TEAL  = new THREE.Color(0x2ee6cf);
+const AMBER = new THREE.Color(0xffb347);
+const coreMat = new THREE.MeshStandardMaterial({ color:0x0b3a3a, emissive:TEAL.clone(), emissiveIntensity:1.7, roughness:0.3, metalness:0.2 });
+const coreDot = new THREE.MeshBasicMaterial({ color:0xd8fffa });
+const ringMat = new THREE.MeshBasicMaterial({ color:0x6ff5e6 });
+const elecMat = new THREE.MeshBasicMaterial({ color:0xcffff7 });
+
+function mesh(geo, mat, x=0, y=0, z=0){
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m;
+}
+function gear(r){
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.TorusGeometry(r, r*0.42, 10, 24), MAT.brassD));
+  g.add(mesh(new THREE.CylinderGeometry(r*0.4, r*0.4, r*0.6, 16), MAT.brass));
+  g.children[1].rotation.x = Math.PI/2;
+  for (let i=0;i<6;i++){
+    const t = mesh(new THREE.BoxGeometry(r*0.42, r*0.42, r*0.5), MAT.brassD,
+                   Math.cos(i*Math.PI/3)*r, Math.sin(i*Math.PI/3)*r, 0);
+    t.rotation.z = i*Math.PI/3; g.add(t);
+  }
+  return g;
+}
+
+const root = new THREE.Group(); scene.add(root);
+const bank = new THREE.Group(); root.add(bank);
+const spin = new THREE.Group(); bank.add(spin);
+const bob  = new THREE.Group(); spin.add(bob);
+
+/* ---- body ---- */
+const body = mesh(new THREE.SphereGeometry(0.62, 48, 32), MAT.brass, 0, -0.12, 0);
+body.scale.set(1, 1.08, 0.94); bob.add(body);
+bob.add(mesh(new THREE.BoxGeometry(0.34, 0.26, 0.05), MAT.brassD, -0.27, -0.44, 0.5)).children;
+bob.children[bob.children.length-1].rotation.x = 0.18;                 // little belly panel door
+[[-0.2],[ -0.33],[ -0.46]].forEach(([y], i)=>{                          // belly buttons
+  const b = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 14), i===1 ? MAT.copper : MAT.dark, 0.3, y, 0.53);
+  b.rotation.x = Math.PI/2; bob.add(b);
+});
+/* copper elbow pipes at the hips */
+[[1,0.5],[-1,0.5]].forEach(([s])=>{
+  const p = mesh(new THREE.TorusGeometry(0.24, 0.045, 12, 24, Math.PI*0.95), MAT.copper, s*0.55, -0.52, 0.05);
+  p.rotation.z = s > 0 ? -0.5 : Math.PI + 0.5; bob.add(p);
+  bob.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12), MAT.copper, s*0.62, -0.34, 0.05));
+});
+
+/* ---- chest core: brass ring + glowing quantum heart + its light ---- */
+bob.add(mesh(new THREE.TorusGeometry(0.36, 0.06, 14, 40), MAT.gold, 0, 0.02, 0.55));
+const core = mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.1, 36), coreMat, 0, 0.02, 0.52);
+core.rotation.x = Math.PI/2; bob.add(core);
+bob.add(mesh(new THREE.SphereGeometry(0.13, 20, 16), coreDot, 0, 0.02, 0.6));
+const coreLight = new THREE.PointLight(0x2ee6cf, 16, 8, 1.8);
+coreLight.position.set(0, 0.05, 1.15); bob.add(coreLight);
+
+/* ---- head ---- */
+const head = new THREE.Group(); head.position.set(0, 0.88, 0); bob.add(head);
+const skull = mesh(new THREE.SphereGeometry(0.56, 48, 32), MAT.gold, 0, 0, 0);
+skull.scale.set(1, 0.95, 0.95); head.add(skull);
+/* ears */
+[1,-1].forEach(s=>{
+  const e = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 24), MAT.copper, s*0.56, 0.02, 0);
+  e.rotation.z = Math.PI/2; head.add(e);
+  const e2 = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 18), MAT.brassD, s*0.57, 0.02, 0);
+  e2.rotation.z = Math.PI/2; head.add(e2);
+});
+/* eyes — big, warm, expressive */
+[1,-1].forEach(s=>{
+  head.add(mesh(new THREE.SphereGeometry(0.145, 24, 18), MAT.eyeW, s*0.21, 0.05, 0.46)).children;
+  head.children[head.children.length-1].scale.z = 0.55;
+  head.add(mesh(new THREE.SphereGeometry(0.095, 20, 14), MAT.iris,  s*0.21, 0.06, 0.53));
+  head.add(mesh(new THREE.SphereGeometry(0.055, 16, 12), MAT.pupil, s*0.21, 0.06, 0.585));
+  head.add(mesh(new THREE.SphereGeometry(0.028, 10, 8),  coreDot,   s*0.18, 0.11, 0.63));
+  const brow = mesh(new THREE.BoxGeometry(0.2, 0.035, 0.03), MAT.dark, s*0.21, 0.27, 0.49);
+  brow.rotation.z = -s*0.15; head.add(brow);
+  head.add(mesh(new THREE.SphereGeometry(0.06, 14, 10), MAT.cheek, s*0.35, -0.12, 0.42)).children;
+  head.children[head.children.length-1].scale.z = 0.4;
+});
+head.add(mesh(new THREE.SphereGeometry(0.05, 14, 10), MAT.brass, 0, -0.07, 0.54));   // nose
+const smile = mesh(new THREE.TorusGeometry(0.17, 0.022, 10, 32, Math.PI), MAT.dark, 0, -0.15, 0.49);
+smile.rotation.z = Math.PI; smile.rotation.x = -0.15; head.add(smile);               // the smile
+
+/* goggles pushed up on the forehead */
+const goggles = new THREE.Group(); goggles.position.set(0, 0.36, 0.3); goggles.rotation.x = -0.5; head.add(goggles);
+const strap = mesh(new THREE.TorusGeometry(0.565, 0.04, 10, 40), MAT.copper, 0, -0.04, -0.28);
+strap.rotation.x = 1.25; goggles.add(strap);
+[1,-1].forEach(s=>{
+  goggles.add(mesh(new THREE.TorusGeometry(0.155, 0.045, 12, 28), MAT.brass, s*0.22, 0, 0.14));
+  const l = mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.05, 28), MAT.lens, s*0.22, 0, 0.13);
+  l.rotation.x = Math.PI/2; goggles.add(l);
+});
+goggles.add(mesh(new THREE.BoxGeometry(0.14, 0.05, 0.05), MAT.brass, 0, 0, 0.14));   // bridge
+
+/* tiny top hat with gears + a glowing antenna tip */
+const hat = new THREE.Group(); hat.position.set(0.05, 0.52, 0); hat.rotation.z = 0.07; head.add(hat);
+hat.add(mesh(new THREE.CylinderGeometry(0.35, 0.37, 0.05, 32), MAT.dark));
+hat.add(mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.3, 32), MAT.dark, 0, 0.17, 0));
+hat.add(mesh(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 32), MAT.brass, 0, 0.05, 0));
+const g1 = gear(0.075); g1.position.set(0.1, 0.05, 0.27);  hat.add(g1);
+const g2 = gear(0.055); g2.position.set(-0.11, 0.05, 0.26); hat.add(g2);
+const ant = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 8), MAT.brassD, 0.13, 0.42, 0);
+ant.rotation.z = -0.15; hat.add(ant);
+hat.add(mesh(new THREE.SphereGeometry(0.05, 14, 10),
+             new THREE.MeshBasicMaterial({ color:0x9ffff2 }), 0.165, 0.55, 0));
+
+/* ---- arms: shoulder pivots so the ACTIONS can pose them ----
+   Right arm (+X, screen right) is the POINTER. Rest pose hangs down;
+   point pose = rotation.z ≈ +2.6 (hand swings up) + rotation.x ≈ -0.45 (forward). */
+function buildArm(side){ // side: +1 right / -1 left
+  const sh = new THREE.Group(); sh.position.set(side*0.6, 0.12, 0);
+  sh.add(mesh(new THREE.SphereGeometry(0.14, 20, 14), MAT.brass));
+  const up = mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.36, 16), MAT.brassD);
+  up.geometry.translate(0, -0.18, 0); sh.add(up);
+  const fore = new THREE.Group(); fore.position.y = -0.36; sh.add(fore);
+  fore.add(mesh(new THREE.SphereGeometry(0.09, 16, 12), MAT.copper));
+  const fo = mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 16), MAT.brass);
+  fo.geometry.translate(0, -0.16, 0); fore.add(fo);
+  fore.add(mesh(new THREE.SphereGeometry(0.105, 18, 14), MAT.gold, 0, -0.36, 0));   // hand
+  if (side > 0){  // pointing finger, extends the arm line when raised
+    const f = mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.2, 10), MAT.gold, 0, -0.44, 0);
+    f.geometry.translate(0, -0.08, 0); fore.add(f);
+  }
+  sh.rotation.z = side * 0.22;   // relaxed outward hang
+  bob.add(sh);
+  return sh;
+}
+const armR = buildArm( 1);
+const armL = buildArm(-1);
+
+/* ---- stubby legs with boots ---- */
+[1,-1].forEach(s=>{
+  const leg = new THREE.Group(); leg.position.set(s*0.24, -0.78, 0); bob.add(leg);
+  const th = mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.26, 14), MAT.brassD);
+  th.geometry.translate(0, -0.13, 0); leg.add(th);
+  leg.add(mesh(new THREE.BoxGeometry(0.2, 0.14, 0.3), MAT.brassD, 0, -0.33, 0.04));
+  const toe = mesh(new THREE.SphereGeometry(0.1, 14, 10), MAT.brassD, 0, -0.35, 0.17);
+  toe.scale.set(1, 0.6, 1); leg.add(toe);
+});
+
+/* ---- atom rings + electrons (the quantum halo) ---- */
+const ringSys = new THREE.Group(); ringSys.position.y = -0.05; bob.add(ringSys);
+const rings = [];
+for (let i=0;i<3;i++){
+  const pivot = new THREE.Group();
+  pivot.rotation.set(1.15, i * Math.PI/3, i * 0.45);
+  pivot.add(mesh(new THREE.TorusGeometry(1.05, 0.018, 10, 72), ringMat));
+  const spinner = new THREE.Group(); pivot.add(spinner);
+  spinner.add(mesh(new THREE.SphereGeometry(0.05, 12, 10), elecMat,  1.05, 0, 0));
+  spinner.add(mesh(new THREE.SphereGeometry(0.05, 12, 10), elecMat, -1.05, 0, 0));
+  ringSys.add(pivot);
+  rings.push({ pivot, spinner, speed: 0.9 + i*0.35, dir: i%2 ? -1 : 1 });
+}
+
+/* ---- hover glow disc under the avatar ---- */
+(function(){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const grad = x.createRadialGradient(128,128,8, 128,128,128);
+  grad.addColorStop(0, 'rgba(95,242,221,0.55)');
+  grad.addColorStop(0.5, 'rgba(95,242,221,0.16)');
+  grad.addColorStop(1, 'rgba(95,242,221,0)');
+  x.fillStyle = grad; x.fillRect(0,0,256,256);
+  const disc = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.6, 3.6),
+    new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(c), transparent:true,
+                                  blending:THREE.AdditiveBlending, depthWrite:false }));
+  disc.rotation.x = -Math.PI/2; disc.position.y = -1.55;
+  scene.add(disc);
+})();
+
+/* ================================================================
+   2. TWEEN KIT — every action is a chain of small tweens.
+   tween(dur, onUpdate(k), onDone) · wait(dur) · runSteps([...])
+   A new button press cancels the running chain (token check), so
+   the avatar never fights itself.
+   ================================================================ */
+const easeIO = k => k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const tweens = [];
+let actionToken = 0;
+
+function tween(dur, onU, onC){
+  return new Promise(res => tweens.push({ t:0, dur, onU, onC, res }));
+}
+const wait = s => tween(s, ()=>{});
+function stepTweens(dt){
+  for (let i = tweens.length - 1; i >= 0; i--){
+    const tw = tweens[i];
+    tw.t += dt;
+    const k = Math.min(tw.t / tw.dur, 1);
+    tw.onU && tw.onU(easeIO(k));
+    if (k >= 1){ tweens.splice(i, 1); tw.onC && tw.onC(); tw.res(); }
+  }
+}
+async function runSteps(steps){
+  const my = ++actionToken;
+  resetPose();
+  for (const s of steps){
+    if (my !== actionToken) return;         // superseded by a newer press
+    await s();
+  }
+}
+/* pose helpers — capture start values, tween to targets */
+function moveTo(target, dur){
+  const p0 = root.position.clone();
+  return () => tween(dur, k => root.position.lerpVectors(p0, target, k));
+}
+function poseArm(arm, x, z, dur){
+  const x0 = arm.rotation.x, z0 = arm.rotation.z;
+  return () => tween(dur, k => { arm.rotation.x = lerp(x0, x, k); arm.rotation.z = lerp(z0, z, k); });
+}
+function faceTo(yaw, dur){
+  const y0 = root.rotation.y;
+  return () => tween(dur, k => { root.rotation.y = lerp(y0, yaw, k); });
+}
+/* shared mutable state the render loop reads every frame */
+const fx = { coreMix:0,      // 0 = teal core, 1 = amber warning core
+             coreBoost:0,    // extra core brightness (celebration)
+             ringFlare:1,    // ring system scale (celebration flare)
+             ringSpeed:1,    // electron speed multiplier
+             warnShake:0,    // 0..1 ring wobble + body jitter (warn)
+             hop:0 };        // celebration hop height added to the bob
+function fxTo(patch, dur){
+  const from = {}; for (const k in patch) from[k] = fx[k];
+  return () => tween(dur, k => { for (const key in patch) fx[key] = lerp(from[key], patch[key], k); });
+}
+function resetPose(){
+  tweens.length = 0;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('lit'));
+  plate.classList.remove('warn','party');
+  armR.rotation.set(0, 0,  0.22);
+  armL.rotation.set(0, 0, -0.22);
+  Object.assign(fx, { coreMix:0, coreBoost:0, ringFlare:1, ringSpeed:1, warnShake:0, hop:0 });
+  spin.rotation.y = 0;
+}
+
+/* ================================================================
+   3. ACTION SYSTEM — the five things the guide does.
+   In the finished Foundry these fire from engine events (entry,
+   catch, exit, flip-risk, settlement); here the buttons fire them.
+   ================================================================ */
+const HOME = new THREE.Vector3(0, 0, 0);
+const PANELS = {
+  signal:  { el:document.getElementById('panel-signal'),
+             spot:new THREE.Vector3(-1.65, 0.35, 0.4), yaw:-0.35,
+             line:"This is THE SIGNAL panel — the call lands here first: which side, how sure, and the moment it fired. Nothing moves before this speaks." },
+  pressure:{ el:document.getElementById('panel-pressure'),
+             spot:new THREE.Vector3( 1.65, 0.35, 0.4), yaw: 0.35,
+             line:"This is the PRESSURE METER — buyers and sellers leaning against each other. We read the lean, not the noise, before a single ticket is placed." },
+  ladder:  { el:document.getElementById('panel-ladder'),
+             spot:new THREE.Vector3(-1.35, -0.5, 0.55), yaw:-0.3,
+             line:"This is THE LADDER — three $11 tokens, one at a time. Each token has to earn the next, so no single round can ever sink the ship." },
+};
+const panelOrder = ['signal', 'pressure', 'ladder'];
+let flyIdx = 0;
+
+/* fly to a panel, point at it, light it up, come home */
+function flyAndPoint(name){
+  const P = PANELS[name];
+  return [
+    () => { say(P.line); },
+    moveTo(P.spot, 1.3),
+    () => { P.el.classList.add('lit'); },
+    poseArm(armR, -0.45, 2.6, 0.45),
+    faceTo(P.yaw, 0.45),
+    wait(2.3),
+    () => { P.el.classList.remove('lit'); },
+    poseArm(armR, 0, 0.22, 0.4),
+    faceTo(0, 0.5),
+    moveTo(HOME, 1.2),
+  ];
+}
+
+/* 4. LINES — printed verbatim on the plate. Audio (v1.4) will speak
+      these same lines; the print is never optional. */
+const LINES = {
+  hover: "Hovering by the board — rings turning, core lit, watching for the Signal. Pick a button and watch me work.",
+  party: "ROUND WON! Look at the board light up — the entry, the exit and the reason were all on the plate before the result landed. That is the whole system: math first, celebration second.",
+  warn:  "Careful now — this is the flip zone, where a call can turn late. This is exactly why the ladder walks in small steps and the keel holds the line: one round can sting, it cannot sink us. We ride the math, not the fear.",
+};
+const LESSONS = [
+  { panel:'pressure', text:"LESSON — Pressure: buy and sell pressure is a tug-of-war you can see. When buyers lean harder, price climbs. We follow the lean, never the noise." },
+  { panel:'signal',   text:"LESSON — USDC: a digital dollar. One coin, backed by one real dollar held in reserve — the steady cash the whole crypto world runs on, and what Coinbase Prime moves for the big institutions." },
+  { panel:'ladder',   text:"LESSON — Blockchain: a ledger nobody can quietly rewrite. Every entry is witnessed by the whole network — that's why, in this house, proof beats promises." },
+];
+let lessonBag = [];
+function nextLesson(){
+  if (!lessonBag.length) lessonBag = [...LESSONS];   // no repeat until the bag empties
+  return lessonBag.splice(Math.floor(Math.random() * lessonBag.length), 1)[0];
+}
+
+const ACTIONS = {
+  hover(){
+    runSteps([
+      () => say(LINES.hover),
+      moveTo(HOME, 0.9),
+    ]);
+  },
+  fly(){
+    const name = panelOrder[flyIdx++ % panelOrder.length];
+    runSteps(flyAndPoint(name));
+  },
+  teach(){
+    const L = nextLesson();
+    const P = PANELS[L.panel];
+    runSteps([
+      () => say(L.text),
+      moveTo(P.spot, 1.3),
+      () => { P.el.classList.add('lit'); },
+      poseArm(armR, -0.45, 2.6, 0.45),
+      faceTo(P.yaw, 0.45),
+      wait(3.4),
+      () => { P.el.classList.remove('lit'); },
+      poseArm(armR, 0, 0.22, 0.4),
+      faceTo(0, 0.5),
+      moveTo(HOME, 1.2),
+    ]);
+  },
+  party(){
+    runSteps([
+      () => say(LINES.party, 'party'),
+      () => { document.querySelectorAll('.panel').forEach(p => p.classList.add('lit')); },
+      fxTo({ ringFlare:1.4, ringSpeed:3.2, coreBoost:1.6 }, 0.35),
+      () => { // the spin + hop: one full joyful turn with a bounce
+        const y0 = spin.rotation.y;
+        return tween(1.15, k => {
+          spin.rotation.y = y0 + k * Math.PI * 2;
+          fx.hop = Math.sin(k * Math.PI) * 0.45;
+        });
+      },
+      wait(0.5),
+      fxTo({ ringFlare:1, ringSpeed:1, coreBoost:0 }, 0.8),
+      () => { document.querySelectorAll('.panel').forEach(p => p.classList.remove('lit')); },
+    ]);
+  },
+  warn(){
+    runSteps([
+      () => say(LINES.warn, 'warn'),
+      fxTo({ coreMix:1, warnShake:1, ringSpeed:0.45 }, 0.5),
+      wait(2.4),
+      fxTo({ coreMix:0, warnShake:0, ringSpeed:1 }, 0.7),
+    ]);
+  },
+};
+document.getElementById('btnHover').addEventListener('click', ACTIONS.hover);
+document.getElementById('btnFly')  .addEventListener('click', ACTIONS.fly);
+document.getElementById('btnTeach').addEventListener('click', ACTIONS.teach);
+document.getElementById('btnParty').addEventListener('click', ACTIONS.party);
+document.getElementById('btnWarn') .addEventListener('click', ACTIONS.warn);
+
+/* ================================================================
+   render loop — idle life lives here: hover bob, orbiting rings,
+   breathing core; the fx state (set by actions) is applied here.
+   ================================================================ */
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t  = clock.elapsedTime;
+  stepTweens(dt);
+
+  /* idle hover: gentle bob + a whisper of sway */
+  bob.position.y = Math.sin(t * 1.6) * 0.07 + fx.hop;
+  bob.rotation.z = Math.sin(t * 0.9) * 0.02;
+  bob.rotation.x = Math.sin(t * 1.1) * 0.015;
+  armL.rotation.z = -0.22 + Math.sin(t * 1.6) * 0.05;      // left arm breathes with the bob
+  if (actionToken === 0 || !tweens.length)                  // (right arm sways only when not posed)
+    if (Math.abs(armR.rotation.z - 0.22) < 0.01) armR.rotation.z = 0.22 + Math.sin(t * 1.6 + 1) * 0.05;
+
+  /* warning jitter: tiny fast shake, scaled by fx.warnShake */
+  root.position.x += Math.sin(t * 42) * 0.012 * fx.warnShake;
+  ringSys.rotation.z = Math.sin(t * 9) * 0.07 * fx.warnShake;
+  ringSys.rotation.x = Math.sin(t * 7.3) * 0.05 * fx.warnShake;
+
+  /* atom rings: orbit + electron spin, flare/slow via fx */
+  ringSys.scale.setScalar(fx.ringFlare);
+  for (const r of rings){
+    r.spinner.rotation.z += dt * r.speed * r.dir * fx.ringSpeed * 1.6;
+    r.pivot.rotation.y   += dt * 0.18 * r.dir;
+  }
+
+  /* core: breathes teal; warns amber; celebrates bright */
+  const breathe = 1.7 + Math.sin(t * 2.2) * 0.45;
+  coreMat.emissive.copy(TEAL).lerp(AMBER, fx.coreMix);
+  coreMat.emissiveIntensity = breathe * (1 - fx.coreMix * 0.35) + fx.coreBoost * (1.4 + Math.sin(t * 10) * 0.5);
+  coreLight.color.copy(coreMat.emissive);
+  coreLight.intensity = 14 + Math.sin(t * 2.2) * 3 + fx.coreBoost * 16;
+  coreDot.material.color.setHex(0xd8fffa).lerp(new THREE.Color(0xffe2b0), fx.coreMix);
+
+  renderer.render(scene, camera);
+}
+fit();
+say(LINES.hover);
+animate();
+</script>
+</body>
+</html>
