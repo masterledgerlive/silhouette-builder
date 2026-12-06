@@ -322,6 +322,37 @@
     white-space: nowrap; }
   #birgBar button { padding: 9px 10px; font-size: 14px; white-space: nowrap; cursor: pointer; }
   #birgBar input[type="range"] { flex: 1 1 60px; min-width: 50px; }
+  /* ---- Birgeere v1.4.1: home, roaming, TV, scoreboard ---- */
+  .birgRoamRow { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 10px;
+    font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .birgRoamRow input { width: 22px; height: 22px; margin-top: 1px; flex: 0 0 auto; }
+  #birgStage.roaming { position: fixed; z-index: 1200; margin: 0;
+    transition: top 1.1s ease, left 1.1s ease, width 1.1s ease, height 1.1s ease;
+    box-shadow: 0 14px 44px rgba(0,0,0,.6), 0 0 30px rgba(95,242,221,.4); }
+  #birgStage.drifting { transition: top 2.2s ease, left 2.2s ease, width 2.2s ease, height 2.2s ease; }
+  #birgPlate.roaming { position: fixed; z-index: 1201; margin: 0;
+    transition: top 1.1s ease, left 1.1s ease, width 1.1s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  #birgStageSpacer { display: none; }
+  #birgDecor { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .birgDecorItem { position: absolute; font-size: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .birgDecorItem .birgDecorName { display: none; }
+  #birgTv { position: absolute; top: 8px; right: 8px; z-index: 4; width: 168px;
+    background: #07181d; border: 2px solid #d9a441; border-radius: 8px; padding: 4px 6px 5px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.5); pointer-events: none; }
+  #birgTv .birgTvLabel { font-size: 8.5px; letter-spacing: .12em; color: #f0c268; white-space: nowrap; overflow: hidden; }
+  #birgTvCanvas { width: 100%; height: 44px; display: block; }
+  #birgTv .birgTvPrice { font-size: 11px; color: #9ff5e6; text-align: right; }
+  #birgScore { position: absolute; left: 8px; bottom: 8px; z-index: 4; max-width: 62%;
+    background: rgba(7,24,29,.88); border: 2px solid #d9a441; border-radius: 8px;
+    padding: 5px 9px; font-size: 11.5px; letter-spacing: .05em; color: #ffe9b0;
+    pointer-events: none; }
+  #birgScoreLine { margin-top: 8px; }
+  #birgTipCode { width: 100%; box-sizing: border-box; font-size: 13px; }
+  #birgTipDest { width: 100%; box-sizing: border-box; padding: 10px; font-size: 15px; margin: 4px 0 2px; }
+  .birgPotRow { margin: 6px 0; }
+  .birgPotBar { height: 10px; border-radius: 5px; background: #0c2f37; border: 1px solid #8a6524; overflow: hidden; }
+  .birgPotFill { height: 100%; background: linear-gradient(90deg,#d9a441,#5ff2dd); }
   .sync-line { font-size: 13px; color: var(--cream); margin: 4px 0 8px; }
   .whyfeed .ev { white-space: normal; }
   .flash { animation: fdflash 1s ease-in-out 3; }
@@ -341,7 +372,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.4</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.4.1</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -434,8 +465,12 @@
 
   <div class="card" id="birgCard">
     <h2 style="margin-top:2px">⚙️ Birgeere Fizzletorque — your Foundry guide</h2>
-    <p class="sub" style="margin-top:0">A master tinkerer of the mechagnomes, keeper of this Foundry. He flies to the section he is teaching, points, speaks in his own voice — and <strong>prints every word on his plate</strong>, because voice never carries information alone. Press <strong>Guide me</strong> and he walks you through setup, step by step.</p>
+    <p class="sub" style="margin-top:0">A master tinkerer of the mechagnomes, keeper of this Foundry. This room is his home: he thinks here, watches the live chart on his little TV, and keeps his own scoreboard here. When the board calls, he <strong>leaves the room and flies to the action</strong> — and <strong>prints every word on his plate</strong>, because voice never carries information alone.</p>
+    <label class="birgRoamRow"><input type="checkbox" id="birgRoamToggle"> <span><strong>Birgeere may roam</strong> — uncheck and he stays home: quiet, no flying, no announcements. The board still works exactly the same.</span></label>
     <div id="birgStage">
+      <div id="birgDecor"></div>
+      <div id="birgTv"><div class="birgTvLabel">📺 BIRGEERE'S TV — OUR LIVE BTC CHART</div><canvas id="birgTvCanvas" width="220" height="64"></canvas><div id="birgTvPrice" class="birgTvPrice">awaiting signal…</div></div>
+      <div id="birgScore">BIRGEERE'S PRE-PREDICTIONS — W 0 · L 0</div>
       <div id="birgFallback" class="hidden">
         <div class="birgPorthole" id="birgPorthole"><img id="birgPortrait" src="birgeere.webp" alt="Birgeere Fizzletorque — brass robot guide with goggles, a gear top hat and a glowing quantum core"></div>
         <p class="sub" style="text-align:center;margin:6px 0 0">The 3D forge could not light in this browser — Birgeere is here in portrait instead, with the same voice, lessons and dances.</p>
@@ -445,17 +480,20 @@
       <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
       <div id="birgSays">Warming up the forge…</div>
     </div>
+    <div id="birgScoreLine" class="sub"></div>
     <div class="birgBtns">
       <button id="birgHello" type="button">👋 Say hello</button>
       <button id="birgGuide" type="button">🧭 Guide me</button>
+      <button id="birgTour" type="button">🗺️ Tour the Foundry</button>
       <button id="birgFly" type="button">🪽 Fly &amp; Point</button>
       <button id="birgTeach" type="button">📚 Teach me</button>
+      <button id="birgNews" type="button">📰 News</button>
       <button id="birgParty" type="button">🎉 Celebrate</button>
       <button id="birgWarn" type="button" class="warnbtn">⚠️ Warn</button>
       <button id="birgDance" type="button">💃 Dance</button>
     </div>
     <h3 style="margin:14px 0 4px">📻 Koda Kai Radio — in the Foundry</h3>
-    <p class="sub">The same station as the Koda Kai Network page: the YouTube rotation until the live signal answers, checked every 45 seconds, switching on its own when it does. The radio sits at groove volume — when Birgeere speaks, the music dips under his voice and comes back when he finishes.</p>
+    <p class="sub">The same station as the Koda Kai Network page: the YouTube rotation until the live signal answers, checked every 45 seconds, switching on its own when it does. The radio sits at groove volume — when Birgeere speaks, the music dips under his voice and comes back when he finishes. His dancing follows the beat: on the live signal a real analyser listens; on the rotation (whose audio an iframe keeps to itself) an honest groove clock keeps the tempo, and the plate says which.</p>
     <div id="birgRadioBox"><div id="birgRadioFrame"></div></div>
     <audio id="birgLiveAudio" class="hidden" preload="none"></audio>
     <div class="birgRadioRow">
@@ -464,16 +502,27 @@
       <span>Groove volume <input type="range" id="birgRadioVol" min="0" max="100" step="1" value="30"></span>
     </div>
     <div id="birgRadioStatus" class="sub">Radio off — press play and Birgeere starts grooving.</div>
-    <h3 style="margin:14px 0 4px">🫙 The tip jar — dress-up &amp; dances</h3>
-    <p class="sub">Tips are voluntary, and all they ever unlock is <strong>cosmetics</strong> — outfits and dances for Birgeere. The engine and every lesson stay free, always; no tip buys any advantage. Tip through the network page's token jar, then claim here — the Foundry can't see your tip from this page, so claiming is on the honor system.</p>
+    <h3 style="margin:14px 0 4px">🫙 The tip jar — verified tips, dress-up, dances, room decor &amp; celebrations</h3>
+    <p class="sub">Tips are voluntary "keep the lights on" extras for cool little things — and all they ever unlock is <strong>cosmetics</strong>: outfits, dances, decorations for his room, extra celebrations. The engine, the lessons and his core celebrations stay free forever; no tip buys any advantage. The house also gives things away — watch for <strong>free drops</strong>, free for everybody. <strong>How claiming works:</strong> tip through the network page's jar, and you get a proof — a house tip code, or a Sui transaction digest. Paste it below and the page verifies it before anything unlocks: a house code is checked character by character, a digest is read live on the public Sui chain. A verified code is then <strong>burned</strong> — it can never unlock twice. A code can also be gifted: hand it to a friend and they redeem it in their own Foundry.</p>
     <div class="birgBtns">
       <a class="birgTipLink" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">🫙 Open the tip jar (network page)</a>
-      <button id="birgClaim" type="button">✔ I tipped — claim my unlock</button>
     </div>
+    <label for="birgTipCode">Your proof — house tip code (TIP-…) or Sui transaction digest</label>
+    <textarea id="birgTipCode" rows="2" placeholder="Paste the code or digest here"></textarea>
+    <label for="birgTipDest">Spend it on</label>
+    <select id="birgTipDest">
+      <option value="self">Unlock the next item for me</option>
+      <option value="pot:steamparade">Chip into the potluck pot — Steam Parade celebration</option>
+      <option value="pot:discocog">Chip into the potluck pot — Disco Cog for his room</option>
+    </select>
+    <div class="birgBtns">
+      <button id="birgVerifyTip" type="button">✔ Verify &amp; claim</button>
+    </div>
+    <div id="birgPots" class="sub"></div>
     <div id="birgNextUnlock" class="sub"></div>
     <div id="birgWardrobe"></div>
     <h3 style="margin:14px 0 4px">💾 Birgeere is yours — save code &amp; save document</h3>
-    <p class="sub">Your guide, his outfit, his unlocked dances and his progress pack into this code. Keep it somewhere safe: type it into any fresh copy of the Foundry and he comes back exactly as he was. No account needed. The downloadable document is the same save as a file. (A copy also sits on this device for convenience — the code and the document are the durable home.)</p>
+    <p class="sub">Your guide, his outfit, his room, his dances, his celebrations, his tip record and his pre-prediction scoreboard pack into this code. Keep it somewhere safe: type it into any fresh copy of the Foundry and he comes back exactly as he was. No account needed. The downloadable document is the same save as a file. (A copy also sits on this device for convenience — the code and the document are the durable home.)</p>
     <label for="birgSaveCode">Your save code</label>
     <textarea id="birgSaveCode" rows="3" readonly></textarea>
     <div class="birgBtns">
@@ -661,7 +710,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.4 · shell token-foundry-v1.4</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.4.1 · shell token-foundry-v1.4.1</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3550,19 +3599,22 @@ const WHY = (() => {
 // === WHY END ===
 
 // === BIRGEERE START ===
-/* ================= BIRGEERE FIZZLETORQUE (v1.4) =================
-   The Foundry's guide: a mechagnome master tinkerer who lives on
-   the board, flies to the section he is teaching, speaks in his
-   saved ElevenLabs voice, and PRINTS every line on his speech
-   plate (voice never carries information alone — the print is
-   the record). This block is the pure data + rules half: the
-   clip table (rendered pack, see clips.json), the event->clip
-   map keyed to the v1.3 why-feed kinds, the lesson rotation,
-   the dress-up + dance tables (tips unlock COSMETICS ONLY —
-   never engine advantage, never a paywalled lesson), the tip
-   unlock ladder, and the SAVE CODE codec (the avatar belongs
-   to the player: code + downloadable document are its durable
-   home; local storage is only a convenience copy).
+/* ================= BIRGEERE FIZZLETORQUE (v1.4.1) =================
+   The Foundry's guide. This block is the pure data + rules half:
+   the clip table (rendered pack, see clips.json), the event->clip
+   map keyed to the v1.3 why-feed kinds, the lesson + news
+   rotations, the MOVE LIBRARY (moves as data — name + motion
+   recipe — so new moves drop in without surgery), the dress-up /
+   dance / room-decor / celebration tables (tips unlock COSMETICS
+   ONLY — never engine advantage, never a paywalled lesson), the
+   tip unlock ladder, the POTLUCK POTS, the gift-code checker
+   (Addendum 3: structural + checksum verification, one-time burn),
+   his PRE-PREDICTION scoreboard rules (Addendum 5: his own paper
+   guesses, sealed before the window, graded from settlement
+   truth, NEVER the lane's record and never an input to a bet),
+   and the SAVE CODE codec (the avatar belongs to the player:
+   code + downloadable document are its durable home; local
+   storage is only a convenience copy).
    Persona: a hat tip to the mechagnomes of Mechagon and
    Gnomeregan — "by my gears!" */
 const BIRGEERE = (() => {
@@ -3582,6 +3634,11 @@ const BIRGEERE = (() => {
     "lesson-usdc": { file: "lesson-usdc.mp3", transcript: "Lesson — USDC, the digital dollar: one coin backed by one real dollar held in reserve, checked and attested. It is the steady cash the whole crypto world settles in." },
     "loss": { file: "loss.mp3", transcript: "That round went the other way — and here's the honest part: the engine did its job anyway. Entries under the ceiling, exits by the rule, and the loss stays the size the ladder allows. One round can sting; it cannot sink us." },
     "markexit": { file: "markexit.mp3", transcript: "Mark exit — the resting sell at ninety-eight cents did its work and closed the position at the mark. Out clean, by the rulebook." },
+    "news-btc": { file: "news-btc.mp3", transcript: "News from the wire, in brief: Bitcoin swung hard again and kept the whole board honest. The standing lesson: we read the venue's own numbers, never the noise around them." },
+    "news-crypto": { file: "news-crypto.mp3", transcript: "From the cryptography shelf: the house grades every claim at its source. A new cipher or a bold claim earns its place on this board only after it survives the record." },
+    "news-pqc": { file: "news-pqc.mp3", transcript: "Post-quantum, plainly: the world's locks are being re-forged for the quantum age. Our house rule stands — nothing counts as proven until a checker passes it." },
+    "news-qchain": { file: "news-qchain.mp3", transcript: "The big drift: from blockchain toward quantum blockchains — ledgers that borrow quantum proof. Still early, still graded carefully. We build ready, and we say what is proven." },
+    "news-quantinuum": { file: "news-quantinuum.mp3", transcript: "Quantum watch: Quantinuum and its peers keep pushing qubit counts up and error rates down. We track the papers, not the press releases — the Quarry grades them all." },
     "pressure": { file: "pressure.mp3", transcript: "Watch the pressure with me: the call percent, the lock, how fast the price is moving, and how far it sits from spot. Four gauges, one story — we read the lean, not the noise." },
     "setup1": { file: "setup1-key.mp3", transcript: "First, let's make your key! Over on Polymarket US, open the developer page and create an API key. It shows a Key ID and a Secret Key — and the secret is shown only once, ever, so save both parts in your phone's notes before you leave that page." },
     "setup2": { file: "setup2-paste.mp3", transcript: "Now paste them into the Engine Room: Key ID in the first box, Secret Key in the second, then load the key into the slot. By itself that arms nothing — the key just sits ready, held in this page's memory only." },
@@ -3594,6 +3651,7 @@ const BIRGEERE = (() => {
     "winbig": { file: "winbig.mp3", transcript: "A BIG round won! Steam and sparks — look at the board light up! The math said reach, the ladder reached, and the venue's own books agree. This is why we ride the system." },
   };
   const LESSON_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("lesson-") === 0);
+  const NEWS_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("news-") === 0);
   const GUIDE = [
     { clip: "setup1", target: "plugCard",
       label: "Step 1 of 5 — make your key" },
@@ -3605,6 +3663,26 @@ const BIRGEERE = (() => {
       label: "Step 4 of 5 — read the venue proof" },
     { clip: "setup5", target: "fdPanel",
       label: "Step 5 of 5 — press GO / full engine" },
+  ];
+  /* the full-app tour (Addendum 2 §3): section to section,
+     "this is this, this is that", for a person who knows
+     nothing yet. clip = a rendered line when one fits the
+     stop; otherwise the line prints on the plate only. */
+  const TOUR = [
+    { el: "watchCard", spot: "pressure", clip: null,
+      line: "This is the WATCH — Bitcoin's live price and the UP / DOWN lean, pulled fresh every few seconds. Everything in this room starts by watching honestly." },
+    { el: "fdSignalRow", spot: "signal", clip: null,
+      line: "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing in the machine moves before this speaks." },
+    { el: "fdTokens", spot: "ladder", clip: null,
+      line: "This is THE LADDER — three tokens, one at a time, each earning the next. It is how the machine keeps any single round from ever sinking the ship." },
+    { el: "fdTickets", spot: "tickets", clip: null,
+      line: "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed." },
+    { el: "fdWhy", spot: "why", clip: null,
+      line: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
+    { el: "plugCard", spot: "ladder", clip: "setup2",
+      line: "This is the ENGINE ROOM — where your own key lives, where the test round proves the road, and where the full engine is armed. Your key never leaves this device." },
+    { el: "birgCard", spot: "signal", clip: null,
+      line: "And this is my home — the radio, the lessons, the news, my workshop. I think here, I keep my own scoreboard here, and I roam from here when the board calls." },
   ];
   /* why-feed kind -> clip key. "settled" is special: the wiring
      reads the booked result out of the entry text and picks
@@ -3630,8 +3708,35 @@ const BIRGEERE = (() => {
     "breaker": ["warn"],
     "keel": ["warn"],
   };
+  /* ---------- the move library: moves are DATA ----------
+     Primitives: spin(turns) hop(h) sway point tilt(x) glide(dx)
+     flare(v) bow wave think. The 3D body interprets the recipe;
+     the 2D portrait maps it to CSS motion. New moves = new rows. */
+  const MOVES = {
+    bob:          [["hop", 0.22, 2.6], ["sway", 1.2]],
+    spin:         [["spin", 1, 1.0], ["hop", 0.2, 0.4]],
+    ringpulse:    [["flare", 1.5, 0.3], ["flare", 1.0, 0.4], ["flare", 1.5, 0.3], ["flare", 1.0, 0.4], ["flare", 1.5, 0.3], ["flare", 1.0, 0.5]],
+    hattip:       [["point", 0.4], ["bow", 0.5], ["point", 0.4]],
+    gearshuffle:  [["glide", -0.55, 0.45], ["glide", 1.1, 0.45], ["glide", -1.1, 0.45], ["glide", 0.55, 0.45]],
+    moonwalk:     [["tilt", -0.12, 0.4], ["flare", 1.2, 0.4], ["glide", 1.25, 1.1], ["glide", -1.25, 1.1], ["tilt", 0, 0.4]],
+    steamburst:   [["flare", 1.6, 0.3], ["spin", 2, 1.6], ["flare", 1.0, 0.8]],
+    fullparty:    [["flare", 1.55, 0.35], ["spin", 2, 1.9], ["glide", -0.55, 0.45], ["glide", 1.1, 0.45], ["glide", -0.55, 0.45], ["spin", 1, 1.0], ["flare", 1.0, 0.8]],
+    gearfloss:    [["sway", 0.9], ["glide", -0.4, 0.4], ["sway", 0.9], ["glide", 0.4, 0.4], ["sway", 0.9]],
+    thewoah:      [["hop", 0.3, 0.35], ["flare", 1.45, 0.25], ["bow", 0.4], ["flare", 1.0, 0.4]],
+    clockjustice: [["point", 0.35], ["spin", 1, 0.9], ["point", 0.35], ["hop", 0.25, 0.4]],
+    renegade:     [["glide", -0.5, 0.4], ["point", 0.3], ["glide", 0.5, 0.4], ["point", 0.3], ["spin", 1, 1.0]],
+    savagesway:   [["sway", 1.6], ["tilt", 0.1, 0.5], ["sway", 1.6], ["tilt", 0, 0.5]],
+    lightsbounce: [["hop", 0.28, 0.5], ["hop", 0.28, 0.5], ["spin", 1, 1.0], ["hop", 0.28, 0.5]],
+    saysoslide:   [["glide", 0.8, 0.7], ["bow", 0.45], ["glide", -0.8, 0.7], ["point", 0.4]],
+    steamparade:  [["glide", -0.9, 0.6], ["flare", 1.5, 0.4], ["glide", 1.8, 0.8], ["spin", 1, 1.0], ["glide", -0.9, 0.6], ["flare", 1.0, 0.6]],
+    gearfireworks:[["flare", 1.7, 0.3], ["hop", 0.4, 0.5], ["flare", 1.2, 0.3], ["hop", 0.4, 0.5], ["flare", 1.7, 0.3], ["spin", 1, 1.0], ["flare", 1.0, 0.7]],
+    victorylap:   [["glide", 1.4, 0.9], ["spin", 1, 0.9], ["glide", -1.4, 0.9], ["bow", 0.5]],
+    thinkponder:  [["think", 2.8], ["flare", 1.15, 0.6], ["think", 1.6]],
+  };
   /* dress-up: slot -> options. free:true ships unlocked;
-     everything else is a tip unlock (cosmetics only). */
+     drop:true is a house FREE DROP — free for everybody,
+     a first-class item type. Everything else unlocks by
+     verified tip (Addendum 3) or by potluck pot (Addendum 6). */
   const OUTFITS = {
     hat: [
       { id: "tophat", name: "Classic Top Hat", free: true },
@@ -3660,19 +3765,52 @@ const BIRGEERE = (() => {
     { id: "spin", name: "One-Turn Spin", free: true },
     { id: "ringpulse", name: "Ring Pulse", free: true },
     { id: "hattip", name: "Hat Tip", free: true },
+    { id: "gearfloss", name: "The Gear Floss", free: true },
+    { id: "thewoah", name: "The Gear Woah", free: true },
     { id: "gearshuffle", name: "Gear Shuffle", free: false },
     { id: "moonwalk", name: "Moonwalk Glide", free: false },
+    { id: "clockjustice", name: "Clockwork Justice", free: false },
+    { id: "renegade", name: "Renegade Shuffle", free: false },
+    { id: "savagesway", name: "Savage Sway", free: false },
+    { id: "lightsbounce", name: "Blinding Lights Bounce", free: false },
+    { id: "saysoslide", name: "Say So Slide", free: false, drop: true },
     { id: "steamburst", name: "Steam-Burst Spin", free: false },
     { id: "fullparty", name: "Full Foundry Party", free: false },
   ];
-  /* one claimed tip unlocks the next item on this ladder,
-     in this order — outfits and dances interleaved. */
+  /* room decor (Addendum 2 §6): his room is decoratable.
+     The live-chart TV is part of the room itself, always his. */
+  const DECOR = [
+    { id: "gearflower", name: "Potted Gear-Flower", free: true, icon: "🌼" },
+    { id: "wallchart", name: "Wall Chart — BTC Constellations", free: true, icon: "🗺️" },
+    { id: "telescope", name: "Brass Telescope", free: false, icon: "🔭" },
+    { id: "teakettle", name: "Tea Kettle (always warm)", free: false, icon: "🫖" },
+    { id: "bookshelf", name: "Bookshelf of Ledgers", free: false, icon: "📚" },
+    { id: "discocog", name: "Disco Cog", free: false, icon: "🪩" },
+    { id: "crewportrait", name: "Portrait of the Crew", free: false, drop: true, icon: "🖼️" },
+    { id: "rug", name: "Rug of Many Gears", free: false, icon: "🧶" },
+  ];
+  /* celebrations (Addendum 6): tiers scale to what was won.
+     The core ones are FREE FOREVER — a correct pre-prediction
+     earns the big one, an engine win the standard one; extras
+     are library items like everything else cosmetic. */
+  const PARTIES = [
+    { id: "cheer", name: "Foundry Cheer", free: true, move: "ringpulse" },
+    { id: "bigcall", name: "Big Call Party", free: true, move: "fullparty" },
+    { id: "steamparade", name: "Steam Parade", free: false, move: "steamparade" },
+    { id: "gearfireworks", name: "Gear Fireworks", free: false, move: "gearfireworks" },
+    { id: "victorylap", name: "Victory Lap Glide", free: false, drop: true, move: "victorylap" },
+  ];
+  /* one verified tip unlocks the next item on this ladder,
+     in this order — outfits, dances, decor, celebrations. */
   const UNLOCK_ORDER = [
-    "dance:gearshuffle", "outfit:goggles:amber", "dance:moonwalk",
-    "outfit:core:amber", "outfit:hat:brasshat", "dance:steamburst",
-    "outfit:trail:gold", "outfit:core:violet", "dance:fullparty",
-    "outfit:goggles:violet", "outfit:hat:coppercap", "outfit:core:rose",
-    "outfit:trail:violet",
+    "dance:gearshuffle", "outfit:goggles:amber", "decor:telescope",
+    "dance:moonwalk", "outfit:core:amber", "party:steamparade",
+    "outfit:hat:brasshat", "dance:clockjustice", "decor:teakettle",
+    "outfit:trail:gold", "dance:renegade", "outfit:core:violet",
+    "decor:bookshelf", "dance:savagesway", "party:gearfireworks",
+    "outfit:goggles:violet", "dance:lightsbounce", "decor:discocog",
+    "outfit:hat:coppercap", "outfit:core:rose", "dance:steamburst",
+    "decor:rug", "outfit:trail:violet", "dance:fullparty",
   ];
   function itemName(key) {
     const [kind, a, b] = key.split(":");
@@ -3680,27 +3818,41 @@ const BIRGEERE = (() => {
       const d = DANCES.find(x => x.id === a);
       return d ? "dance — " + d.name : key;
     }
+    if (kind === "decor") {
+      const d = DECOR.find(x => x.id === a);
+      return d ? "room decor — " + d.name : key;
+    }
+    if (kind === "party") {
+      const p = PARTIES.find(x => x.id === a);
+      return p ? "celebration — " + p.name : key;
+    }
     const o = (OUTFITS[a] || []).find(x => x.id === b);
     return o ? a + " — " + o.name : key;
   }
   function defaultState() {
     const unlocked = [];
-    for (const d of DANCES) if (d.free) unlocked.push("dance:" + d.id);
+    for (const d of DANCES) if (d.free || d.drop) unlocked.push("dance:" + d.id);
+    for (const d of DECOR) if (d.free || d.drop) unlocked.push("decor:" + d.id);
+    for (const p of PARTIES) if (p.free || p.drop) unlocked.push("party:" + p.id);
     for (const slot of Object.keys(OUTFITS))
       for (const o of OUTFITS[slot]) if (o.free) unlocked.push("outfit:" + slot + ":" + o.id);
     return { v: 1,
              outfit: { hat: "tophat", goggles: "teal", core: "teal", trail: "teal" },
-             unlocked, tips: 0, lessonsHeard: 0, guidesDone: 0 };
+             unlocked, tips: 0, credits: 0, lessonsHeard: 0, guidesDone: 0,
+             roam: true, spent: [],
+             pot: { steamparade: 0, discocog: 0 },
+             pred: { w: 0, l: 0, streak: 0, pending: null } };
   }
   function isUnlocked(st, key) { return !!st && st.unlocked.indexOf(key) >= 0; }
   function nextUnlock(st) {
     for (const key of UNLOCK_ORDER) if (!isUnlocked(st, key)) return key;
     return null;
   }
-  /* a claimed tip: count it, unlock the next ladder item.
+  /* a verified tip: bank its credits, unlock the next item.
      Returns the unlocked key, or null when the shelf is full. */
-  function applyTip(st) {
+  function applyTip(st, credits) {
     st.tips += 1;
+    st.credits = (st.credits || 0) + (credits || 1);
     const key = nextUnlock(st);
     if (key) st.unlocked.push(key);
     return key;
@@ -3713,7 +3865,106 @@ const BIRGEERE = (() => {
   function canDance(st, id) {
     const d = DANCES.find(x => x.id === id);
     if (!d) return false;
-    return d.free || isUnlocked(st, "dance:" + id);
+    return d.free || !!d.drop || isUnlocked(st, "dance:" + id);
+  }
+  function canParty(st, id) {
+    const p = PARTIES.find(x => x.id === id);
+    if (!p) return false;
+    return p.free || !!p.drop || isUnlocked(st, "party:" + id);
+  }
+  function hasDecor(st, id) {
+    const d = DECOR.find(x => x.id === id);
+    if (!d) return false;
+    return d.free || !!d.drop || isUnlocked(st, "decor:" + id);
+  }
+  /* ---------- potluck pots (Addendum 6 §3) ----------
+     Community pots: verified tips chipped in fill the pot;
+     at the goal the item unlocks. The pot kept here is the
+     one this save has honestly counted from its own verified
+     chips — the plate says exactly that, never more. */
+  const POTS = [
+    { id: "steamparade", item: "party:steamparade",
+      name: "Potluck Pot — Steam Parade celebration", goal: 10 },
+    { id: "discocog", item: "decor:discocog",
+      name: "Potluck Pot — Disco Cog for his room", goal: 15 },
+  ];
+  function chipPot(st, potId, credits) {
+    const pot = POTS.find(p => p.id === potId);
+    if (!pot) return null;
+    if (!st.pot) st.pot = {};
+    st.pot[potId] = (st.pot[potId] || 0) + (credits || 1);
+    let unlockedNow = null;
+    if (st.pot[potId] >= pot.goal && !isUnlocked(st, pot.item)) {
+      st.unlocked.push(pot.item);
+      unlockedNow = pot.item;
+    }
+    return { pot, total: st.pot[potId], unlockedNow };
+  }
+  /* ---------- gift codes (Addendum 3) ----------
+     House-issued tip codes: TIP-<body7><check>. The check
+     character is a weighted checksum over the body — a real
+     structural verification the page performs itself. The
+     body's first character carries the credit tier. A code
+     also verifies as a Sui transaction digest on the chain
+     rail (the wiring owns that read); both rails burn the
+     code after one use (state.spent). */
+  const GIFT_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const GIFT_TIERS = { A: 1, B: 2, C: 3, D: 5, E: 10 };
+  function giftCheckChar(body) {
+    let s = 0;
+    for (let i = 0; i < body.length; i++)
+      s += GIFT_ALPHABET.indexOf(body[i]) * (i + 3);
+    return GIFT_ALPHABET[s % GIFT_ALPHABET.length];
+  }
+  function makeGiftCode(tierChar, rand6) {
+    const body = (tierChar + rand6).toUpperCase();
+    return "TIP-" + body + giftCheckChar(body);
+  }
+  function validateGiftCode(code) {
+    if (typeof code !== "string") return null;
+    const c = code.trim().toUpperCase();
+    if (c.indexOf("TIP-") !== 0) return null;
+    const full = c.slice(4);
+    if (full.length !== 8) return null;
+    for (const ch of full) if (GIFT_ALPHABET.indexOf(ch) < 0) return null;
+    const body = full.slice(0, 7);
+    if (giftCheckChar(body) !== full[7]) return null;
+    const credits = GIFT_TIERS[body[0]];
+    if (!credits) return null;
+    return { code: c, credits };
+  }
+  function isSpent(st, code) {
+    return !!st && Array.isArray(st.spent) &&
+           st.spent.indexOf(String(code).trim().toUpperCase()) >= 0;
+  }
+  function markSpent(st, code) {
+    if (!Array.isArray(st.spent)) st.spent = [];
+    const c = String(code).trim().toUpperCase();
+    if (st.spent.indexOf(c) < 0) st.spent.push(c);
+    if (st.spent.length > 300) st.spent = st.spent.slice(-300);
+  }
+  /* ---------- his pre-predictions (Addendum 5) ----------
+     Paper-only, sealed before the window opens, graded from
+     settlement truth. A sit-out (no read) is neither W nor L. */
+  function gradePrediction(pred, actualSide) {
+    if (!pred || !pred.side) return "sitout";
+    if (actualSide !== "UP" && actualSide !== "DOWN") return "sitout";
+    return pred.side === actualSide ? "win" : "loss";
+  }
+  function applyGrade(st, verdict) {
+    if (!st.pred) st.pred = { w: 0, l: 0, streak: 0, pending: null };
+    if (verdict === "win") { st.pred.w++; st.pred.streak = st.pred.streak >= 0 ? st.pred.streak + 1 : 1; }
+    else if (verdict === "loss") { st.pred.l++; st.pred.streak = st.pred.streak <= 0 ? st.pred.streak - 1 : -1; }
+    st.pred.pending = null;
+    return st.pred;
+  }
+  function predLine(st) {
+    const p = (st && st.pred) || { w: 0, l: 0, streak: 0 };
+    const n = p.w + p.l;
+    const pct = n ? Math.round(100 * p.w / n) : 0;
+    return "BIRGEERE'S PRE-PREDICTIONS — W " + p.w + " · L " + p.l +
+           " · streak " + (p.streak > 0 ? "+" + p.streak : "" + p.streak) +
+           (n ? " · " + pct + "%" : " · no graded calls yet");
   }
   /* ---- save code codec: "BIRG1." + base64url(JSON) ----
      Pure and dependency-free so any copy of the Foundry (and
@@ -3765,8 +4016,28 @@ const BIRGEERE = (() => {
     if (raw.outfit && typeof raw.outfit === "object")
       for (const slot of Object.keys(OUTFITS))
         if (canWear(st, slot, raw.outfit[slot])) st.outfit[slot] = raw.outfit[slot];
-    for (const f of ["tips", "lessonsHeard", "guidesDone"])
+    for (const f of ["tips", "credits", "lessonsHeard", "guidesDone"])
       if (Number.isFinite(raw[f]) && raw[f] >= 0) st[f] = Math.floor(raw[f]);
+    if (typeof raw.roam === "boolean") st.roam = raw.roam;
+    if (Array.isArray(raw.spent))
+      st.spent = raw.spent.filter(x => typeof x === "string").slice(-300);
+    if (raw.pot && typeof raw.pot === "object")
+      for (const p of POTS)
+        if (Number.isFinite(raw.pot[p.id]) && raw.pot[p.id] >= 0)
+          st.pot[p.id] = Math.floor(raw.pot[p.id]);
+    if (raw.pred && typeof raw.pred === "object") {
+      for (const f of ["w", "l"])
+        if (Number.isFinite(raw.pred[f]) && raw.pred[f] >= 0)
+          st.pred[f] = Math.floor(raw.pred[f]);
+      if (Number.isFinite(raw.pred.streak)) st.pred.streak = Math.floor(raw.pred.streak);
+      const pd = raw.pred.pending;
+      if (pd && typeof pd === "object" &&
+          (pd.side === "UP" || pd.side === "DOWN") &&
+          Number.isFinite(pd.windowStart))
+        st.pred.pending = { side: pd.side, windowStart: pd.windowStart,
+                            reason: String(pd.reason || "").slice(0, 220),
+                            at: Number(pd.at) || 0 };
+    }
     return st;
   }
   function encodeSave(st) { return "BIRG1." + b64encode(JSON.stringify(st)); }
@@ -3778,17 +4049,25 @@ const BIRGEERE = (() => {
     if (json == null) return null;
     try { return sanitize(JSON.parse(json)); } catch (e) { return null; }
   }
-  /* lesson rotation: a shuffle bag — no repeat until it cycles */
+  /* rotations: shuffle bags — no repeat until the bag cycles */
   function lessonBag() { return LESSON_KEYS.slice(); }
-  function drawLesson(bag) {
-    if (!bag.length) bag.push(...LESSON_KEYS);
+  function newsBag() { return NEWS_KEYS.slice(); }
+  function drawFrom(bag, keys) {
+    if (!bag.length) bag.push(...keys);
     const i = Math.floor(Math.random() * bag.length);
     return { key: bag.splice(i, 1)[0], bag };
   }
-  return { CLIPS, LESSON_KEYS, GUIDE, EVENT_CLIP, EVENT_ACT,
-           OUTFITS, DANCES, UNLOCK_ORDER, itemName, defaultState,
-           isUnlocked, nextUnlock, applyTip, canWear, canDance,
-           encodeSave, decodeSave, lessonBag, drawLesson };
+  function drawLesson(bag) { return drawFrom(bag, LESSON_KEYS); }
+  function drawNews(bag) { return drawFrom(bag, NEWS_KEYS); }
+  return { CLIPS, LESSON_KEYS, NEWS_KEYS, GUIDE, TOUR, EVENT_CLIP, EVENT_ACT,
+           MOVES, OUTFITS, DANCES, DECOR, PARTIES, UNLOCK_ORDER, itemName,
+           defaultState, isUnlocked, nextUnlock, applyTip, canWear, canDance,
+           canParty, hasDecor, POTS, chipPot,
+           GIFT_ALPHABET, GIFT_TIERS, makeGiftCode, validateGiftCode,
+           isSpent, markSpent,
+           gradePrediction, applyGrade, predLine,
+           encodeSave, decodeSave, lessonBag, newsBag,
+           drawLesson, drawNews };
 })();
 // === BIRGEERE END ===
 
@@ -4140,8 +4419,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.4";
-  const SHELL = "token-foundry-v1.4";
+  const VERSION = "v1.4.1";
+  const SHELL = "token-foundry-v1.4.1";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -5999,7 +6278,7 @@ function whyPush(e, wStart) {
   if (!e) return;
   whyFeed.push({ at: Date.now(), wStart: wStart == null ? null : wStart,
                  kind: e.kind, text: e.text });
-  if (window.BIRGEERE_RT) window.BIRGEERE_RT.onWhy(e.kind, e.text);
+  if (window.BIRGEERE_RT) window.BIRGEERE_RT.onWhy(e.kind, e.text, wStart);
   if (whyFeed.length > 60) whyFeed.splice(0, whyFeed.length - 60);
   if (e.mark) {
     waveMarks.push({ t: Math.floor(Date.now() / 1000),
@@ -6223,15 +6502,21 @@ function drawWaveMarks(ctx, cv) {
   ctx.restore();
 }
 
-/* ---- BIRGEERE WIRING (v1.4) ----
+/* ---- BIRGEERE WIRING (v1.4.1) ----
    The runtime half of the guide: his voice (pre-rendered clips,
    every one printed on the plate), the setup-guide walk, the
-   lesson rotation, the event->clip map fed from the why-feed,
-   the Koda Kai radio with two-level ducking, the dances, the
-   tip jar + wardrobe, and the save code / save document.
-   His body is window.BIRG3D (the module below); if that never
-   lights, the 2D portrait in the porthole performs the same
-   actions as CSS motion — same voice, same words either way. */
+   full-app tour, lessons, the news, the event->clip map fed
+   from the why-feed, the Koda Kai radio with two-level ducking
+   and an honest beat (real analyser on the live signal when
+   CORS allows; a labelled groove clock on the rotation), the
+   ROAMING stage (he leaves his room, flies to the action, runs
+   a short set, then drifts home — home is a choice, not a
+   leash), the off switch, thinking at home, his PRE-PREDICTION
+   scoreboard (paper-only, sealed before the window, graded
+   from settlement truth), the verified-tip jar (Addendum 3),
+   the potluck pots, the wardrobe + room decor, and the save
+   code / save document. His body is window.BIRG3D; if that
+   never lights, the 2D portrait performs the same actions. */
 (function birgeereWiring() {
   const B = (typeof BIRGEERE !== "undefined") ? BIRGEERE : null;
   if (!B) return;
@@ -6239,6 +6524,13 @@ function drawWaveMarks(ctx, cv) {
   const LS_KEY = "token-foundry.birgeere.v1";
   const STREAM_URL = "https://radio.gamemaster.quest/koda-kai";
   const PLAYLIST_ID = "PLXrA3RtSEqpE";
+  /* Addendum 3: the tip jar's Sui address. Empty today — David
+     pins it with one word and the recipient check below turns
+     fully on. Until then the chain rail verifies a real,
+     successful transaction and the plate SAYS the jar itself
+     was not confirmed. Never a fake stamp. */
+  const TIP_JAR_ADDRESS = "";
+  const SUI_RPC = "https://fullnode.mainnet.sui.io";
 
   /* ---------- state ---------- */
   let st = B.defaultState();
@@ -6253,7 +6545,7 @@ function drawWaveMarks(ctx, cv) {
     try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (e) {}
     const code = el("birgSaveCode");
     if (code) code.value = B.encodeSave(st);
-    renderWardrobe();
+    renderWardrobe(); renderDecor(); renderScore(); renderPots();
   }
 
   /* ---------- the plate: print is the record ---------- */
@@ -6302,12 +6594,14 @@ function drawWaveMarks(ctx, cv) {
       if (name === "celebrate") portraitFx("b2glow", 2000);
       else if (name === "warn") portraitFx("b2shake", 2000);
       else if (name === "fly" || name === "teach") portraitFx("b2spin", 1100);
+      else if (name === "think") portraitFx("b2glow", 2400);
     }
   }
   function avatarDance(id) {
     if (avatarReady()) { window.BIRG3D.dance(id); return; }
     if (mode === "2d") {
-      portraitFx(id === "ringpulse" || id === "fullparty" ? "b2glow" : "b2spin",
+      portraitFx(id === "ringpulse" || id === "fullparty" ||
+                 id === "gearfireworks" ? "b2glow" : "b2spin",
                  id === "fullparty" ? 2200 : 1200);
     }
   }
@@ -6326,20 +6620,118 @@ function drawWaveMarks(ctx, cv) {
     litTimer = setTimeout(() => t.classList.remove("birg-lit"), 4200);
   }
 
+  /* ---------- ROAMING: home is a choice, not a leash ----------
+     The stage (his room) lifts out of the card and flies to
+     the action as a floating window, plate riding under it so
+     the print stays readable. After a job he runs a short SET
+     (a point, a little dance) and only then drifts home — and
+     in quiet stretches he may stay out a while instead. */
+  const stageEl = el("birgStage");
+  let roamState = "home", roamSeq = 0, refitTimer = null, spacer = null;
+  function roamOn() { return !!st.roam; }
+  function placeFixed(rect) {
+    stageEl.style.left = rect.left + "px";
+    stageEl.style.top = rect.top + "px";
+    stageEl.style.width = rect.width + "px";
+    stageEl.style.height = rect.height + "px";
+    plate.style.left = rect.left + "px";
+    plate.style.top = (rect.bottom + 8) + "px";
+    plate.style.width = rect.width + "px";
+  }
+  function liftOut() {
+    const r = stageEl.getBoundingClientRect();
+    spacer = document.createElement("div");
+    spacer.id = "birgStageSpacer";
+    spacer.style.height = r.height + "px";
+    stageEl.parentNode.insertBefore(spacer, stageEl);
+    stageEl.classList.add("roaming");
+    plate.classList.add("roaming");
+    placeFixed(r);
+    roamState = "out";
+    clearInterval(refitTimer);
+    refitTimer = setInterval(() => { if (avatarReady()) window.BIRG3D.refit(); }, 150);
+  }
+  function destRect(targetEl, top) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = Math.min(430, vw - 16), h = Math.min(260, vh * 0.42);
+    if (top || !targetEl) return { left: Math.max(8, (vw - w) / 2), top: 8,
+                                  width: w, height: h, bottom: 8 + h };
+    const r = targetEl.getBoundingClientRect();
+    let t = r.top - h - 12;
+    if (t < 8) t = Math.min(r.bottom + 12, vh - h - 70);
+    const l = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
+    return { left: l, top: t, width: w, height: h, bottom: t + h };
+  }
+  function roamTo(targetEl, opts) {
+    opts = opts || {};
+    if (!roamOn()) return false;
+    if (roamState === "home") liftOut();
+    stageEl.classList.remove("drifting");
+    const go = () => placeFixed(destRect(targetEl, opts.top));
+    if (targetEl && !opts.top) {
+      try { targetEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      setTimeout(go, 450);
+    } else go();
+    return true;
+  }
+  function driftHome() {
+    if (roamState !== "out" || !spacer) { roamState = "home"; return; }
+    roamState = "returning";
+    stageEl.classList.add("drifting");
+    const r = spacer.getBoundingClientRect();
+    placeFixed({ left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom });
+    setTimeout(() => {
+      stageEl.classList.remove("roaming", "drifting");
+      plate.classList.remove("roaming");
+      for (const s of [stageEl, plate]) {
+        s.style.left = ""; s.style.top = ""; s.style.width = ""; s.style.height = "";
+      }
+      if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
+      spacer = null;
+      roamState = "home";
+      clearInterval(refitTimer);
+      if (avatarReady()) window.BIRG3D.refit();
+    }, 2300);
+  }
+  /* after a job: a short set at the spot, then home — or, in
+     a quiet musical stretch, he may stay out and groove */
+  function setThenHome(holdMs) {
+    const my = ++roamSeq;
+    setTimeout(() => {
+      if (my !== roamSeq || roamState !== "out") return;
+      const d = randomDance();
+      if (d) avatarDance(d.id);
+      setTimeout(() => {
+        if (my !== roamSeq || roamState !== "out") return;
+        if (radioOn && Math.random() < 0.3 && roamOn()) {
+          const spots = ["watchCard", "fdPanel", "plugCard"];
+          roamTo(el(spots[Math.floor(Math.random() * spots.length)]));
+          setTimeout(() => { if (my === roamSeq) driftHome(); }, 20000);
+        } else driftHome();
+      }, 1900);
+    }, holdMs || 2600);
+  }
+  function roamJob(targetEl, opts) {
+    if (!roamOn()) return false;
+    roamSeq++;
+    return roamTo(targetEl, opts);
+  }
+
   /* ---------- voice: clips + ducking ---------- */
   const clipAudio = new Audio();
   clipAudio.preload = "auto";
-  let lastClipAt = 0, clipBusy = false;
+  let lastClipAt = 0, clipBusy = false, lastActivity = Date.now();
   function playClip(key, opts) {
     opts = opts || {};
     const c = B.CLIPS[key];
     if (!c) return false;
+    if (opts.silent) { say(c.transcript, opts.mood); return true; }
     const now = Date.now();
     if (!opts.priority) {
       if (clipBusy) return false;
       if (now - lastClipAt < 6000) return false;
     }
-    lastClipAt = now;
+    lastClipAt = now; lastActivity = now;
     clipBusy = true;
     say(c.transcript, opts.mood || (key === "warn" || key === "loss" ? "warn"
         : key === "win" || key === "winbig" ? "party" : undefined));
@@ -6359,11 +6751,19 @@ function drawWaveMarks(ctx, cv) {
     if (p && p.catch) p.catch(() => { done(); });
     return true;
   }
+  /* engine announcements: roam to the action (calls ride up
+     top), or stay home and print when roaming is off */
+  function announce(key, opts) {
+    opts = opts || {};
+    if (!roamOn()) { playClip(key, { priority: opts.priority, silent: true }); return; }
+    playClip(key, { priority: opts.priority });
+  }
 
   /* ---------- the radio: rotation + live signal, ducked ---------- */
   let ytPlayer = null, ytReady = false, radioOn = false,
       liveMode = false, liveHits = 0, grooveVol = 30;
   const liveAudio = el("birgLiveAudio");
+  if (liveAudio) liveAudio.crossOrigin = "anonymous";
   function setPlayLabels(playing) {
     el("birgRadioBtn").textContent = playing ? "⏸ Pause the radio" : "▶ Play the radio";
     const bp = el("birgBarPlay");
@@ -6433,6 +6833,7 @@ function drawWaveMarks(ctx, cv) {
           radioOn = true; avatarGroove(true);
           setPlayLabels(true);
           radioStatus("LIVE SIGNAL — Koda Kai Radio direct. Birgeere still ducks it under his voice.");
+          tryAnalyser();
           liveAudio.removeEventListener("canplay", ok);
         };
         liveAudio.addEventListener("canplay", ok);
@@ -6488,22 +6889,259 @@ function drawWaveMarks(ctx, cv) {
     if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  /* ---------- dances: his, while the music plays ---------- */
-  let grooveTimer = null;
-  function randomDance() {
-    const open = B.DANCES.filter(d => B.canDance(st, d.id));
-    if (!open.length) return;
-    const d = open[Math.floor(Math.random() * open.length)];
-    avatarDance(d.id);
-    return d;
+  /* ---------- THE BEAT — honest edition ----------
+     The live signal: a real Web Audio analyser on his own
+     <audio> element, when the stream's CORS lets the page
+     listen. If the analyser reads silence (tainted), we say
+     so and fall back. The YouTube rotation's audio lives
+     inside a cross-origin iframe and CANNOT be tapped —
+     there, a tempo-matched groove clock (112 BPM) drives the
+     bounce, and the radio status line says which is live. */
+  const GROOVE_BPM = 112;
+  let beatSource = "clock", beatPhase = 0, beatEnergy = 0.3,
+      analyser = null, analyserData = null, silentReads = 0;
+  function tryAnalyser() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const srcNode = ctx.createMediaElementSource(liveAudio);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyserData = new Uint8Array(analyser.frequencyBinCount);
+      srcNode.connect(analyser);
+      analyser.connect(ctx.destination);
+      beatSource = "analyser";
+      radioStatus("LIVE SIGNAL — Koda Kai Radio direct, and the beat analyser is listening: Birgeere dances to the real music now.");
+    } catch (e) {
+      beatSource = "clock";
+    }
   }
   setInterval(() => {
-    if (radioOn && !clipBusy) {
+    beatPhase += (GROOVE_BPM / 60) * 0.1;
+    if (analyser && liveMode && !liveAudio.paused) {
+      analyser.getByteFrequencyData(analyserData);
+      let sum = 0;
+      for (let i = 0; i < analyserData.length; i++) sum += analyserData[i];
+      const avg = sum / analyserData.length / 255;
+      if (avg <= 0.001) {
+        if (++silentReads > 30 && beatSource === "analyser") {
+          beatSource = "clock";
+          radioStatus("The live stream won't let this page hear its beat (no CORS on the audio) — groove clock on, honestly labelled.");
+        }
+      } else { silentReads = 0; beatEnergy = Math.min(1, avg * 2.2); }
+    }
+    if (beatSource === "clock") beatEnergy = 0.3 + 0.12 * Math.sin(beatPhase * 0.5);
+    window.BIRG_BEAT = { energy: beatEnergy, phase: beatPhase, source: beatSource };
+  }, 100);
+
+  /* ---------- dances: his, while the music plays ---------- */
+  function randomDance() {
+    const open = B.DANCES.filter(d => B.canDance(st, d.id));
+    if (!open.length) return null;
+    return open[Math.floor(Math.random() * open.length)];
+  }
+  setInterval(() => {
+    if (radioOn && !clipBusy && roamState === "home") {
       const d = randomDance();
-      if (d && Math.random() < 0.6)
-        say("💃 " + d.name + " — Birgeere grooves while the radio plays and no announcement is on. (Printed, as always: the dance has no words, but the plate keeps the record.)");
+      if (d) {
+        avatarDance(d.id);
+        if (Math.random() < 0.6)
+          say("💃 " + d.name + " — Birgeere grooves while the radio plays (" +
+              (beatSource === "analyser" ? "to the real beat — the analyser is listening"
+                                          : "to the groove clock at " + GROOVE_BPM + " BPM") +
+              "). (Printed, as always: the dance has no words, but the plate keeps the record.)");
+      }
     }
   }, 26000);
+
+  /* ---------- page data: only what the page itself shows ----------
+     Thought lines and pre-predictions are built ONLY from
+     values read off this page — never invented numbers. */
+  function pageText(id) {
+    const n = el(id);
+    return n ? (n.textContent || "").trim() : "";
+  }
+  function pageNum(id) {
+    const t = pageText(id).replace(/[$,]/g, "");
+    const m = /-?[0-9]+(?:\.[0-9]+)?/.exec(t);
+    return m ? parseFloat(m[0]) : null;
+  }
+  const samples = [];
+  let lastCall = null;
+  function samplePage() {
+    const px = pageNum("wtPrice");
+    if (px) { samples.push({ t: Date.now(), px }); if (samples.length > 240) samples.shift(); }
+    drawTv(px);
+    const call = pageText("fdCall");
+    const m = /\b(UP|DOWN)\b/.exec(call);
+    if (m) {
+      const pct = /([0-9]+(?:\.[0-9]+)?)\s*%/.exec(pageText("fdCallSub") + " " + call);
+      const rec = { side: m[1], pct: pct ? parseFloat(pct[1]) : null, at: Date.now() };
+      if (!lastCall || lastCall.side !== rec.side || lastCall.pct !== rec.pct) lastCall = rec;
+    }
+  }
+  function momentum(minutes) {
+    const cut = Date.now() - minutes * 60000;
+    const win = samples.filter(s => s.t >= cut);
+    if (win.length < 2) return null;
+    const a = win[0].px, b = win[win.length - 1].px;
+    if (!a) return null;
+    return { bps: (b - a) / a * 10000, from: a, to: b };
+  }
+  /* his little TV: the live BTC trace, drawn from the same
+     samples his thinking uses */
+  function drawTv(px) {
+    const cv = el("birgTvCanvas");
+    if (!cv) return;
+    const x = cv.getContext("2d");
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.fillStyle = "#07181d"; x.fillRect(0, 0, cv.width, cv.height);
+    const label = el("birgTvPrice");
+    if (label) label.textContent = px ? "$" + px.toLocaleString() : "awaiting signal…";
+    if (samples.length < 2) return;
+    const ys = samples.map(s => s.px);
+    const lo = Math.min(...ys), hi = Math.max(...ys), span = (hi - lo) || 1;
+    x.strokeStyle = "#5ff2dd"; x.lineWidth = 1.6; x.beginPath();
+    samples.forEach((s, i) => {
+      const X = i / (samples.length - 1) * (cv.width - 4) + 2;
+      const Y = cv.height - 4 - (s.px - lo) / span * (cv.height - 8);
+      i ? x.lineTo(X, Y) : x.moveTo(X, Y);
+    });
+    x.stroke();
+  }
+
+  /* ---------- THINKING AT HOME (Addendum 5 §1) ---------- */
+  function thinkLine() {
+    const parts = [];
+    if (lastCall) parts.push("the last Signal call leaned " + lastCall.side +
+      (lastCall.pct ? " at " + lastCall.pct + "%" : ""));
+    const mo = momentum(5);
+    if (mo) parts.push("the price is $" + mo.to.toLocaleString() + " and has " +
+      (mo.bps >= 0 ? "climbed " : "eased ") + Math.abs(mo.bps).toFixed(1) +
+      " bps across my recent samples");
+    const rec = pageText("fdRecord");
+    if (rec) parts.push("the board's record stands at " + rec);
+    const bank = pageText("fdBankBig");
+    if (bank) parts.push("the bank reads " + bank);
+    if (!parts.length) return null;
+    return "🧠 Thinking at home: " + parts.join("; ") +
+      ". My next move: watch the entry gate, keep the ladder honest, and make my pre-prediction from exactly this — nothing invented.";
+  }
+  setInterval(() => {
+    if (roamState !== "home" || clipBusy || !roamOn()) return;
+    if (Date.now() - lastActivity < 50000) return;
+    if (Math.random() < 0.45) return;
+    const line = thinkLine();
+    if (line) { say(line); avatarAct("think"); lastActivity = Date.now(); }
+  }, 20000);
+
+  /* ---------- PRE-PREDICTIONS (Addendum 5 §2–§5) ----------
+     Sealed BEFORE the window opens, from page data only.
+     No read -> a sit-out, which is neither a win nor a loss.
+     Graded from settlement truth: the why-feed's settled
+     verdict for that window when the engine played it, else
+     his own price samples at the window's open and close.
+     The tally is HIS — paper only; it never touches a bet. */
+  const entrySideByWindow = {}, dirByWindow = {};
+  let sitoutFor = 0;
+  function etTime(ts) {
+    try { return new Date(ts).toLocaleTimeString("en-US",
+      { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); }
+    catch (e) { return new Date(ts).toLocaleTimeString(); }
+  }
+  function postPrediction(W) {
+    const clauses = [];
+    let side = null;
+    const mo = momentum(5);
+    if (mo && Math.abs(mo.bps) >= 3) {
+      side = mo.bps > 0 ? "UP" : "DOWN";
+      clauses.push("the price has " + (mo.bps > 0 ? "climbed " : "slipped ") +
+        Math.abs(mo.bps).toFixed(1) + " bps over the last five minutes");
+    }
+    if (lastCall && Date.now() - lastCall.at < 12 * 60000) {
+      if (!side) side = lastCall.side;
+      clauses.push("the last Signal call leaned " + lastCall.side +
+        (lastCall.pct ? " at " + lastCall.pct + "%" : ""));
+    }
+    if (!side) {
+      if (sitoutFor !== W) {
+        sitoutFor = W;
+        say("🔮 PRE-PREDICTION for the " + etTime(W) + " round: no read on this one — the page gives me nothing honest to lean on, so I sit it out. A sit-out is not a guess, and it never counts for or against me.");
+      }
+      return;
+    }
+    st.pred.pending = { side, windowStart: W,
+                        reason: clauses.join("; "), at: Date.now() };
+    save();
+    say("🔮 PRE-PREDICTION — sealed at " + etTime(Date.now()) + " ET, before the " +
+        etTime(W) + " round opens: I call " + side + ". Why: " + clauses.join("; ") +
+        ". My own paper guess — it never places, sizes, or influences a real bet.", "party");
+    avatarAct("think");
+  }
+  function settlePrediction() {
+    const p = st.pred.pending;
+    if (!p) return;
+    let dir = dirByWindow[p.windowStart], source = "the venue read-back in the why-feed";
+    if (!dir) {
+      const open = samples.find(s => s.t >= p.windowStart);
+      const close = samples.find(s => s.t >= p.windowStart + 300000);
+      if (open && close && close.px !== open.px) {
+        dir = close.px > open.px ? "UP" : "DOWN";
+        source = "the price trace on my TV";
+      }
+    }
+    if (!dir) {
+      if (Date.now() > p.windowStart + 300000 + 240000) {
+        say("🔮 My " + etTime(p.windowStart) + " pre-prediction (" + p.side +
+            ") never got its grade — no settlement read reached me. It stays uncounted, honestly.");
+        st.pred.pending = null; save();
+      }
+      return;
+    }
+    const verdict = B.gradePrediction(p, dir);
+    B.applyGrade(st, verdict);
+    save();
+    if (verdict === "win") {
+      say("🎉 PRE-PREDICTION GRADED — I called " + p.side + " for the " +
+          etTime(p.windowStart) + " round, and it closed " + dir + " (graded from " +
+          source + "). RIGHT — did you guys catch that?! " + B.predLine(st) +
+          ". That's my paper tally; the engine's record is its own, above.", "party");
+      celebrate("party:bigcall");
+      if (roamOn()) { roamJob(null, { top: true }); setThenHome(3200); }
+    } else {
+      say("🔮 PRE-PREDICTION GRADED — I called " + p.side + " for the " +
+          etTime(p.windowStart) + " round, and it closed " + dir + " (graded from " +
+          source + "). Wrong, and on the record. No party for a miss — back to thinking. " +
+          B.predLine(st) + ".");
+      avatarAct("think");
+    }
+  }
+  setInterval(() => {
+    samplePage();
+    const now = Date.now();
+    const W = Math.ceil(now / 300000) * 300000;
+    if (roamOn() && !st.pred.pending && W - now <= 45000 && W - now > 3000)
+      postPrediction(W);
+    if (st.pred.pending && now > st.pred.pending.windowStart + 300000 + 15000)
+      settlePrediction();
+    renderScore();
+  }, 5000);
+  function renderScore() {
+    const line = B.predLine(st);
+    const sc = el("birgScore");
+    if (sc) sc.textContent = line + (st.pred.pending
+      ? " · ⏳ " + st.pred.pending.side + " called for " + etTime(st.pred.pending.windowStart)
+      : "");
+    const sl = el("birgScoreLine");
+    if (sl) sl.textContent = line + " — Birgeere's own paper guesses, sealed before each round opens and graded from settlement truth. They never place, size, or influence a real bet, and they are NOT the lane's record — the engine's record stands on the board above.";
+  }
+
+  /* ---------- celebrations (Addendum 6 §1): tiers ---------- */
+  function celebrate(partyKey) {
+    const p = B.PARTIES.find(x => "party:" + x.id === partyKey) || B.PARTIES[0];
+    const move = (p && B.canParty(st, p.id)) ? p.move : "ringpulse";
+    avatarDance(move);
+    if (avatarReady() && move === "fullparty") window.BIRG3D.act("celebrate", "big");
+  }
 
   /* ---------- fly & point: the board tour ---------- */
   const FLY = [
@@ -6516,12 +7154,14 @@ function drawWaveMarks(ctx, cv) {
   let flyIdx = 0;
   el("birgFly").addEventListener("click", () => {
     const [spot, target, line] = FLY[flyIdx++ % FLY.length];
+    lastActivity = Date.now();
     say(line);
-    avatarAct("fly", spot);
-    setTimeout(() => highlight(target), 650);
+    if (!roamJob(el(target))) { avatarAct("fly", spot); setTimeout(() => highlight(target), 650); }
+    else setTimeout(() => highlight(target), 900);
+    if (roamState === "out") setThenHome(3400);
   });
 
-  /* ---------- buttons: hello / guide / teach / party / warn / dance ---------- */
+  /* ---------- buttons: hello / guide / tour / teach / news / party / warn / dance ---------- */
   el("birgHello").addEventListener("click", () => {
     avatarAct("hover");
     playClip("welcome", { priority: true });
@@ -6531,13 +7171,39 @@ function drawWaveMarks(ctx, cv) {
     if (guideIdx >= B.GUIDE.length) guideIdx = 0;
     const step = B.GUIDE[guideIdx++];
     const c = B.CLIPS[step.clip];
+    lastActivity = Date.now();
     say(step.label + " — " + (c ? c.transcript : ""));
     playClip(step.clip, { priority: true });
-    const spot = step.target === "plugCard" ? "ladder"
-               : step.target === "fdTickets" ? "tickets" : "signal";
-    avatarAct("teach", spot);
-    setTimeout(() => highlight(step.target), 650);
+    if (!roamJob(el(step.target))) {
+      const spot = step.target === "plugCard" ? "ladder"
+                 : step.target === "fdTickets" ? "tickets" : "signal";
+      avatarAct("teach", spot);
+      setTimeout(() => highlight(step.target), 650);
+    } else setTimeout(() => highlight(step.target), 900);
+    if (roamState === "out") setThenHome(4200);
     if (guideIdx >= B.GUIDE.length) { st.guidesDone++; save(); }
+  });
+  let tourBusy = false;
+  el("birgTour").addEventListener("click", async () => {
+    if (tourBusy) return;
+    tourBusy = true;
+    const my = ++roamSeq;
+    say("🗺️ The full tour, then — this is this, and this is that. Follow me, and mind the gears.");
+    for (const stop of B.TOUR) {
+      if (my !== roamSeq && roamState === "home") break;
+      lastActivity = Date.now();
+      const target = el(stop.el);
+      if (!roamJob(target)) {
+        avatarAct("teach", stop.spot);
+        if (target) setTimeout(() => highlight(stop.el), 500);
+      } else if (target) setTimeout(() => highlight(stop.el), 1000);
+      if (stop.clip) { say(stop.line); playClip(stop.clip, { priority: true }); }
+      else say(stop.line);
+      await new Promise(r => setTimeout(r, stop.clip ? 6500 : 4200));
+    }
+    say("🗺️ And that's the whole Foundry — you know where everything lives now. The Guide-me walk sets up your own key when you're ready.");
+    if (roamState === "out") setThenHome(2000);
+    tourBusy = false;
   });
   let lessonBag = B.lessonBag();
   const LESSON_SPOT = { "lesson-crypto": "why", "lesson-blockchain": "why",
@@ -6547,13 +7213,21 @@ function drawWaveMarks(ctx, cv) {
   el("birgTeach").addEventListener("click", () => {
     const drawn = B.drawLesson(lessonBag);
     lessonBag = drawn.bag;
+    lastActivity = Date.now();
     if (playClip(drawn.key, { priority: true })) {
       st.lessonsHeard++; save();
       avatarAct("teach", LESSON_SPOT[drawn.key] || "signal");
     }
   });
+  let newsBag = B.newsBag();
+  el("birgNews").addEventListener("click", () => {
+    const drawn = B.drawNews(newsBag);
+    newsBag = drawn.bag;
+    lastActivity = Date.now();
+    if (playClip(drawn.key, { priority: true })) avatarAct("teach", "signal");
+  });
   el("birgParty").addEventListener("click", () => {
-    avatarAct("celebrate", "small");
+    celebrate("party:cheer");
     playClip("win", { priority: true });
   });
   el("birgWarn").addEventListener("click", () => {
@@ -6562,10 +7236,24 @@ function drawWaveMarks(ctx, cv) {
   });
   el("birgDance").addEventListener("click", () => {
     const d = randomDance();
-    if (d) say("💃 " + d.name + " — one of Birgeere's dances. The preloaded moves ship free; the special ones unlock from the tip jar, and every unlock rides along in the save code.");
+    if (d) {
+      avatarDance(d.id);
+      say("💃 " + d.name + " — from the move library. The preloaded moves ship free; the special ones unlock by verified tip, and every unlock rides along in the save code.");
+    }
+  });
+  el("birgRoamToggle").addEventListener("change", e => {
+    st.roam = !!e.target.checked;
+    save();
+    if (!st.roam) {
+      roamSeq++;
+      if (roamState === "out") driftHome();
+      say("Roaming off — I'll stay home and keep quiet. The board works exactly the same; my announcements print here only when you press my buttons.");
+    } else {
+      say("Roaming on — when the board calls, I'll fly to it. Home is still my favorite chair.");
+    }
   });
 
-  /* ---------- wardrobe + tip jar ---------- */
+  /* ---------- wardrobe + room decor + celebrations ---------- */
   function renderWardrobe() {
     const host = el("birgWardrobe");
     if (!host) return;
@@ -6588,7 +7276,23 @@ function drawWaveMarks(ctx, cv) {
       const un = B.canDance(st, d.id);
       h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
            '" data-dance="' + d.id + '"' + (un ? "" : " disabled") + ">" +
-           (un ? "💃 " : "🔒 ") + d.name + "</button>";
+           (un ? "💃 " : "🔒 ") + d.name + (d.drop ? " · FREE DROP" : "") + "</button>";
+    }
+    h += "</div>";
+    h += '<div class="birgSlot"><div class="birgSlotName">ROOM DECOR</div>';
+    for (const d of B.DECOR) {
+      const un = B.hasDecor(st, d.id);
+      h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
+           '" data-decor="' + d.id + '"' + (un ? "" : " disabled") + ">" +
+           (un ? d.icon + " " : "🔒 ") + d.name + (d.drop ? " · FREE DROP" : "") + "</button>";
+    }
+    h += "</div>";
+    h += '<div class="birgSlot"><div class="birgSlotName">CELEBRATIONS</div>';
+    for (const p of B.PARTIES) {
+      const un = B.canParty(st, p.id);
+      h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
+           '" data-party="' + p.id + '"' + (un ? "" : " disabled") + ">" +
+           (un ? "🎉 " : "🔒 ") + p.name + (p.drop ? " · FREE DROP" : "") + "</button>";
     }
     h += "</div>";
     host.innerHTML = h;
@@ -6598,26 +7302,160 @@ function drawWaveMarks(ctx, cv) {
         save();
         if (avatarReady()) window.BIRG3D.setOutfit(st.outfit);
         say("Fitted! " + btn.textContent.replace("✓ ", "").trim() +
-            " — the new look is on, and it rides along in the save code.");
+            " — outfit changes happen here at home, and the new look rides along in the save code.");
       }));
     host.querySelectorAll("[data-dance]").forEach(btn =>
       btn.addEventListener("click", () => {
         avatarDance(btn.getAttribute("data-dance"));
         say("💃 By my gears — that's the " + btn.textContent.replace("💃 ", "").trim() + "!");
       }));
+    host.querySelectorAll("[data-decor]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        say("That's in my room already — look up at the stage and you'll see it. My room, my workshop: the decor rides in the save code too.");
+        const c = el("birgCard");
+        if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+    host.querySelectorAll("[data-party]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        celebrate("party:" + btn.getAttribute("data-party"));
+        say("🎉 That's the " + btn.textContent.replace("🎉 ", "").trim() +
+            " — celebrations scale to what was won, and the core ones are free forever.");
+      }));
     const nx = B.nextUnlock(st);
     const nu = el("birgNextUnlock");
     if (nu) nu.textContent = nx
-      ? "Tips so far: " + st.tips + " · Next tip unlock: " + B.itemName(nx) + " (cosmetics only — the engine and lessons are never for sale)."
-      : "Tips so far: " + st.tips + " · The whole dress-up shelf is unlocked — thank you kindly!";
+      ? "Verified tips so far: " + st.tips + " · Next verified-tip unlock: " + B.itemName(nx) + " (cosmetics only — the engine and lessons are never for sale)."
+      : "Verified tips so far: " + st.tips + " · The whole shelf is unlocked — thank you kindly!";
   }
-  el("birgClaim").addEventListener("click", () => {
-    const key = B.applyTip(st);
-    save();
-    avatarAct("celebrate", "small");
-    if (key) say("By my gears — thank you for the tip! Unlocked just now: " +
-                 B.itemName(key) + ". It's yours in the wardrobe above, and it rides along in your save code.");
-    else say("By my gears — thank you for the tip! The whole shelf already stands unlocked; your kindness is noted in the ledger of good days. Tips so far: " + st.tips + ".");
+  const DECOR_SPOTS = [
+    { left: "4%", bottom: "18%" }, { left: "13%", top: "7%" },
+    { right: "31%", bottom: "10%" }, { left: "44%", bottom: "5%" },
+    { right: "5%", bottom: "34%" }, { left: "30%", top: "5%" },
+    { right: "40%", top: "9%" }, { left: "18%", bottom: "36%" },
+  ];
+  function renderDecor() {
+    const host = el("birgDecor");
+    if (!host) return;
+    let h = "", i = 0;
+    for (const d of B.DECOR) {
+      if (!B.hasDecor(st, d.id)) continue;
+      const s = DECOR_SPOTS[i++ % DECOR_SPOTS.length];
+      const pos = Object.keys(s).map(k => k + ":" + s[k]).join(";");
+      h += '<span class="birgDecorItem" style="' + pos + '" title="' + d.name + '">' +
+           d.icon + '<span class="birgDecorName">' + d.name + "</span></span>";
+    }
+    host.innerHTML = h;
+  }
+  function renderPots() {
+    const host = el("birgPots");
+    if (!host) return;
+    let h = "";
+    for (const p of B.POTS) {
+      const total = (st.pot && st.pot[p.id]) || 0;
+      const done = B.isUnlocked(st, p.item);
+      const pct = Math.min(100, Math.round(100 * total / p.goal));
+      h += '<div class="birgPotRow">🍲 ' + p.name + ": " + total + " of " + p.goal +
+           " credits chipped in" + (done ? " — FILLED, unlocked for this Foundry ✔" : "") +
+           '.<div class="birgPotBar"><div class="birgPotFill" style="width:' + pct + '%"></div></div>' +
+           '<span class="sub">Counted honestly from verified tips chipped in on this save — no fake progress.</span></div>';
+    }
+    host.innerHTML = h;
+  }
+
+  /* ---------- the verified tip jar (Addendum 3) ----------
+     verifyTipCode is THE verification step, isolated on
+     purpose. Two rails: (1) house gift codes — structural +
+     checksum verification performed by the BIRGEERE block;
+     (2) Sui transaction digests — a real public read of the
+     transaction on the Sui fullnode: it must exist and have
+     succeeded; when TIP_JAR_ADDRESS is pinned it must also
+     show a payment to the jar. A verified code is burned
+     (state.spent) so it can never unlock twice. */
+  async function verifyTipCode(raw) {
+    const code = (raw || "").trim();
+    if (!code) return { ok: false, why: "empty" };
+    if (B.isSpent(st, code)) return { ok: false, why: "spent" };
+    const gift = B.validateGiftCode(code);
+    if (gift) return { ok: true, rail: "house tip code — structure and checksum verified on this page",
+                       credits: gift.credits, code };
+    if (/^[1-9A-HJ-NP-Za-km-z]{43,44}$/.test(code)) {
+      try {
+        const resp = await fetch(SUI_RPC, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1,
+            method: "sui_getTransactionBlock",
+            params: [code, { showEffects: true, showBalanceChanges: true }] }),
+        });
+        const j = await resp.json();
+        const tx = j && j.result;
+        if (!tx || !tx.effects || !tx.effects.status ||
+            tx.effects.status.status !== "success")
+          return { ok: false, why: "chain" };
+        if (TIP_JAR_ADDRESS) {
+          const hit = (tx.balanceChanges || []).find(c =>
+            c.owner && c.owner.AddressOwner === TIP_JAR_ADDRESS &&
+            Number(c.amount) > 0);
+          if (!hit) return { ok: false, why: "recipient" };
+          return { ok: true, rail: "Sui chain read — a real, successful transaction paying the house jar",
+                   credits: Math.max(1, Math.min(10, Math.round(Number(hit.amount) / 1e9))),
+                   code };
+        }
+        return { ok: true, rail: "Sui chain read — a real, successful transaction",
+                 credits: 1, code,
+                 note: "One honesty note: the jar's own address is not pinned in this build yet, so the page confirms the transaction is real and successful, but cannot yet confirm it landed in the jar itself." };
+      } catch (e) {
+        return { ok: false, why: "chain-unreachable" };
+      }
+    }
+    return { ok: false, why: "invalid" };
+  }
+  el("birgVerifyTip").addEventListener("click", async () => {
+    const btn = el("birgVerifyTip");
+    btn.disabled = true;
+    say("🔍 Verifying your proof — a real check, not a rubber stamp…");
+    const dest = el("birgTipDest").value;
+    const v = await verifyTipCode(el("birgTipCode").value);
+    btn.disabled = false;
+    if (!v.ok) {
+      const lines = {
+        "empty": "Nothing to verify — paste the code or digest first.",
+        "spent": "That code has already been spent — one code, one unlock, and the burn is the proof. Nothing granted.",
+        "invalid": "That code doesn't verify — it matches neither a house tip code nor a Sui digest. Check it copied whole and try again. Nothing granted.",
+        "chain": "The chain read didn't confirm a successful transaction under that digest. Nothing granted, and the code is not burned.",
+        "recipient": "That transaction is real, but it shows no payment to the house jar. Nothing granted.",
+        "chain-unreachable": "The chain read couldn't be reached from here. Nothing granted, and the code is NOT burned — try again when the connection is back.",
+      };
+      say("✖ " + (lines[v.why] || lines.invalid), "warn");
+      return;
+    }
+    B.markSpent(st, v.code);
+    if (dest.indexOf("pot:") === 0) {
+      const r = B.chipPot(st, dest.slice(4), v.credits);
+      st.tips += 1;
+      save();
+      if (r && r.unlockedNow) {
+        say("🎉 POT FILLED! Your verified tip (" + v.credits + " credit" +
+            (v.credits > 1 ? "s" : "") + ", " + v.rail + ") filled the pot — unlocked: " +
+            B.itemName(r.unlockedNow) + ". The code is burned and can never be spent again." +
+            (v.note ? " " + v.note : ""), "party");
+        celebrate("party:bigcall");
+      } else if (r) {
+        say("🍲 Chipped in! Your verified tip (" + v.credits + " credit" +
+            (v.credits > 1 ? "s" : "") + ", " + v.rail + ") brings the pot to " + r.total +
+            " of " + r.pot.goal + ". The code is burned and can never be spent again." +
+            (v.note ? " " + v.note : ""));
+      }
+    } else {
+      const key = B.applyTip(st, v.credits);
+      save();
+      avatarAct("celebrate", "small");
+      if (key) say("✔ VERIFIED (" + v.rail + ") — thank you for the tip! Unlocked just now: " +
+                   B.itemName(key) + ". It rides along in your save code, and this proof is burned — it can never unlock twice." +
+                   (v.note ? " " + v.note : ""), "party");
+      else say("✔ VERIFIED (" + v.rail + ") — thank you for the tip! The whole shelf already stands unlocked; the proof is burned and your kindness is counted. Tips so far: " + st.tips + "." +
+               (v.note ? " " + v.note : ""), "party");
+    }
+    el("birgTipCode").value = "";
   });
 
   /* ---------- save code + save document ---------- */
@@ -6637,7 +7475,7 @@ function drawWaveMarks(ctx, cv) {
     a.download = "birgeere-save.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    say("Save document downloaded — one small file, and it's me in a box: outfit, dances, tips and all. Load it from the slot below any time.");
+    say("Save document downloaded — one small file, and it's me in a box: outfit, room, dances, tips and scoreboard and all. Load it from the slot below any time.");
   });
   function applyLoaded(newSt, how) {
     if (!newSt) {
@@ -6645,9 +7483,11 @@ function drawWaveMarks(ctx, cv) {
       return;
     }
     st = newSt;
+    const tg = el("birgRoamToggle");
+    if (tg) tg.checked = !!st.roam;
     save();
     if (avatarReady()) window.BIRG3D.setOutfit(st.outfit);
-    say("Well met again! Your Birgeere is back exactly as saved — outfit fitted, dances remembered, tips counted at " + st.tips + ".");
+    say("Well met again! Your Birgeere is back exactly as saved — outfit fitted, room as you left it, dances remembered, tips counted at " + st.tips + ", and my scoreboard at " + st.pred.w + "–" + st.pred.l + ".");
     avatarAct("celebrate", "small");
   }
   el("birgLoadBtn").addEventListener("click", () =>
@@ -6668,31 +7508,53 @@ function drawWaveMarks(ctx, cv) {
     r.readAsText(f);
   });
 
-  /* ---------- engine events -> the guide (fed by whyPush) ---------- */
-  function onWhy(kind, text) {
+  /* ---------- engine events -> the guide (fed by whyPush) ----------
+     Trigger discipline: noteworthy events only. Calls float
+     UP TOP while he announces; wins celebrate by tier; his
+     pending pre-prediction grades off the settled verdict. */
+  function onWhy(kind, text, wStart) {
+    lastActivity = Date.now();
+    if (kind === "entry" && wStart != null) {
+      const m = /\b(UP|DOWN)\b/.exec(text || "");
+      if (m) entrySideByWindow[wStart] = m[1];
+    }
     if (kind === "settled") {
       const m = /books a (WIN|LOSS)/.exec(text || "");
+      if (m && wStart != null && entrySideByWindow[wStart]) {
+        const side = entrySideByWindow[wStart];
+        dirByWindow[wStart] = m[1] === "WIN" ? side : (side === "UP" ? "DOWN" : "UP");
+      }
+      if (st.pred.pending && wStart === st.pred.pending.windowStart) settlePrediction();
       if (!m) return;
       if (m[1] === "WIN") {
         const amt = /\$([0-9]+(?:\.[0-9]+)?)/.exec(text || "");
         const big = !!(amt && parseFloat(amt[1]) >= 0.5);
-        playClip(big ? "winbig" : "win", { priority: true });
-        avatarAct("celebrate", big ? "big" : "small");
+        announce(big ? "winbig" : "win", { priority: true });
+        celebrate(big ? "party:bigcall" : "party:cheer");
+        if (roamOn()) { roamJob(el("fdTickets")); setThenHome(3400); }
       } else {
-        playClip("loss", { priority: true });
-        avatarAct("fly", "ladder");
+        announce("loss", { priority: true });
+        if (roamOn()) { roamJob(el("fdTokens")); setThenHome(3000); }
       }
       return;
     }
     const act = B.EVENT_ACT[kind];
-    if (act) avatarAct(act[0], act[1]);
     const clip = B.EVENT_CLIP[kind];
-    if (clip) playClip(clip, {});
+    if (kind === "entry" || kind === "catch-fill") {
+      announce(clip, { priority: kind === "entry" });
+      if (roamOn()) { roamJob(null, { top: true }); setThenHome(3600); }
+      return;
+    }
+    if (act) avatarAct(act[0], act[1]);
+    if (clip) announce(clip, {});
   }
   window.BIRGEERE_RT = { onWhy, playClip, say };
 
   /* ---------- boot ---------- */
+  const tg = el("birgRoamToggle");
+  if (tg) tg.checked = !!st.roam;
   save();
+  samplePage();
   const w = B.CLIPS.welcome;
   if (w) say(w.transcript);
 })();
@@ -7410,15 +8272,18 @@ if ("mediaSession" in navigator) {
 </script>
 <script type="module">
 /* ================================================================
-   BIRGEERE 3D — the guide's body, inside the Foundry (v1.4).
+   BIRGEERE 3D — the guide's body, inside the Foundry (v1.4.1).
    The avatar3d.html proof page's rig + action system, brought
    home: same procedural brass robot (no model files), same
-   token-cancelled tween sequencer. The classic-script wiring
-   (window.BIRGEERE runtime) owns the voice, the plate, the
-   radio and the wardrobe; this module owns the body and
-   exposes window.BIRG3D. If this module never runs (no WebGL,
-   no CDN), the wiring falls back to the 2D portrait in its
-   brass porthole with the same actions as CSS motion.
+   token-cancelled tween sequencer. Moves are DATA: the dance
+   recipes live in the BIRGEERE block's MOVES table (name +
+   primitive recipe) and this module interprets them, so new
+   moves drop in without surgery. The classic-script wiring
+   owns the voice, the plate, the radio, the roaming stage and
+   the wardrobe; this module owns the body and exposes
+   window.BIRG3D. If this module never runs (no WebGL, no
+   CDN), the wiring falls back to the 2D portrait in its brass
+   porthole with the same actions as CSS motion.
    ================================================================ */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -7668,7 +8533,7 @@ function tiltTo(x, dur) {
   return () => tween(dur, k => { bank.rotation.x = lerp(x0, x, k); });
 }
 const fx = { coreMix: 0, coreBoost: 0, ringFlare: 1, ringSpeed: 1,
-             warnShake: 0, hop: 0, groove: 0 };
+             warnShake: 0, hop: 0, groove: 0, think: 0 };
 function fxTo(patch, dur) {
   const from = {}; for (const k in patch) from[k] = fx[k];
   return () => tween(dur, k => { for (const key in patch) fx[key] = lerp(from[key], patch[key], k); });
@@ -7679,7 +8544,7 @@ function resetPose() {
   armL.rotation.set(0, 0, -0.22);
   bank.rotation.x = 0;
   Object.assign(fx, { coreMix: 0, coreBoost: 0, ringFlare: 1, ringSpeed: 1,
-                      warnShake: 0, hop: 0, groove: fx.groove });
+                      warnShake: 0, hop: 0, think: 0, groove: fx.groove });
   spin.rotation.y = 0;
 }
 
@@ -7733,75 +8598,43 @@ const ACTIONS = {
       fxTo({ coreMix: 0, warnShake: 0, ringSpeed: 1 }, 0.7),
     ]);
   },
-};
-const DANCE_STEPS = {
-  bob() {
-    return [
-      () => tween(2.6, k => { fx.hop = Math.abs(Math.sin(k * Math.PI * 4)) * 0.22; }),
-      () => { fx.hop = 0; },
-    ];
-  },
-  spin() { return [spinStep(1, 1.0), () => { fx.hop = 0; }]; },
-  ringpulse() {
-    return [
-      fxTo({ ringFlare: 1.5, coreBoost: 1.2 }, 0.3), fxTo({ ringFlare: 1, coreBoost: 0 }, 0.4),
-      fxTo({ ringFlare: 1.5, coreBoost: 1.2 }, 0.3), fxTo({ ringFlare: 1, coreBoost: 0 }, 0.4),
-      fxTo({ ringFlare: 1.5, coreBoost: 1.2 }, 0.3), fxTo({ ringFlare: 1, coreBoost: 0 }, 0.5),
-    ];
-  },
-  hattip() {
-    return [
-      poseArm(armR, -0.3, 2.9, 0.4),
-      tiltTo(0.38, 0.5),
-      wait(0.9),
-      tiltTo(0, 0.5),
-      poseArm(armR, 0, 0.22, 0.4),
-    ];
-  },
-  gearshuffle() {
-    const step = dx => {
-      const p0 = root.position.clone();
-      const t1 = p0.clone(); t1.x += dx;
-      return () => tween(0.45, k => root.position.lerpVectors(p0, t1, k));
-    };
-    return [
-      poseArm(armL, -0.4, -2.2, 0.3), step(-0.55), step(1.1), step(-1.1), step(0.55),
-      poseArm(armL, 0, -0.22, 0.3),
-    ];
-  },
-  moonwalk() {
-    const glide = dx => {
-      const p0 = root.position.clone();
-      const t1 = p0.clone(); t1.x += dx;
-      return () => tween(1.1, k => root.position.lerpVectors(p0, t1, k));
-    };
-    return [
-      tiltTo(-0.12, 0.4),
-      fxTo({ ringSpeed: 2.2 }, 0.4),
-      glide(1.25), glide(-1.25),
-      fxTo({ ringSpeed: 1 }, 0.4),
-      tiltTo(0, 0.4),
-    ];
-  },
-  steamburst() {
-    return [
-      fxTo({ ringFlare: 1.6, ringSpeed: 3.6, coreBoost: 2.4 }, 0.3),
-      spinStep(2, 1.6),
-      fxTo({ ringFlare: 1, ringSpeed: 1, coreBoost: 0 }, 0.8),
-      () => { fx.hop = 0; },
-    ];
-  },
-  fullparty() {
-    return [
-      fxTo({ ringFlare: 1.55, ringSpeed: 3.2, coreBoost: 2.2 }, 0.35),
-      spinStep(2, 1.9),
-      ...DANCE_STEPS.gearshuffle(),
-      spinStep(1, 1.0),
-      fxTo({ ringFlare: 1, ringSpeed: 1, coreBoost: 0 }, 0.8),
-      () => { fx.hop = 0; },
-    ];
+  think() {
+    runSteps([
+      fxTo({ think: 1, ringSpeed: 0.5 }, 0.6),
+      tiltTo(0.14, 0.6),
+      wait(2.6),
+      fxTo({ think: 0, ringSpeed: 1 }, 0.7),
+      tiltTo(0, 0.6),
+    ]);
   },
 };
+/* -------- the move-recipe interpreter (moves are data) -------- */
+function primStep(p) {
+  const [kind, a, b] = p;
+  switch (kind) {
+    case "spin": return spinStep(a, b);
+    case "hop": return () => tween(b, k => { fx.hop = Math.abs(Math.sin(k * Math.PI)) * a; });
+    case "sway": return () => tween(a, k => { bank.rotation.z = Math.sin(k * Math.PI * 2) * 0.14; });
+    case "point": return poseArm(armR, -0.45, 2.6, a);
+    case "tilt": return tiltTo(a, b);
+    case "glide": {
+      const p0 = root.position.clone();
+      const t1 = p0.clone(); t1.x += a;
+      return () => tween(b, k => root.position.lerpVectors(p0, t1, k));
+    }
+    case "flare": return fxTo({ ringFlare: a, coreBoost: Math.max(0, (a - 1) * 2) }, b);
+    case "bow": return tiltTo(0.38, a);
+    case "wave": return () => tween(a, k => { armL.rotation.z = -0.22 - Math.abs(Math.sin(k * Math.PI * 3)) * 0.9; });
+    case "think": return () => tween(a, k => { fx.think = Math.sin(Math.min(k * Math.PI, Math.PI)); });
+    default: return wait(0.3);
+  }
+}
+function recipeSteps(id) {
+  const MOVES = (typeof BIRGEERE !== "undefined" && BIRGEERE.MOVES) || {};
+  const recipe = MOVES[id];
+  if (!recipe) return null;
+  return recipe.map(primStep).concat([() => { fx.hop = 0; bank.rotation.z = 0; }]);
+}
 
 function setOutfit(o) {
   if (!o) return;
@@ -7827,9 +8660,14 @@ window.BIRG3D = {
     else if (name === "teach") ACTIONS.teach(arg);
     else if (name === "celebrate") ACTIONS.celebrate(arg);
     else if (name === "warn") ACTIONS.warn();
+    else if (name === "think") ACTIONS.think();
   },
-  dance(id) { if (DANCE_STEPS[id]) runSteps(DANCE_STEPS[id]()); },
+  dance(id) {
+    const steps = recipeSteps(id);
+    if (steps) runSteps(steps);
+  },
   setOutfit,
+  refit: fit,
   setGroove(on) {
     const target = on ? 1 : 0;
     const from = fx.groove;
@@ -7837,7 +8675,11 @@ window.BIRG3D = {
   },
 };
 
-/* ---------------- render loop ---------------- */
+/* ---------------- render loop ----------------
+   The beat: window.BIRG_BEAT is fed by the wiring — a real
+   analyser on the live-signal audio when CORS allows it,
+   otherwise an honest tempo-matched groove clock (112 BPM).
+   Either way the bounce below follows it; nothing is faked. */
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -7845,12 +8687,19 @@ function animate() {
   const t = clock.elapsedTime;
   stepTweens(dt);
   const g = fx.groove;
-  bob.position.y = Math.sin(t * 1.6) * 0.07 * (1 + g * 0.7) + fx.hop +
-                   (g ? Math.abs(Math.sin(t * 4.4)) * 0.1 * g : 0);
+  const beat = window.BIRG_BEAT || { energy: 0, phase: 0 };
+  const bounce = g * (0.35 + beat.energy * 0.9) *
+                 Math.abs(Math.sin(beat.phase * Math.PI));
+  bob.position.y = Math.sin(t * 1.6) * 0.07 * (1 + g * 0.7) + fx.hop + bounce * 0.22;
   bob.rotation.z = Math.sin(t * 0.9) * 0.02 + g * Math.sin(t * 2.2) * 0.05;
   bob.rotation.x = Math.sin(t * 1.1) * 0.015;
   if (window.BIRG_TALKING) head.rotation.x = Math.sin(t * 7) * 0.05;
-  else head.rotation.x *= 0.9;
+  else if (fx.think > 0.05) {
+    head.rotation.x = 0.16 * fx.think;
+    head.rotation.z = 0.1 * fx.think * Math.sin(t * 0.8);
+    hg1.rotation.z += dt * 3.2 * fx.think;
+    hg2.rotation.z -= dt * 2.4 * fx.think;
+  } else { head.rotation.x *= 0.9; head.rotation.z *= 0.9; }
   armL.rotation.z = -0.22 + Math.sin(t * 1.6) * 0.05 - g * Math.abs(Math.sin(t * 4.4)) * 0.25;
   if (!tweens.length && Math.abs(armR.rotation.z - 0.22) < 0.01)
     armR.rotation.z = 0.22 + Math.sin(t * 1.6 + 1) * 0.05;
