@@ -268,11 +268,69 @@
   .testnote strong { color: var(--brass-hi); }
   .testnote p { margin: 0; }
   .testnote button { margin-top: 10px; }
+  /* ---- Birgeere (v1.4) ---- */
+  #birgStage { position: relative; height: min(46vh, 380px); min-height: 280px;
+    border: 3px solid var(--brass-dim, #8a6524); border-radius: 14px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 20%, #125064 0%, #0d3a42 55%, #082830 100%);
+    box-shadow: inset 0 0 0 2px #06222a, inset 0 0 46px rgba(0,0,0,.45); }
+  #birgStage canvas { display: block; width: 100%; height: 100%; }
+  #birgFallback { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 10px; }
+  .birgPorthole { width: 168px; height: 168px; border-radius: 50%; overflow: hidden;
+    border: 5px solid #d9a441; box-shadow: 0 0 0 3px #6e5013, 0 0 26px rgba(95,242,221,.45);
+    animation: birgBob 2.6s ease-in-out infinite alternate; }
+  .birgPorthole img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes birgBob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+  .b2spin { animation: birgSpin 1s ease-in-out; }
+  @keyframes birgSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .b2shake { animation: birgShake .5s linear 4; }
+  @keyframes birgShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .b2glow { animation: birgGlow .6s ease-in-out 3; }
+  @keyframes birgGlow { 0%,100% { box-shadow: 0 0 0 3px #6e5013, 0 0 26px rgba(95,242,221,.45); }
+    50% { box-shadow: 0 0 0 3px #6e5013, 0 0 52px rgba(95,242,221,.95); } }
+  #birgPlate { margin-top: 12px; background: linear-gradient(180deg,#123c45,#0c2f37);
+    border: 2px solid #d9a441; border-radius: 12px; padding: 12px 14px; min-height: 70px;
+    box-shadow: inset 0 0 0 2px #06222a; }
+  #birgPlate .birgWho { font-size: 11px; letter-spacing: .22em; color: #f0c268; margin-bottom: 5px; }
+  #birgSays { font-size: 16px; line-height: 1.45; color: #f4fffc; white-space: normal; }
+  #birgPlate.warn { border-color: #ffb347; box-shadow: inset 0 0 0 2px #06222a, 0 0 22px rgba(255,179,71,.35); }
+  #birgPlate.party { border-color: #5ff2dd; box-shadow: inset 0 0 0 2px #06222a, 0 0 26px rgba(95,242,221,.5); }
+  .birgBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .birgBtns button, .birgTipLink { flex: 1 1 30%; min-width: 100px; padding: 12px 8px;
+    font-size: 15px; text-align: center; text-decoration: none; cursor: pointer; }
+  .birgBtns .warnbtn { background: linear-gradient(180deg,#ffd08a,#f5a94b 55%,#cf7f22); }
+  .birgRadioRow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+  #birgRadioBox { margin-top: 8px; border-radius: 12px; overflow: hidden; background: #000; }
+  #birgRadioFrame iframe { display: block; width: 100%; height: 190px; border: 0; }
+  .birg-lit { outline: 3px solid #5ff2dd !important; outline-offset: 3px;
+    box-shadow: 0 0 26px rgba(95,242,221,.65) !important; border-radius: 10px;
+    transition: box-shadow .3s ease; }
+  .birgSlot { margin: 8px 0; }
+  .birgSlot .birgSlotName { font-size: 12px; letter-spacing: .14em; color: #f0c268; margin-bottom: 4px; }
+  .birgOpt { margin: 0 6px 6px 0; padding: 8px 10px; font-size: 13.5px; }
+  .birgOpt.equipped { outline: 2px solid #5ff2dd; }
+  .birgOpt.locked { opacity: .55; }
+  #birgSaveCode, #birgLoadCode { width: 100%; box-sizing: border-box; font-size: 12px;
+    word-break: break-all; }
+  /* the bottom control bar: radio controls ride along, always in reach */
+  body { padding-bottom: 72px; }
+  #birgBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    background: linear-gradient(180deg,#12414c,#0b2f38);
+    border-top: 3px solid #d9a441; box-shadow: 0 -4px 18px rgba(0,0,0,.45); }
+  #birgBar .birgBarLabel { font-size: 13px; letter-spacing: .06em; color: #f0c268;
+    white-space: nowrap; }
+  #birgBar button { padding: 9px 10px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+  #birgBar input[type="range"] { flex: 1 1 60px; min-width: 50px; }
   .sync-line { font-size: 13px; color: var(--cream); margin: 4px 0 8px; }
   .whyfeed .ev { white-space: normal; }
   .flash { animation: fdflash 1s ease-in-out 3; }
   @keyframes fdflash { 50% { box-shadow: 0 0 22px rgba(240,195,92,.85); } }
 </style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
 </head>
 <body>
 <main>
@@ -283,7 +341,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.3</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.4</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -298,7 +356,7 @@
   </div>
 
   <div class="card" id="fdPanel">
-    <div class="signal-row">
+    <div class="signal-row" id="fdSignalRow">
       <div class="lamp" id="fdLamp"></div>
       <div>
         <div class="signal-main" id="fdCall">Waiting for the Signal…</div>
@@ -324,7 +382,7 @@
       <span class="record" id="fdPl">Play P/L —</span>
     </div>
     <h2 class="fdH">The Refill Ladder — three tokens of $11</h2>
-    <div class="tokens">
+    <div class="tokens" id="fdTokens">
       <div class="token" id="fdTok1">
         <div class="coin"><div class="fill"></div><div class="amt">$0</div></div>
         <div class="tname">Token I</div><div class="tof">$0.00 of $11</div>
@@ -372,6 +430,72 @@
     <h2 class="fdH">Why the machine moved</h2>
     <p class="sub" style="margin:2px 0 6px">Every move, with the numbers it acted on. Book = the engine's own ledger; venue = Polymarket's own reads — the tickets above move on venue reads only.</p>
     <div class="ticker whyfeed" id="fdWhy"><div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div></div>
+  </div>
+
+  <div class="card" id="birgCard">
+    <h2 style="margin-top:2px">⚙️ Birgeere Fizzletorque — your Foundry guide</h2>
+    <p class="sub" style="margin-top:0">A master tinkerer of the mechagnomes, keeper of this Foundry. He flies to the section he is teaching, points, speaks in his own voice — and <strong>prints every word on his plate</strong>, because voice never carries information alone. Press <strong>Guide me</strong> and he walks you through setup, step by step.</p>
+    <div id="birgStage">
+      <div id="birgFallback" class="hidden">
+        <div class="birgPorthole" id="birgPorthole"><img id="birgPortrait" src="birgeere.webp" alt="Birgeere Fizzletorque — brass robot guide with goggles, a gear top hat and a glowing quantum core"></div>
+        <p class="sub" style="text-align:center;margin:6px 0 0">The 3D forge could not light in this browser — Birgeere is here in portrait instead, with the same voice, lessons and dances.</p>
+      </div>
+    </div>
+    <div id="birgPlate">
+      <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
+      <div id="birgSays">Warming up the forge…</div>
+    </div>
+    <div class="birgBtns">
+      <button id="birgHello" type="button">👋 Say hello</button>
+      <button id="birgGuide" type="button">🧭 Guide me</button>
+      <button id="birgFly" type="button">🪽 Fly &amp; Point</button>
+      <button id="birgTeach" type="button">📚 Teach me</button>
+      <button id="birgParty" type="button">🎉 Celebrate</button>
+      <button id="birgWarn" type="button" class="warnbtn">⚠️ Warn</button>
+      <button id="birgDance" type="button">💃 Dance</button>
+    </div>
+    <h3 style="margin:14px 0 4px">📻 Koda Kai Radio — in the Foundry</h3>
+    <p class="sub">The same station as the Koda Kai Network page: the YouTube rotation until the live signal answers, checked every 45 seconds, switching on its own when it does. The radio sits at groove volume — when Birgeere speaks, the music dips under his voice and comes back when he finishes.</p>
+    <div id="birgRadioBox"><div id="birgRadioFrame"></div></div>
+    <audio id="birgLiveAudio" class="hidden" preload="none"></audio>
+    <div class="birgRadioRow">
+      <button id="birgRadioBtn" type="button">▶ Play the radio</button>
+      <button id="birgNext" type="button">⏭ Next song</button>
+      <span>Groove volume <input type="range" id="birgRadioVol" min="0" max="100" step="1" value="30"></span>
+    </div>
+    <div id="birgRadioStatus" class="sub">Radio off — press play and Birgeere starts grooving.</div>
+    <h3 style="margin:14px 0 4px">🫙 The tip jar — dress-up &amp; dances</h3>
+    <p class="sub">Tips are voluntary, and all they ever unlock is <strong>cosmetics</strong> — outfits and dances for Birgeere. The engine and every lesson stay free, always; no tip buys any advantage. Tip through the network page's token jar, then claim here — the Foundry can't see your tip from this page, so claiming is on the honor system.</p>
+    <div class="birgBtns">
+      <a class="birgTipLink" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">🫙 Open the tip jar (network page)</a>
+      <button id="birgClaim" type="button">✔ I tipped — claim my unlock</button>
+    </div>
+    <div id="birgNextUnlock" class="sub"></div>
+    <div id="birgWardrobe"></div>
+    <h3 style="margin:14px 0 4px">💾 Birgeere is yours — save code &amp; save document</h3>
+    <p class="sub">Your guide, his outfit, his unlocked dances and his progress pack into this code. Keep it somewhere safe: type it into any fresh copy of the Foundry and he comes back exactly as he was. No account needed. The downloadable document is the same save as a file. (A copy also sits on this device for convenience — the code and the document are the durable home.)</p>
+    <label for="birgSaveCode">Your save code</label>
+    <textarea id="birgSaveCode" rows="3" readonly></textarea>
+    <div class="birgBtns">
+      <button id="birgCopyCode" type="button">📋 Copy the code</button>
+      <button id="birgDownload" type="button">⬇ Download save document</button>
+    </div>
+    <label for="birgLoadCode">Load a save code</label>
+    <textarea id="birgLoadCode" rows="3" placeholder="Paste a BIRG1.… code here"></textarea>
+    <div class="birgBtns">
+      <button id="birgLoadBtn" type="button">📥 Load this code</button>
+      <label class="filebtn" for="birgLoadFile">📂 Load a save document</label>
+      <input type="file" id="birgLoadFile" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="sub" style="margin-bottom:0">Birgeere Fizzletorque — a hat tip to the mechagnomes.</p>
+  </div>
+
+  <div id="birgBar">
+    <span class="birgBarLabel">📻 Koda Kai Radio</span>
+    <button id="birgBarPlay" type="button">▶ Play</button>
+    <button id="birgBarNext" type="button">⏭ Next song</button>
+    <input type="range" id="birgBarVol" min="0" max="100" step="1" value="30" aria-label="Radio volume">
+    <button id="birgBarJump" type="button">⚙️ Birgeere</button>
   </div>
 
   <div class="card" id="watchCard">
@@ -537,7 +661,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.3 · shell token-foundry-v1.3</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.4 · shell token-foundry-v1.4</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3425,6 +3549,249 @@ const WHY = (() => {
 })();
 // === WHY END ===
 
+// === BIRGEERE START ===
+/* ================= BIRGEERE FIZZLETORQUE (v1.4) =================
+   The Foundry's guide: a mechagnome master tinkerer who lives on
+   the board, flies to the section he is teaching, speaks in his
+   saved ElevenLabs voice, and PRINTS every line on his speech
+   plate (voice never carries information alone — the print is
+   the record). This block is the pure data + rules half: the
+   clip table (rendered pack, see clips.json), the event->clip
+   map keyed to the v1.3 why-feed kinds, the lesson rotation,
+   the dress-up + dance tables (tips unlock COSMETICS ONLY —
+   never engine advantage, never a paywalled lesson), the tip
+   unlock ladder, and the SAVE CODE codec (the avatar belongs
+   to the player: code + downloadable document are its durable
+   home; local storage is only a convenience copy).
+   Persona: a hat tip to the mechagnomes of Mechagon and
+   Gnomeregan — "by my gears!" */
+const BIRGEERE = (() => {
+  "use strict";
+    const CLIPS = {
+    "catch": { file: "catch.mp3", transcript: "A catch tier just filled — one of the resting nets below the price caught its shares. Small, patient, and exactly where the ladder wanted it." },
+    "dip": { file: "dip.mp3", transcript: "Dip add! The price sagged below our entry and the gate was open, so the machine averaged in with a small add. The ladder only dips by its rules — never by feelings." },
+    "entry": { file: "entry.mp3", transcript: "The Signal has called, and the machine is reaching — the entry price sits under the eighty-eight cent ceiling, so there's room left to win. The why-feed beside me carries the exact numbers." },
+    "exit30": { file: "exit30.mp3", transcript: "Exit-thirty — the round's own exit rule sold the position at the live price rather than riding it to the wire. The book keeps what the rule earned." },
+    "lesson-banks": { file: "lesson-banks.mp3", transcript: "Lesson — the banks' new rails: the old payment roads are being rebuilt on ledgers that settle in seconds, around the clock. Money is learning to move at internet speed." },
+    "lesson-blockchain": { file: "lesson-blockchain.mp3", transcript: "Lesson — how a blockchain works: entries are gathered into blocks, and each block is sealed with a fingerprint of the one before it. Change an old entry and every fingerprint after it breaks. That is the seal, working." },
+    "lesson-crypto": { file: "lesson-crypto.mp3", transcript: "Lesson — what crypto is: money kept as entries in a ledger that thousands of computers hold copies of, so no single hand can quietly rewrite it. Scarcity and proof, instead of trust in a vault." },
+    "lesson-polymarket": { file: "lesson-polymarket.mp3", transcript: "Lesson — how Polymarket works: each market is a question with a price, and the price is the crowd's odds in cents. Seventy cents means the crowd gives it about seventy chances in a hundred." },
+    "lesson-pqc": { file: "lesson-pqc.mp3", transcript: "Lesson — post-quantum locks: the new NIST standards are kinds of mathematical locks built to hold even against a quantum computer. The whole internet is quietly re-keying, and on purpose." },
+    "lesson-prime": { file: "lesson-prime.mp3", transcript: "Lesson — Coinbase Prime: the big institutions' front desk for crypto — custody, trading and financing under one roof. When the banks arrive in crypto, this is the door they walk through." },
+    "lesson-quantum": { file: "lesson-quantum.mp3", transcript: "Lesson — Quantinuum and the quantum future: machines that compute with single atoms held in traps of light and voltage. Today's are small and strange; the road they open is anything but." },
+    "lesson-usdc": { file: "lesson-usdc.mp3", transcript: "Lesson — USDC, the digital dollar: one coin backed by one real dollar held in reserve, checked and attested. It is the steady cash the whole crypto world settles in." },
+    "loss": { file: "loss.mp3", transcript: "That round went the other way — and here's the honest part: the engine did its job anyway. Entries under the ceiling, exits by the rule, and the loss stays the size the ladder allows. One round can sting; it cannot sink us." },
+    "markexit": { file: "markexit.mp3", transcript: "Mark exit — the resting sell at ninety-eight cents did its work and closed the position at the mark. Out clean, by the rulebook." },
+    "pressure": { file: "pressure.mp3", transcript: "Watch the pressure with me: the call percent, the lock, how fast the price is moving, and how far it sits from spot. Four gauges, one story — we read the lean, not the noise." },
+    "setup1": { file: "setup1-key.mp3", transcript: "First, let's make your key! Over on Polymarket US, open the developer page and create an API key. It shows a Key ID and a Secret Key — and the secret is shown only once, ever, so save both parts in your phone's notes before you leave that page." },
+    "setup2": { file: "setup2-paste.mp3", transcript: "Now paste them into the Engine Room: Key ID in the first box, Secret Key in the second, then load the key into the slot. By itself that arms nothing — the key just sits ready, held in this page's memory only." },
+    "setup3": { file: "setup3-test.mp3", transcript: "Next, the watched test round: one careful round at twenty-five cents, and then the machine stops itself. It proves the whole path — key, plug and venue — with the smallest ticket we have." },
+    "setup4": { file: "setup4-proof.mp3", transcript: "When the test round settles, the Foundry reads the ticket back from Polymarket's own books. An order number only proves the venue accepted it; the read-back proves the fill. Proof, not promises." },
+    "setup5": { file: "setup5-go.mp3", transcript: "The proof has landed — RUN FULL ENGINE is unlocked! Check the FULL ARM switch, pull GO, and the ladder takes the watch: three tokens, honest math, and me at your shoulder for every round." },
+    "warn": { file: "warn.mp3", transcript: "Careful now — this is the flip zone, where a call can turn late against us. This is exactly why the ladder walks in small steps and the keel holds the line. We ride the math, not the fear." },
+    "welcome": { file: "welcome.mp3", transcript: "Well met, traveler! I'm Birgeere Fizzletorque, master tinkerer and keeper of this Foundry — by my gears, it's good to see you! Mind the pressure gauge, trust the math, and together we'll make wonders." },
+    "win": { file: "win.mp3", transcript: "Round won! By my gears — entry, patience and exit all by the book, and the ladder banks the result. Small gears, turned honestly, move big machines." },
+    "winbig": { file: "winbig.mp3", transcript: "A BIG round won! Steam and sparks — look at the board light up! The math said reach, the ladder reached, and the venue's own books agree. This is why we ride the system." },
+  };
+  const LESSON_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("lesson-") === 0);
+  const GUIDE = [
+    { clip: "setup1", target: "plugCard",
+      label: "Step 1 of 5 — make your key" },
+    { clip: "setup2", target: "plugCard",
+      label: "Step 2 of 5 — paste the key in the one slot" },
+    { clip: "setup3", target: "fdPanel",
+      label: "Step 3 of 5 — the watched $0.25 test round" },
+    { clip: "setup4", target: "fdTickets",
+      label: "Step 4 of 5 — read the venue proof" },
+    { clip: "setup5", target: "fdPanel",
+      label: "Step 5 of 5 — press GO / full engine" },
+  ];
+  /* why-feed kind -> clip key. "settled" is special: the wiring
+     reads the booked result out of the entry text and picks
+     win / winbig / loss. Kinds not listed stay print-only —
+     the guide does not chatter over every tick. */
+  const EVENT_CLIP = {
+    "entry": "entry",
+    "catch-fill": "catch",
+    "dip-add": "dip",
+    "mark-exit": "markexit",
+    "exit-30": "exit30",
+    "test-proof": "setup5",
+    "breaker": "warn",
+    "keel": "warn",
+  };
+  const EVENT_ACT = {
+    "entry": ["fly", "signal"],
+    "catch-fill": ["fly", "tickets"],
+    "dip-add": ["fly", "why"],
+    "mark-exit": ["fly", "tickets"],
+    "exit-30": ["fly", "tickets"],
+    "test-proof": ["celebrate", "small"],
+    "breaker": ["warn"],
+    "keel": ["warn"],
+  };
+  /* dress-up: slot -> options. free:true ships unlocked;
+     everything else is a tip unlock (cosmetics only). */
+  const OUTFITS = {
+    hat: [
+      { id: "tophat", name: "Classic Top Hat", free: true },
+      { id: "brasshat", name: "Polished Brass Hat", free: false },
+      { id: "coppercap", name: "Copper Workshop Cap", free: false },
+    ],
+    goggles: [
+      { id: "teal", name: "Teal Lenses", free: true },
+      { id: "amber", name: "Amber Lenses", free: false },
+      { id: "violet", name: "Violet Lenses", free: false },
+    ],
+    core: [
+      { id: "teal", name: "Teal Quantum Core", free: true },
+      { id: "amber", name: "Amber Core", free: false },
+      { id: "violet", name: "Violet Core", free: false },
+      { id: "rose", name: "Rose Core", free: false },
+    ],
+    trail: [
+      { id: "teal", name: "Teal Ring-Glow", free: true },
+      { id: "gold", name: "Gold Ring-Glow", free: false },
+      { id: "violet", name: "Violet Ring-Glow", free: false },
+    ],
+  };
+  const DANCES = [
+    { id: "bob", name: "Groove Bob", free: true },
+    { id: "spin", name: "One-Turn Spin", free: true },
+    { id: "ringpulse", name: "Ring Pulse", free: true },
+    { id: "hattip", name: "Hat Tip", free: true },
+    { id: "gearshuffle", name: "Gear Shuffle", free: false },
+    { id: "moonwalk", name: "Moonwalk Glide", free: false },
+    { id: "steamburst", name: "Steam-Burst Spin", free: false },
+    { id: "fullparty", name: "Full Foundry Party", free: false },
+  ];
+  /* one claimed tip unlocks the next item on this ladder,
+     in this order — outfits and dances interleaved. */
+  const UNLOCK_ORDER = [
+    "dance:gearshuffle", "outfit:goggles:amber", "dance:moonwalk",
+    "outfit:core:amber", "outfit:hat:brasshat", "dance:steamburst",
+    "outfit:trail:gold", "outfit:core:violet", "dance:fullparty",
+    "outfit:goggles:violet", "outfit:hat:coppercap", "outfit:core:rose",
+    "outfit:trail:violet",
+  ];
+  function itemName(key) {
+    const [kind, a, b] = key.split(":");
+    if (kind === "dance") {
+      const d = DANCES.find(x => x.id === a);
+      return d ? "dance — " + d.name : key;
+    }
+    const o = (OUTFITS[a] || []).find(x => x.id === b);
+    return o ? a + " — " + o.name : key;
+  }
+  function defaultState() {
+    const unlocked = [];
+    for (const d of DANCES) if (d.free) unlocked.push("dance:" + d.id);
+    for (const slot of Object.keys(OUTFITS))
+      for (const o of OUTFITS[slot]) if (o.free) unlocked.push("outfit:" + slot + ":" + o.id);
+    return { v: 1,
+             outfit: { hat: "tophat", goggles: "teal", core: "teal", trail: "teal" },
+             unlocked, tips: 0, lessonsHeard: 0, guidesDone: 0 };
+  }
+  function isUnlocked(st, key) { return !!st && st.unlocked.indexOf(key) >= 0; }
+  function nextUnlock(st) {
+    for (const key of UNLOCK_ORDER) if (!isUnlocked(st, key)) return key;
+    return null;
+  }
+  /* a claimed tip: count it, unlock the next ladder item.
+     Returns the unlocked key, or null when the shelf is full. */
+  function applyTip(st) {
+    st.tips += 1;
+    const key = nextUnlock(st);
+    if (key) st.unlocked.push(key);
+    return key;
+  }
+  function canWear(st, slot, id) {
+    const o = (OUTFITS[slot] || []).find(x => x.id === id);
+    if (!o) return false;
+    return o.free || isUnlocked(st, "outfit:" + slot + ":" + id);
+  }
+  function canDance(st, id) {
+    const d = DANCES.find(x => x.id === id);
+    if (!d) return false;
+    return d.free || isUnlocked(st, "dance:" + id);
+  }
+  /* ---- save code codec: "BIRG1." + base64url(JSON) ----
+     Pure and dependency-free so any copy of the Foundry (and
+     the test harness) reads every code ever issued. */
+  const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  function b64encode(str) {
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+      else { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+    }
+    let out = "";
+    for (let i = 0; i < bytes.length; i += 3) {
+      const a = bytes[i], b = bytes[i + 1], d = bytes[i + 2];
+      out += B64[a >> 2] + B64[((a & 3) << 4) | ((b || 0) >> 4)];
+      if (b !== undefined) out += B64[((b & 15) << 2) | ((d || 0) >> 6)];
+      if (d !== undefined) out += B64[d & 63];
+    }
+    return out;
+  }
+  function b64decode(s) {
+    const rev = {}; for (let i = 0; i < 64; i++) rev[B64[i]] = i;
+    const bytes = [];
+    let acc = 0, nbits = 0;
+    for (const ch of s) {
+      if (!(ch in rev)) return null;
+      acc = (acc << 6) | rev[ch]; nbits += 6;
+      if (nbits >= 8) { nbits -= 8; bytes.push((acc >> nbits) & 0xff); }
+    }
+    let out = "";
+    for (let i = 0; i < bytes.length;) {
+      const b = bytes[i];
+      if (b < 0x80) { out += String.fromCharCode(b); i += 1; }
+      else if ((b & 0xe0) === 0xc0) { out += String.fromCharCode(((b & 31) << 6) | (bytes[i + 1] & 63)); i += 2; }
+      else { out += String.fromCharCode(((b & 15) << 12) | ((bytes[i + 1] & 63) << 6) | (bytes[i + 2] & 63)); i += 3; }
+    }
+    return out;
+  }
+  function sanitize(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const st = defaultState();
+    if (Array.isArray(raw.unlocked)) {
+      const valid = new Set(st.unlocked.concat(UNLOCK_ORDER));
+      for (const k of raw.unlocked)
+        if (valid.has(k) && st.unlocked.indexOf(k) < 0) st.unlocked.push(k);
+    }
+    if (raw.outfit && typeof raw.outfit === "object")
+      for (const slot of Object.keys(OUTFITS))
+        if (canWear(st, slot, raw.outfit[slot])) st.outfit[slot] = raw.outfit[slot];
+    for (const f of ["tips", "lessonsHeard", "guidesDone"])
+      if (Number.isFinite(raw[f]) && raw[f] >= 0) st[f] = Math.floor(raw[f]);
+    return st;
+  }
+  function encodeSave(st) { return "BIRG1." + b64encode(JSON.stringify(st)); }
+  function decodeSave(code) {
+    if (typeof code !== "string") return null;
+    const c = code.trim();
+    if (c.indexOf("BIRG1.") !== 0) return null;
+    const json = b64decode(c.slice(6));
+    if (json == null) return null;
+    try { return sanitize(JSON.parse(json)); } catch (e) { return null; }
+  }
+  /* lesson rotation: a shuffle bag — no repeat until it cycles */
+  function lessonBag() { return LESSON_KEYS.slice(); }
+  function drawLesson(bag) {
+    if (!bag.length) bag.push(...LESSON_KEYS);
+    const i = Math.floor(Math.random() * bag.length);
+    return { key: bag.splice(i, 1)[0], bag };
+  }
+  return { CLIPS, LESSON_KEYS, GUIDE, EVENT_CLIP, EVENT_ACT,
+           OUTFITS, DANCES, UNLOCK_ORDER, itemName, defaultState,
+           isUnlocked, nextUnlock, applyTip, canWear, canDance,
+           encodeSave, decodeSave, lessonBag, drawLesson };
+})();
+// === BIRGEERE END ===
+
 // === FOUNDRY END ===
 
 // === CHART START ===
@@ -3773,8 +4140,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.3";
-  const SHELL = "token-foundry-v1.3";
+  const VERSION = "v1.4";
+  const SHELL = "token-foundry-v1.4";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -4539,7 +4906,7 @@ function renderStatus() {
   const vv = VENUE.view(venueState);
   $("stVenue").innerHTML = '<span class="' + vv.cls + '">' + vv.text + "</span>";
   $("venueChip").title = vv.title;
-  $("stModel").textContent = dials.name;
+  $("stModel").textContent = "BREAKWATER+KEEL+GATEMARK+RUNBASE";
   $("stGuard").innerHTML = state.guard === "RUNNING" ? '<span class="ok">RUNNING</span>' : '<span class="bad">' + state.guard + "</span>";
   $("bankVal").textContent = fmt$(bank()) + " PAPER";
   $("cumVal").textContent = fmt$(state.cumPl) + " PAPER";
@@ -4614,7 +4981,7 @@ function currentModel() {
 }
 function applyModel(m, sha) {
   manifest = m; dials = dialsFromManifest(m);
-  $("modelName").textContent = dials.name;
+  $("modelName").textContent = "BREAKWATER+KEEL+GATEMARK+RUNBASE";
   $("modelHash").textContent = sha.slice(0, 12) + "…";
   renderStatus();
 }
@@ -4626,7 +4993,7 @@ $("checkModelBtn").addEventListener("click", async () => {
     doorOk = true;
     if (!sug || !sug.manifest_sha256) { out.innerHTML = '<span class="warn">The suggestion file came back unreadable — keeping the current model.</span>'; return; }
     if (sug.manifest_sha256 === currentModel().sha256) {
-      out.innerHTML = '<span class="ok">You are on the suggested model</span> (' + (sug.suggested_model || "") + "). Nothing to replace.";
+      out.innerHTML = '<span class="ok">You are on the suggested model</span> (BREAKWATER+KEEL+GATEMARK+RUNBASE). Nothing to replace.';
       return;
     }
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
@@ -5632,6 +5999,7 @@ function whyPush(e, wStart) {
   if (!e) return;
   whyFeed.push({ at: Date.now(), wStart: wStart == null ? null : wStart,
                  kind: e.kind, text: e.text });
+  if (window.BIRGEERE_RT) window.BIRGEERE_RT.onWhy(e.kind, e.text);
   if (whyFeed.length > 60) whyFeed.splice(0, whyFeed.length - 60);
   if (e.mark) {
     waveMarks.push({ t: Math.floor(Date.now() / 1000),
@@ -5854,6 +6222,480 @@ function drawWaveMarks(ctx, cv) {
   }
   ctx.restore();
 }
+
+/* ---- BIRGEERE WIRING (v1.4) ----
+   The runtime half of the guide: his voice (pre-rendered clips,
+   every one printed on the plate), the setup-guide walk, the
+   lesson rotation, the event->clip map fed from the why-feed,
+   the Koda Kai radio with two-level ducking, the dances, the
+   tip jar + wardrobe, and the save code / save document.
+   His body is window.BIRG3D (the module below); if that never
+   lights, the 2D portrait in the porthole performs the same
+   actions as CSS motion — same voice, same words either way. */
+(function birgeereWiring() {
+  const B = (typeof BIRGEERE !== "undefined") ? BIRGEERE : null;
+  if (!B) return;
+  const el = id => document.getElementById(id);
+  const LS_KEY = "token-foundry.birgeere.v1";
+  const STREAM_URL = "https://radio.gamemaster.quest/koda-kai";
+  const PLAYLIST_ID = "PLXrA3RtSEqpE";
+
+  /* ---------- state ---------- */
+  let st = B.defaultState();
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const back = B.decodeSave(B.encodeSave(JSON.parse(raw)));
+      if (back) st = back;
+    }
+  } catch (e) {}
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (e) {}
+    const code = el("birgSaveCode");
+    if (code) code.value = B.encodeSave(st);
+    renderWardrobe();
+  }
+
+  /* ---------- the plate: print is the record ---------- */
+  const plate = el("birgPlate"), says = el("birgSays");
+  function say(text, mood) {
+    if (says) says.textContent = text;
+    if (plate) {
+      plate.classList.toggle("warn", mood === "warn");
+      plate.classList.toggle("party", mood === "party");
+    }
+  }
+
+  /* ---------- avatar body: 3D if it lit, else the portrait ---------- */
+  let mode = "waiting";
+  function avatarReady() {
+    if (window.BIRG3D && window.BIRG3D.available) {
+      if (mode !== "3d") {
+        mode = "3d";
+        window.BIRG3D.setOutfit(st.outfit);
+      }
+      return true;
+    }
+    return false;
+  }
+  let waitN = 0;
+  const waitTimer = setInterval(() => {
+    if (avatarReady()) { clearInterval(waitTimer); return; }
+    if (++waitN >= 40) {
+      clearInterval(waitTimer);
+      mode = "2d";
+      const fb = el("birgFallback");
+      if (fb) fb.classList.remove("hidden");
+    }
+  }, 250);
+  function portraitFx(cls, ms) {
+    const p = el("birgPorthole");
+    if (!p) return;
+    p.classList.remove("b2spin", "b2shake", "b2glow");
+    void p.offsetWidth;
+    p.classList.add(cls);
+    setTimeout(() => p.classList.remove(cls), ms || 1100);
+  }
+  function avatarAct(name, arg) {
+    if (avatarReady()) { window.BIRG3D.act(name, arg); return; }
+    if (mode === "2d") {
+      if (name === "celebrate") portraitFx("b2glow", 2000);
+      else if (name === "warn") portraitFx("b2shake", 2000);
+      else if (name === "fly" || name === "teach") portraitFx("b2spin", 1100);
+    }
+  }
+  function avatarDance(id) {
+    if (avatarReady()) { window.BIRG3D.dance(id); return; }
+    if (mode === "2d") {
+      portraitFx(id === "ringpulse" || id === "fullparty" ? "b2glow" : "b2spin",
+                 id === "fullparty" ? 2200 : 1200);
+    }
+  }
+  function avatarGroove(on) {
+    if (avatarReady()) window.BIRG3D.setGroove(on);
+  }
+
+  /* ---------- board highlight ---------- */
+  let litTimer = null;
+  function highlight(id) {
+    const t = el(id);
+    if (!t) return;
+    try { t.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    t.classList.add("birg-lit");
+    clearTimeout(litTimer);
+    litTimer = setTimeout(() => t.classList.remove("birg-lit"), 4200);
+  }
+
+  /* ---------- voice: clips + ducking ---------- */
+  const clipAudio = new Audio();
+  clipAudio.preload = "auto";
+  let lastClipAt = 0, clipBusy = false;
+  function playClip(key, opts) {
+    opts = opts || {};
+    const c = B.CLIPS[key];
+    if (!c) return false;
+    const now = Date.now();
+    if (!opts.priority) {
+      if (clipBusy) return false;
+      if (now - lastClipAt < 6000) return false;
+    }
+    lastClipAt = now;
+    clipBusy = true;
+    say(c.transcript, opts.mood || (key === "warn" || key === "loss" ? "warn"
+        : key === "win" || key === "winbig" ? "party" : undefined));
+    window.BIRG_TALKING = true;
+    duck(true);
+    clipAudio.src = "clips/" + c.file;
+    const done = () => {
+      clipBusy = false;
+      window.BIRG_TALKING = false;
+      duck(false);
+      clipAudio.removeEventListener("ended", done);
+      clipAudio.removeEventListener("error", done);
+    };
+    clipAudio.addEventListener("ended", done);
+    clipAudio.addEventListener("error", done);
+    const p = clipAudio.play();
+    if (p && p.catch) p.catch(() => { done(); });
+    return true;
+  }
+
+  /* ---------- the radio: rotation + live signal, ducked ---------- */
+  let ytPlayer = null, ytReady = false, radioOn = false,
+      liveMode = false, liveHits = 0, grooveVol = 30;
+  const liveAudio = el("birgLiveAudio");
+  function setPlayLabels(playing) {
+    el("birgRadioBtn").textContent = playing ? "⏸ Pause the radio" : "▶ Play the radio";
+    const bp = el("birgBarPlay");
+    if (bp) bp.textContent = playing ? "⏸ Pause" : "▶ Play";
+  }
+  function radioStatus(msg) {
+    const s = el("birgRadioStatus");
+    if (s) s.textContent = msg;
+  }
+  function applyGrooveVolume() {
+    if (liveMode) { if (liveAudio) liveAudio.volume = grooveVol / 100; }
+    else if (ytReady && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(grooveVol);
+  }
+  function duck(on) {
+    if (liveMode) { if (liveAudio) liveAudio.volume = on ? 0.08 : grooveVol / 100; }
+    else if (ytReady && ytPlayer && ytPlayer.setVolume)
+      ytPlayer.setVolume(on ? 7 : grooveVol);
+  }
+  window.onYouTubeIframeAPIReady = function () {
+    try {
+      ytPlayer = new YT.Player("birgRadioFrame", {
+        width: "100%", height: "190",
+        playerVars: { listType: "playlist", list: PLAYLIST_ID,
+                      playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            ytPlayer.setVolume(grooveVol);
+            radioStatus("Rotation loaded — press play. The live signal is checked every 45 seconds and takes over on its own when it answers.");
+          },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.PLAYING) {
+              radioOn = true; avatarGroove(true);
+              setPlayLabels(true);
+            } else if (e.data === YT.PlayerState.PAUSED) {
+              if (!liveMode) { radioOn = false; avatarGroove(false); }
+              setPlayLabels(false);
+            }
+          },
+        },
+      });
+    } catch (e) {
+      radioStatus("The rotation could not load in this browser — the radio is unavailable here, and nothing else is affected.");
+    }
+  };
+  (function loadYT() {
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+    setTimeout(() => {
+      if (!ytReady && !liveMode)
+        radioStatus("The rotation is still loading (or YouTube is unreachable from this browser) — the live-signal check keeps running either way.");
+    }, 12000);
+  })();
+  function tryLive() {
+    if (liveMode) return;
+    fetch(STREAM_URL, { mode: "no-cors", cache: "no-store" })
+      .then(() => {
+        liveHits++;
+        if (liveHits < 2 || !liveAudio) return;
+        liveAudio.src = STREAM_URL;
+        liveAudio.volume = grooveVol / 100;
+        const p = liveAudio.play();
+        const ok = () => {
+          liveMode = true;
+          if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+          radioOn = true; avatarGroove(true);
+          setPlayLabels(true);
+          radioStatus("LIVE SIGNAL — Koda Kai Radio direct. Birgeere still ducks it under his voice.");
+          liveAudio.removeEventListener("canplay", ok);
+        };
+        liveAudio.addEventListener("canplay", ok);
+        liveAudio.addEventListener("error", () => {
+          liveMode = false; liveHits = 0;
+        }, { once: true });
+        if (p && p.catch) p.catch(() => { liveMode = false; liveHits = 0; });
+      })
+      .catch(() => { liveHits = 0; });
+  }
+  setInterval(tryLive, 45000);
+  function toggleRadio() {
+    if (liveMode && liveAudio) {
+      if (liveAudio.paused) { liveAudio.play(); radioOn = true; avatarGroove(true); setPlayLabels(true); }
+      else { liveAudio.pause(); radioOn = false; avatarGroove(false); setPlayLabels(false); }
+      return;
+    }
+    if (!ytReady || !ytPlayer) {
+      radioStatus("The rotation has not loaded yet — give it a moment, or check the connection. Nothing is faked here: no sound until the player is real.");
+      tryLive();
+      return;
+    }
+    if (radioOn) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+  }
+  el("birgRadioBtn").addEventListener("click", toggleRadio);
+  el("birgBarPlay").addEventListener("click", toggleRadio);
+  function nextSong() {
+    if (liveMode) {
+      radioStatus("That's the LIVE signal — a broadcast can't be skipped. The next-song button drives the YouTube rotation.");
+      say("That's the live signal, friend — even I can't skip a broadcast while it's going out. The next-song button drives the rotation.");
+      return;
+    }
+    if (ytReady && ytPlayer && ytPlayer.nextVideo) {
+      ytPlayer.nextVideo();
+      radioStatus("Next song — the rotation advances.");
+    } else {
+      radioStatus("The rotation has not loaded yet — next song works the moment the player is real.");
+    }
+  }
+  el("birgNext").addEventListener("click", nextSong);
+  el("birgBarNext").addEventListener("click", nextSong);
+  function setGrooveVol(v) {
+    grooveVol = v;
+    const a = el("birgRadioVol"), b = el("birgBarVol");
+    if (a && Number(a.value) !== v) a.value = v;
+    if (b && Number(b.value) !== v) b.value = v;
+    if (!clipBusy) applyGrooveVolume();
+  }
+  el("birgRadioVol").addEventListener("input", e => setGrooveVol(Number(e.target.value)));
+  el("birgBarVol").addEventListener("input", e => setGrooveVol(Number(e.target.value)));
+  el("birgBarJump").addEventListener("click", () => {
+    const c = el("birgCard");
+    if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  /* ---------- dances: his, while the music plays ---------- */
+  let grooveTimer = null;
+  function randomDance() {
+    const open = B.DANCES.filter(d => B.canDance(st, d.id));
+    if (!open.length) return;
+    const d = open[Math.floor(Math.random() * open.length)];
+    avatarDance(d.id);
+    return d;
+  }
+  setInterval(() => {
+    if (radioOn && !clipBusy) {
+      const d = randomDance();
+      if (d && Math.random() < 0.6)
+        say("💃 " + d.name + " — Birgeere grooves while the radio plays and no announcement is on. (Printed, as always: the dance has no words, but the plate keeps the record.)");
+    }
+  }, 26000);
+
+  /* ---------- fly & point: the board tour ---------- */
+  const FLY = [
+    ["signal", "fdSignalRow", "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing moves before this speaks."],
+    ["pressure", "watchCard", "This is the live pressure — Bitcoin's own price and the UP / DOWN lean, pulled fresh every few seconds. We read the lean, not the noise."],
+    ["ladder", "fdTokens", "This is THE LADDER — three $11 tokens, one at a time. Each token has to earn the next, so no single round can ever sink the ship."],
+    ["tickets", "fdTickets", "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed."],
+    ["why", "fdWhy", "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine."],
+  ];
+  let flyIdx = 0;
+  el("birgFly").addEventListener("click", () => {
+    const [spot, target, line] = FLY[flyIdx++ % FLY.length];
+    say(line);
+    avatarAct("fly", spot);
+    setTimeout(() => highlight(target), 650);
+  });
+
+  /* ---------- buttons: hello / guide / teach / party / warn / dance ---------- */
+  el("birgHello").addEventListener("click", () => {
+    avatarAct("hover");
+    playClip("welcome", { priority: true });
+  });
+  let guideIdx = 0;
+  el("birgGuide").addEventListener("click", () => {
+    if (guideIdx >= B.GUIDE.length) guideIdx = 0;
+    const step = B.GUIDE[guideIdx++];
+    const c = B.CLIPS[step.clip];
+    say(step.label + " — " + (c ? c.transcript : ""));
+    playClip(step.clip, { priority: true });
+    const spot = step.target === "plugCard" ? "ladder"
+               : step.target === "fdTickets" ? "tickets" : "signal";
+    avatarAct("teach", spot);
+    setTimeout(() => highlight(step.target), 650);
+    if (guideIdx >= B.GUIDE.length) { st.guidesDone++; save(); }
+  });
+  let lessonBag = B.lessonBag();
+  const LESSON_SPOT = { "lesson-crypto": "why", "lesson-blockchain": "why",
+    "lesson-polymarket": "tickets", "lesson-usdc": "ladder",
+    "lesson-prime": "ladder", "lesson-pqc": "signal",
+    "lesson-quantum": "signal", "lesson-banks": "pressure" };
+  el("birgTeach").addEventListener("click", () => {
+    const drawn = B.drawLesson(lessonBag);
+    lessonBag = drawn.bag;
+    if (playClip(drawn.key, { priority: true })) {
+      st.lessonsHeard++; save();
+      avatarAct("teach", LESSON_SPOT[drawn.key] || "signal");
+    }
+  });
+  el("birgParty").addEventListener("click", () => {
+    avatarAct("celebrate", "small");
+    playClip("win", { priority: true });
+  });
+  el("birgWarn").addEventListener("click", () => {
+    avatarAct("warn");
+    playClip("warn", { priority: true });
+  });
+  el("birgDance").addEventListener("click", () => {
+    const d = randomDance();
+    if (d) say("💃 " + d.name + " — one of Birgeere's dances. The preloaded moves ship free; the special ones unlock from the tip jar, and every unlock rides along in the save code.");
+  });
+
+  /* ---------- wardrobe + tip jar ---------- */
+  function renderWardrobe() {
+    const host = el("birgWardrobe");
+    if (!host) return;
+    let h = "";
+    for (const slot of Object.keys(B.OUTFITS)) {
+      h += '<div class="birgSlot"><div class="birgSlotName">' +
+           slot.toUpperCase() + "</div>";
+      for (const o of B.OUTFITS[slot]) {
+        const un = B.canWear(st, slot, o.id);
+        const eq = st.outfit[slot] === o.id;
+        h += '<button type="button" class="birgOpt' + (eq ? " equipped" : "") +
+             (un ? "" : " locked") + '" data-slot="' + slot + '" data-id="' + o.id + '"' +
+             (un ? "" : " disabled") + ">" + (eq ? "✓ " : un ? "" : "🔒 ") +
+             o.name + "</button>";
+      }
+      h += "</div>";
+    }
+    h += '<div class="birgSlot"><div class="birgSlotName">DANCES</div>';
+    for (const d of B.DANCES) {
+      const un = B.canDance(st, d.id);
+      h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
+           '" data-dance="' + d.id + '"' + (un ? "" : " disabled") + ">" +
+           (un ? "💃 " : "🔒 ") + d.name + "</button>";
+    }
+    h += "</div>";
+    host.innerHTML = h;
+    host.querySelectorAll("[data-slot]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        st.outfit[btn.getAttribute("data-slot")] = btn.getAttribute("data-id");
+        save();
+        if (avatarReady()) window.BIRG3D.setOutfit(st.outfit);
+        say("Fitted! " + btn.textContent.replace("✓ ", "").trim() +
+            " — the new look is on, and it rides along in the save code.");
+      }));
+    host.querySelectorAll("[data-dance]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        avatarDance(btn.getAttribute("data-dance"));
+        say("💃 By my gears — that's the " + btn.textContent.replace("💃 ", "").trim() + "!");
+      }));
+    const nx = B.nextUnlock(st);
+    const nu = el("birgNextUnlock");
+    if (nu) nu.textContent = nx
+      ? "Tips so far: " + st.tips + " · Next tip unlock: " + B.itemName(nx) + " (cosmetics only — the engine and lessons are never for sale)."
+      : "Tips so far: " + st.tips + " · The whole dress-up shelf is unlocked — thank you kindly!";
+  }
+  el("birgClaim").addEventListener("click", () => {
+    const key = B.applyTip(st);
+    save();
+    avatarAct("celebrate", "small");
+    if (key) say("By my gears — thank you for the tip! Unlocked just now: " +
+                 B.itemName(key) + ". It's yours in the wardrobe above, and it rides along in your save code.");
+    else say("By my gears — thank you for the tip! The whole shelf already stands unlocked; your kindness is noted in the ledger of good days. Tips so far: " + st.tips + ".");
+  });
+
+  /* ---------- save code + save document ---------- */
+  el("birgCopyCode").addEventListener("click", () => {
+    const ta = el("birgSaveCode");
+    if (!ta) return;
+    ta.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(() => {});
+    say("Save code copied — keep it somewhere safe. On any fresh Foundry, paste it in the load box and I come back exactly as I am.");
+  });
+  el("birgDownload").addEventListener("click", () => {
+    const doc = { app: "token-foundry", kind: "birgeere-save", version: 1,
+                  saved_at: new Date().toISOString(), code: B.encodeSave(st), state: st };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)],
+                                          { type: "application/json" }));
+    a.download = "birgeere-save.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say("Save document downloaded — one small file, and it's me in a box: outfit, dances, tips and all. Load it from the slot below any time.");
+  });
+  function applyLoaded(newSt, how) {
+    if (!newSt) {
+      say("That " + how + " didn't read — check it copied whole, BIRG1. code and all, and try again. Nothing was changed.", "warn");
+      return;
+    }
+    st = newSt;
+    save();
+    if (avatarReady()) window.BIRG3D.setOutfit(st.outfit);
+    say("Well met again! Your Birgeere is back exactly as saved — outfit fitted, dances remembered, tips counted at " + st.tips + ".");
+    avatarAct("celebrate", "small");
+  }
+  el("birgLoadBtn").addEventListener("click", () =>
+    applyLoaded(B.decodeSave(el("birgLoadCode").value), "code"));
+  el("birgLoadFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let ns = null;
+      try {
+        const doc = JSON.parse(String(r.result));
+        if (doc && doc.state) ns = B.decodeSave(B.encodeSave(doc.state));
+        else if (doc && doc.code) ns = B.decodeSave(doc.code);
+      } catch (err) { ns = B.decodeSave(String(r.result)); }
+      applyLoaded(ns, "document");
+    };
+    r.readAsText(f);
+  });
+
+  /* ---------- engine events -> the guide (fed by whyPush) ---------- */
+  function onWhy(kind, text) {
+    if (kind === "settled") {
+      const m = /books a (WIN|LOSS)/.exec(text || "");
+      if (!m) return;
+      if (m[1] === "WIN") {
+        const amt = /\$([0-9]+(?:\.[0-9]+)?)/.exec(text || "");
+        const big = !!(amt && parseFloat(amt[1]) >= 0.5);
+        playClip(big ? "winbig" : "win", { priority: true });
+        avatarAct("celebrate", big ? "big" : "small");
+      } else {
+        playClip("loss", { priority: true });
+        avatarAct("fly", "ladder");
+      }
+      return;
+    }
+    const act = B.EVENT_ACT[kind];
+    if (act) avatarAct(act[0], act[1]);
+    const clip = B.EVENT_CLIP[kind];
+    if (clip) playClip(clip, {});
+  }
+  window.BIRGEERE_RT = { onWhy, playClip, say };
+
+  /* ---------- boot ---------- */
+  save();
+  const w = B.CLIPS.welcome;
+  if (w) say(w.transcript);
+})();
 
 /* ---- chart wiring (v7.1 chart spec): BTC spot is the chart's
    primary line, polled every 5s, Binance -> Coinbase, failure-
@@ -6565,6 +7407,471 @@ if ("mediaSession" in navigator) {
     document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+</script>
+<script type="module">
+/* ================================================================
+   BIRGEERE 3D — the guide's body, inside the Foundry (v1.4).
+   The avatar3d.html proof page's rig + action system, brought
+   home: same procedural brass robot (no model files), same
+   token-cancelled tween sequencer. The classic-script wiring
+   (window.BIRGEERE runtime) owns the voice, the plate, the
+   radio and the wardrobe; this module owns the body and
+   exposes window.BIRG3D. If this module never runs (no WebGL,
+   no CDN), the wiring falls back to the 2D portrait in its
+   brass porthole with the same actions as CSS motion.
+   ================================================================ */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const stage = document.getElementById('birgStage');
+if (stage) {
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d3a42);
+scene.environment = new THREE.PMREMGenerator(renderer)
+  .fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 0.35, 6.4);
+camera.lookAt(0, 0.05, 0);
+scene.add(new THREE.HemisphereLight(0xbfeef2, 0x1c2a1e, 0.55));
+const key = new THREE.DirectionalLight(0xfff1cf, 2.0);
+key.position.set(3.5, 5, 4.5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x5ff2dd, 0.9);
+rim.position.set(-4, 2.5, -3.5); scene.add(rim);
+
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.position.z = Math.max(6.4, 2.7 / (Math.tan(THREE.MathUtils.degToRad(20)) * camera.aspect));
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', fit);
+
+/* ---------------- rig (from the proof page, outfit-ready) ---------------- */
+const MAT = {
+  brass: new THREE.MeshStandardMaterial({ color: 0xc9973f, metalness: 0.9, roughness: 0.34 }),
+  brassD: new THREE.MeshStandardMaterial({ color: 0x9a742f, metalness: 0.9, roughness: 0.42 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xe3b34e, metalness: 0.85, roughness: 0.28 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xb0662f, metalness: 0.9, roughness: 0.38 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x2e2620, metalness: 0.4, roughness: 0.6 }),
+  eyeW: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.05, roughness: 0.25 }),
+  iris: new THREE.MeshStandardMaterial({ color: 0x8a5a18, metalness: 0.2, roughness: 0.3 }),
+  pupil: new THREE.MeshStandardMaterial({ color: 0x14100a, metalness: 0.1, roughness: 0.35 }),
+  lens: new THREE.MeshStandardMaterial({ color: 0x1b7f8c, metalness: 0.3, roughness: 0.08, emissive: 0x0a3942, emissiveIntensity: 0.7 }),
+  cheek: new THREE.MeshStandardMaterial({ color: 0xd97b4f, metalness: 0.1, roughness: 0.6, emissive: 0x521f08, emissiveIntensity: 0.5 }),
+};
+const CORE_COLORS = { teal: new THREE.Color(0x2ee6cf), amber: new THREE.Color(0xffb347),
+                      violet: new THREE.Color(0xb78cff), rose: new THREE.Color(0xff7fa5) };
+const TRAIL_COLORS = { teal: new THREE.Color(0x6ff5e6), gold: new THREE.Color(0xffd23f),
+                       violet: new THREE.Color(0xc9a7ff) };
+let coreBase = CORE_COLORS.teal.clone();
+const AMBER = new THREE.Color(0xffb347);
+const coreMat = new THREE.MeshStandardMaterial({ color: 0x0b3a3a, emissive: coreBase.clone(), emissiveIntensity: 1.7, roughness: 0.3, metalness: 0.2 });
+const coreDot = new THREE.MeshBasicMaterial({ color: 0xd8fffa });
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x6ff5e6 });
+const elecMat = new THREE.MeshBasicMaterial({ color: 0xcffff7 });
+
+function mesh(geo, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m;
+}
+function gear(r) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.TorusGeometry(r, r * 0.42, 10, 24), MAT.brassD));
+  const hub = mesh(new THREE.CylinderGeometry(r * 0.4, r * 0.4, r * 0.6, 16), MAT.brass);
+  hub.rotation.x = Math.PI / 2; g.add(hub);
+  for (let i = 0; i < 6; i++) {
+    const t = mesh(new THREE.BoxGeometry(r * 0.42, r * 0.42, r * 0.5), MAT.brassD,
+                   Math.cos(i * Math.PI / 3) * r, Math.sin(i * Math.PI / 3) * r, 0);
+    t.rotation.z = i * Math.PI / 3; g.add(t);
+  }
+  return g;
+}
+
+const root = new THREE.Group(); scene.add(root);
+const bank = new THREE.Group(); root.add(bank);
+const spin = new THREE.Group(); bank.add(spin);
+const bob = new THREE.Group(); spin.add(bob);
+
+const body = mesh(new THREE.SphereGeometry(0.62, 48, 32), MAT.brass, 0, -0.12, 0);
+body.scale.set(1, 1.08, 0.94); bob.add(body);
+const bellyDoor = mesh(new THREE.BoxGeometry(0.34, 0.26, 0.05), MAT.brassD, -0.27, -0.44, 0.5);
+bellyDoor.rotation.x = 0.18; bob.add(bellyDoor);
+[[-0.2], [-0.33], [-0.46]].forEach(([y], i) => {
+  const b = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 14), i === 1 ? MAT.copper : MAT.dark, 0.3, y, 0.53);
+  b.rotation.x = Math.PI / 2; bob.add(b);
+});
+[[1], [-1]].forEach(([s]) => {
+  const p = mesh(new THREE.TorusGeometry(0.24, 0.045, 12, 24, Math.PI * 0.95), MAT.copper, s * 0.55, -0.52, 0.05);
+  p.rotation.z = s > 0 ? -0.5 : Math.PI + 0.5; bob.add(p);
+  bob.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12), MAT.copper, s * 0.62, -0.34, 0.05));
+});
+bob.add(mesh(new THREE.TorusGeometry(0.36, 0.06, 14, 40), MAT.gold, 0, 0.02, 0.55));
+const core = mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.1, 36), coreMat, 0, 0.02, 0.52);
+core.rotation.x = Math.PI / 2; bob.add(core);
+bob.add(mesh(new THREE.SphereGeometry(0.13, 20, 16), coreDot, 0, 0.02, 0.6));
+const coreLight = new THREE.PointLight(0x2ee6cf, 16, 8, 1.8);
+coreLight.position.set(0, 0.05, 1.15); bob.add(coreLight);
+
+const head = new THREE.Group(); head.position.set(0, 0.88, 0); bob.add(head);
+const skull = mesh(new THREE.SphereGeometry(0.56, 48, 32), MAT.gold, 0, 0, 0);
+skull.scale.set(1, 0.95, 0.95); head.add(skull);
+[1, -1].forEach(s => {
+  const e = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 24), MAT.copper, s * 0.56, 0.02, 0);
+  e.rotation.z = Math.PI / 2; head.add(e);
+  const e2 = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 18), MAT.brassD, s * 0.57, 0.02, 0);
+  e2.rotation.z = Math.PI / 2; head.add(e2);
+});
+[1, -1].forEach(s => {
+  const ew = mesh(new THREE.SphereGeometry(0.145, 24, 18), MAT.eyeW, s * 0.21, 0.05, 0.46);
+  ew.scale.z = 0.55; head.add(ew);
+  head.add(mesh(new THREE.SphereGeometry(0.095, 20, 14), MAT.iris, s * 0.21, 0.06, 0.53));
+  head.add(mesh(new THREE.SphereGeometry(0.055, 16, 12), MAT.pupil, s * 0.21, 0.06, 0.585));
+  head.add(mesh(new THREE.SphereGeometry(0.028, 10, 8), coreDot, s * 0.18, 0.11, 0.63));
+  const brow = mesh(new THREE.BoxGeometry(0.2, 0.035, 0.03), MAT.dark, s * 0.21, 0.27, 0.49);
+  brow.rotation.z = -s * 0.15; head.add(brow);
+  const ch = mesh(new THREE.SphereGeometry(0.06, 14, 10), MAT.cheek, s * 0.35, -0.12, 0.42);
+  ch.scale.z = 0.4; head.add(ch);
+});
+head.add(mesh(new THREE.SphereGeometry(0.05, 14, 10), MAT.brass, 0, -0.07, 0.54));
+const smile = mesh(new THREE.TorusGeometry(0.17, 0.022, 10, 32, Math.PI), MAT.dark, 0, -0.15, 0.49);
+smile.rotation.z = Math.PI; smile.rotation.x = -0.15; head.add(smile);
+
+const goggles = new THREE.Group(); goggles.position.set(0, 0.36, 0.3); goggles.rotation.x = -0.5; head.add(goggles);
+const strap = mesh(new THREE.TorusGeometry(0.565, 0.04, 10, 40), MAT.copper, 0, -0.04, -0.28);
+strap.rotation.x = 1.25; goggles.add(strap);
+[1, -1].forEach(s => {
+  goggles.add(mesh(new THREE.TorusGeometry(0.155, 0.045, 12, 28), MAT.brass, s * 0.22, 0, 0.14));
+  const l = mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.05, 28), MAT.lens, s * 0.22, 0, 0.13);
+  l.rotation.x = Math.PI / 2; goggles.add(l);
+});
+goggles.add(mesh(new THREE.BoxGeometry(0.14, 0.05, 0.05), MAT.brass, 0, 0, 0.14));
+
+const hat = new THREE.Group(); hat.position.set(0.05, 0.52, 0); hat.rotation.z = 0.07; head.add(hat);
+const hatBrim = mesh(new THREE.CylinderGeometry(0.35, 0.37, 0.05, 32), MAT.dark); hat.add(hatBrim);
+const hatTop = mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.3, 32), MAT.dark, 0, 0.17, 0); hat.add(hatTop);
+const hatBand = mesh(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 32), MAT.brass, 0, 0.05, 0); hat.add(hatBand);
+const hg1 = gear(0.075); hg1.position.set(0.1, 0.05, 0.27); hat.add(hg1);
+const hg2 = gear(0.055); hg2.position.set(-0.11, 0.05, 0.26); hat.add(hg2);
+const ant = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 8), MAT.brassD, 0.13, 0.42, 0);
+ant.rotation.z = -0.15; hat.add(ant);
+const antTip = mesh(new THREE.SphereGeometry(0.05, 14, 10),
+                    new THREE.MeshBasicMaterial({ color: 0x9ffff2 }), 0.165, 0.55, 0);
+hat.add(antTip);
+
+function buildArm(side) {
+  const sh = new THREE.Group(); sh.position.set(side * 0.6, 0.12, 0);
+  sh.add(mesh(new THREE.SphereGeometry(0.14, 20, 14), MAT.brass));
+  const up = mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.36, 16), MAT.brassD);
+  up.geometry.translate(0, -0.18, 0); sh.add(up);
+  const fore = new THREE.Group(); fore.position.y = -0.36; sh.add(fore);
+  fore.add(mesh(new THREE.SphereGeometry(0.09, 16, 12), MAT.copper));
+  const fo = mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 16), MAT.brass);
+  fo.geometry.translate(0, -0.16, 0); fore.add(fo);
+  fore.add(mesh(new THREE.SphereGeometry(0.105, 18, 14), MAT.gold, 0, -0.36, 0));
+  if (side > 0) {
+    const f = mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.2, 10), MAT.gold, 0, -0.44, 0);
+    f.geometry.translate(0, -0.08, 0); fore.add(f);
+  }
+  sh.rotation.z = side * 0.22;
+  bob.add(sh);
+  return sh;
+}
+const armR = buildArm(1);
+const armL = buildArm(-1);
+
+[1, -1].forEach(s => {
+  const leg = new THREE.Group(); leg.position.set(s * 0.24, -0.78, 0); bob.add(leg);
+  const th = mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.26, 14), MAT.brassD);
+  th.geometry.translate(0, -0.13, 0); leg.add(th);
+  leg.add(mesh(new THREE.BoxGeometry(0.2, 0.14, 0.3), MAT.brassD, 0, -0.33, 0.04));
+  const toe = mesh(new THREE.SphereGeometry(0.1, 14, 10), MAT.brassD, 0, -0.35, 0.17);
+  toe.scale.set(1, 0.6, 1); leg.add(toe);
+});
+
+const ringSys = new THREE.Group(); ringSys.position.y = -0.05; bob.add(ringSys);
+const rings = [];
+for (let i = 0; i < 3; i++) {
+  const pivot = new THREE.Group();
+  pivot.rotation.set(1.15, i * Math.PI / 3, i * 0.45);
+  pivot.add(mesh(new THREE.TorusGeometry(1.05, 0.018, 10, 72), ringMat));
+  const spinner = new THREE.Group(); pivot.add(spinner);
+  spinner.add(mesh(new THREE.SphereGeometry(0.05, 12, 10), elecMat, 1.05, 0, 0));
+  spinner.add(mesh(new THREE.SphereGeometry(0.05, 12, 10), elecMat, -1.05, 0, 0));
+  ringSys.add(pivot);
+  rings.push({ pivot, spinner, speed: 0.9 + i * 0.35, dir: i % 2 ? -1 : 1 });
+}
+let glowDisc;
+(function () {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const grad = x.createRadialGradient(128, 128, 8, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(95,242,221,0.55)');
+  grad.addColorStop(0.5, 'rgba(95,242,221,0.16)');
+  grad.addColorStop(1, 'rgba(95,242,221,0)');
+  x.fillStyle = grad; x.fillRect(0, 0, 256, 256);
+  glowDisc = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.6, 3.6),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true,
+                                  blending: THREE.AdditiveBlending, depthWrite: false }));
+  glowDisc.rotation.x = -Math.PI / 2; glowDisc.position.y = -1.55;
+  scene.add(glowDisc);
+})();
+
+/* ---------------- tween kit (token-cancelled) ---------------- */
+const easeIO = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const tweens = [];
+let actionToken = 0;
+function tween(dur, onU, onC) {
+  return new Promise(res => tweens.push({ t: 0, dur, onU, onC, res }));
+}
+const wait = s => tween(s, () => {});
+function stepTweens(dt) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i];
+    tw.t += dt;
+    const k = Math.min(tw.t / tw.dur, 1);
+    tw.onU && tw.onU(easeIO(k));
+    if (k >= 1) { tweens.splice(i, 1); tw.onC && tw.onC(); tw.res(); }
+  }
+}
+async function runSteps(steps) {
+  const my = ++actionToken;
+  resetPose();
+  for (const s of steps) {
+    if (my !== actionToken) return;
+    await s();
+  }
+}
+function moveTo(target, dur) {
+  const p0 = root.position.clone();
+  return () => tween(dur, k => root.position.lerpVectors(p0, target, k));
+}
+function poseArm(arm, x, z, dur) {
+  const x0 = arm.rotation.x, z0 = arm.rotation.z;
+  return () => tween(dur, k => { arm.rotation.x = lerp(x0, x, k); arm.rotation.z = lerp(z0, z, k); });
+}
+function faceTo(yaw, dur) {
+  const y0 = root.rotation.y;
+  return () => tween(dur, k => { root.rotation.y = lerp(y0, yaw, k); });
+}
+function tiltTo(x, dur) {
+  const x0 = bank.rotation.x;
+  return () => tween(dur, k => { bank.rotation.x = lerp(x0, x, k); });
+}
+const fx = { coreMix: 0, coreBoost: 0, ringFlare: 1, ringSpeed: 1,
+             warnShake: 0, hop: 0, groove: 0 };
+function fxTo(patch, dur) {
+  const from = {}; for (const k in patch) from[k] = fx[k];
+  return () => tween(dur, k => { for (const key in patch) fx[key] = lerp(from[key], patch[key], k); });
+}
+function resetPose() {
+  tweens.length = 0;
+  armR.rotation.set(0, 0, 0.22);
+  armL.rotation.set(0, 0, -0.22);
+  bank.rotation.x = 0;
+  Object.assign(fx, { coreMix: 0, coreBoost: 0, ringFlare: 1, ringSpeed: 1,
+                      warnShake: 0, hop: 0, groove: fx.groove });
+  spin.rotation.y = 0;
+}
+
+/* ---------------- actions ---------------- */
+const HOME = new THREE.Vector3(0, 0, 0);
+const SPOTS = {
+  signal:   { spot: new THREE.Vector3(-1.65, 0.35, 0.4), yaw: -0.35 },
+  pressure: { spot: new THREE.Vector3(1.65, 0.35, 0.4), yaw: 0.35 },
+  ladder:   { spot: new THREE.Vector3(-1.35, -0.5, 0.55), yaw: -0.3 },
+  tickets:  { spot: new THREE.Vector3(1.35, -0.5, 0.55), yaw: 0.3 },
+  why:      { spot: new THREE.Vector3(0, -0.6, 0.7), yaw: 0 },
+};
+function flySteps(name, holdS) {
+  const P = SPOTS[name] || SPOTS.signal;
+  return [
+    moveTo(P.spot, 1.2),
+    poseArm(armR, -0.45, 2.6, 0.45),
+    faceTo(P.yaw, 0.45),
+    wait(holdS || 2.2),
+    poseArm(armR, 0, 0.22, 0.4),
+    faceTo(0, 0.5),
+    moveTo(HOME, 1.1),
+  ];
+}
+function spinStep(turns, dur) {
+  return () => {
+    const y0 = spin.rotation.y;
+    return tween(dur, k => {
+      spin.rotation.y = y0 + k * Math.PI * 2 * turns;
+      fx.hop = Math.sin(k * Math.PI) * 0.45;
+    });
+  };
+}
+const ACTIONS = {
+  hover() { runSteps([moveTo(HOME, 0.9)]); },
+  fly(name) { runSteps(flySteps(name, 2.2)); },
+  teach(name) { runSteps(flySteps(name, 3.2)); },
+  celebrate(scale) {
+    const big = scale === "big";
+    runSteps([
+      fxTo({ ringFlare: big ? 1.55 : 1.4, ringSpeed: 3.2, coreBoost: big ? 2.2 : 1.6 }, 0.35),
+      spinStep(big ? 2 : 1, big ? 1.9 : 1.15),
+      wait(0.4),
+      fxTo({ ringFlare: 1, ringSpeed: 1, coreBoost: 0 }, 0.8),
+    ]);
+  },
+  warn() {
+    runSteps([
+      fxTo({ coreMix: 1, warnShake: 1, ringSpeed: 0.45 }, 0.5),
+      wait(2.4),
+      fxTo({ coreMix: 0, warnShake: 0, ringSpeed: 1 }, 0.7),
+    ]);
+  },
+};
+const DANCE_STEPS = {
+  bob() {
+    return [
+      () => tween(2.6, k => { fx.hop = Math.abs(Math.sin(k * Math.PI * 4)) * 0.22; }),
+      () => { fx.hop = 0; },
+    ];
+  },
+  spin() { return [spinStep(1, 1.0), () => { fx.hop = 0; }]; },
+  ringpulse() {
+    return [
+      fxTo({ ringFlare: 1.5, coreBoost: 1.2 }, 0.3), fxTo({ ringFlare: 1, coreBoost: 0 }, 0.4),
+      fxTo({ ringFlare: 1.5, coreBoost: 1.2 }, 0.3), fxTo({ ringFlare: 1, coreBoost: 0 }, 0.4),
+      fxTo({ ringFlare: 1.5, coreBoost: 1.2 }, 0.3), fxTo({ ringFlare: 1, coreBoost: 0 }, 0.5),
+    ];
+  },
+  hattip() {
+    return [
+      poseArm(armR, -0.3, 2.9, 0.4),
+      tiltTo(0.38, 0.5),
+      wait(0.9),
+      tiltTo(0, 0.5),
+      poseArm(armR, 0, 0.22, 0.4),
+    ];
+  },
+  gearshuffle() {
+    const step = dx => {
+      const p0 = root.position.clone();
+      const t1 = p0.clone(); t1.x += dx;
+      return () => tween(0.45, k => root.position.lerpVectors(p0, t1, k));
+    };
+    return [
+      poseArm(armL, -0.4, -2.2, 0.3), step(-0.55), step(1.1), step(-1.1), step(0.55),
+      poseArm(armL, 0, -0.22, 0.3),
+    ];
+  },
+  moonwalk() {
+    const glide = dx => {
+      const p0 = root.position.clone();
+      const t1 = p0.clone(); t1.x += dx;
+      return () => tween(1.1, k => root.position.lerpVectors(p0, t1, k));
+    };
+    return [
+      tiltTo(-0.12, 0.4),
+      fxTo({ ringSpeed: 2.2 }, 0.4),
+      glide(1.25), glide(-1.25),
+      fxTo({ ringSpeed: 1 }, 0.4),
+      tiltTo(0, 0.4),
+    ];
+  },
+  steamburst() {
+    return [
+      fxTo({ ringFlare: 1.6, ringSpeed: 3.6, coreBoost: 2.4 }, 0.3),
+      spinStep(2, 1.6),
+      fxTo({ ringFlare: 1, ringSpeed: 1, coreBoost: 0 }, 0.8),
+      () => { fx.hop = 0; },
+    ];
+  },
+  fullparty() {
+    return [
+      fxTo({ ringFlare: 1.55, ringSpeed: 3.2, coreBoost: 2.2 }, 0.35),
+      spinStep(2, 1.9),
+      ...DANCE_STEPS.gearshuffle(),
+      spinStep(1, 1.0),
+      fxTo({ ringFlare: 1, ringSpeed: 1, coreBoost: 0 }, 0.8),
+      () => { fx.hop = 0; },
+    ];
+  },
+};
+
+function setOutfit(o) {
+  if (!o) return;
+  if (CORE_COLORS[o.core]) coreBase = CORE_COLORS[o.core].clone();
+  if (TRAIL_COLORS[o.trail]) {
+    ringMat.color.copy(TRAIL_COLORS[o.trail]);
+    elecMat.color.copy(TRAIL_COLORS[o.trail]).lerp(new THREE.Color(0xffffff), 0.4);
+    glowDisc.material.color.copy(TRAIL_COLORS[o.trail]);
+  }
+  if (o.goggles === "amber") { MAT.lens.color.setHex(0x8c5a1b); MAT.lens.emissive.setHex(0x42300a); }
+  else if (o.goggles === "violet") { MAT.lens.color.setHex(0x5a1b8c); MAT.lens.emissive.setHex(0x2a0a42); }
+  else { MAT.lens.color.setHex(0x1b7f8c); MAT.lens.emissive.setHex(0x0a3942); }
+  if (o.hat === "brasshat") { hatTop.material = MAT.gold; hatBrim.material = MAT.brass; hatTop.scale.y = 1; }
+  else if (o.hat === "coppercap") { hatTop.material = MAT.copper; hatBrim.material = MAT.copper; hatTop.scale.y = 0.45; }
+  else { hatTop.material = MAT.dark; hatBrim.material = MAT.dark; hatTop.scale.y = 1; }
+}
+
+window.BIRG3D = {
+  available: true,
+  act(name, arg) {
+    if (name === "hover") ACTIONS.hover();
+    else if (name === "fly") ACTIONS.fly(arg);
+    else if (name === "teach") ACTIONS.teach(arg);
+    else if (name === "celebrate") ACTIONS.celebrate(arg);
+    else if (name === "warn") ACTIONS.warn();
+  },
+  dance(id) { if (DANCE_STEPS[id]) runSteps(DANCE_STEPS[id]()); },
+  setOutfit,
+  setGroove(on) {
+    const target = on ? 1 : 0;
+    const from = fx.groove;
+    tweens.push({ t: 0, dur: 0.8, onU: k => { fx.groove = lerp(from, target, k); }, onC: null, res: () => {} });
+  },
+};
+
+/* ---------------- render loop ---------------- */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  stepTweens(dt);
+  const g = fx.groove;
+  bob.position.y = Math.sin(t * 1.6) * 0.07 * (1 + g * 0.7) + fx.hop +
+                   (g ? Math.abs(Math.sin(t * 4.4)) * 0.1 * g : 0);
+  bob.rotation.z = Math.sin(t * 0.9) * 0.02 + g * Math.sin(t * 2.2) * 0.05;
+  bob.rotation.x = Math.sin(t * 1.1) * 0.015;
+  if (window.BIRG_TALKING) head.rotation.x = Math.sin(t * 7) * 0.05;
+  else head.rotation.x *= 0.9;
+  armL.rotation.z = -0.22 + Math.sin(t * 1.6) * 0.05 - g * Math.abs(Math.sin(t * 4.4)) * 0.25;
+  if (!tweens.length && Math.abs(armR.rotation.z - 0.22) < 0.01)
+    armR.rotation.z = 0.22 + Math.sin(t * 1.6 + 1) * 0.05;
+  root.position.x += Math.sin(t * 42) * 0.012 * fx.warnShake;
+  ringSys.rotation.z = Math.sin(t * 9) * 0.07 * fx.warnShake;
+  ringSys.rotation.x = Math.sin(t * 7.3) * 0.05 * fx.warnShake;
+  ringSys.scale.setScalar(fx.ringFlare);
+  for (const r of rings) {
+    r.spinner.rotation.z += dt * r.speed * r.dir * fx.ringSpeed * (1 + g * 0.8) * 1.6;
+    r.pivot.rotation.y += dt * 0.18 * r.dir;
+  }
+  const breathe = 1.7 + Math.sin(t * 2.2) * 0.45;
+  coreMat.emissive.copy(coreBase).lerp(AMBER, fx.coreMix);
+  coreMat.emissiveIntensity = breathe * (1 - fx.coreMix * 0.35) + fx.coreBoost * (1.4 + Math.sin(t * 10) * 0.5);
+  coreLight.color.copy(coreMat.emissive);
+  coreLight.intensity = 14 + Math.sin(t * 2.2) * 3 + fx.coreBoost * 16;
+  renderer.render(scene, camera);
+}
+fit();
+animate();
+}
 </script>
 </body>
 </html>
