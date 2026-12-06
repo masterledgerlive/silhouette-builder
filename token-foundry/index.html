@@ -268,6 +268,8 @@
   .testnote strong { color: var(--brass-hi); }
   .testnote p { margin: 0; }
   .testnote button { margin-top: 10px; }
+  .sync-line { font-size: 13px; color: var(--cream); margin: 4px 0 8px; }
+  .whyfeed .ev { white-space: normal; }
   .flash { animation: fdflash 1s ease-in-out 3; }
   @keyframes fdflash { 50% { box-shadow: 0 0 22px rgba(240,195,92,.85); } }
 </style>
@@ -281,7 +283,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.2</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.3</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -354,7 +356,7 @@
       <button class="lever stop" id="fdStop" type="button"><span class="big">STOP</span><span class="small">STAND THE MACHINE DOWN</span></button>
     </div>
     <div class="testnote hidden" id="fdTestNote">
-      <p><strong>&#9888; THE TEST ROUND'S PROOF — READ THIS IF THE FOUNDRY SEEMS STUCK.</strong> The test round fires and works: the bet really places at the venue and the round really plays. But the Foundry sometimes can't read back the ticket that proves it, so this step may not unlock by itself — it can sit waiting even after your test bet has placed and settled. We're still testing this read-back; it is not fixed yet, and the engine itself is unaffected — only this proof step sticks. If your test bet placed and settled but the Foundry is still waiting, press OVERRIDE to continue. The press is a deliberate act: it starts the full engine anyway, the plug log records it plainly as an override, and every guard — the breaker, the KEEL floor, the fresh split — still applies.</p>
+      <p><strong>&#9888; THE TEST ROUND'S PROOF — READ THIS IF THE FOUNDRY SEEMS STUCK.</strong> The test round fires and works: the bet really places at the venue and the round really plays. But the Foundry sometimes can't read back the ticket that proves it, so this step may not unlock by itself — it can sit waiting even after your test bet has placed and settled. A fault that could stick this step was found and fixed in v1.3 — a test round that exited early used to skip the proof step entirely — and the venue read-back now runs on its own every few seconds (watch the Tickets panel on this card). If yours still sits waiting after your test bet has placed and settled, the OVERRIDE below is the way through; the engine itself is unaffected — only this proof step can stick. If your test bet placed and settled but the Foundry is still waiting, press OVERRIDE to continue. The press is a deliberate act: it starts the full engine anyway, the plug log records it plainly as an override, and every guard — the breaker, the KEEL floor, the fresh split — still applies.</p>
       <button id="fdOverride" type="button" class="danger">&#9888; OVERRIDE — my test bet placed; run the full engine</button>
     </div>
     <div class="state-note" id="fdStateNote">NO PLAY RUNNING — SEAT YOUR KEY IN THE ENGINE ROOM, THEN PULL GO</div>
@@ -364,6 +366,12 @@
     </div>
     <h2 class="fdH">Data Fly — your own rounds, as they happen</h2>
     <div class="ticker" id="fdTicker"><div class="ev sys">The foundry floor is quiet. Seat your key in the Engine Room and pull GO.</div></div>
+    <h2 class="fdH">Tickets — Polymarket's own words, verified live</h2>
+    <div class="sync-line" id="fdSync">venue sync: no read yet — ticket states stand on the plug's own record until the venue answers</div>
+    <div id="fdTickets"><p class="sub">No tickets yet — when the machine places an order, its ticket stands here and moves only on the venue's own reads.</p></div>
+    <h2 class="fdH">Why the machine moved</h2>
+    <p class="sub" style="margin:2px 0 6px">Every move, with the numbers it acted on. Book = the engine's own ledger; venue = Polymarket's own reads — the tickets above move on venue reads only.</p>
+    <div class="ticker whyfeed" id="fdWhy"><div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div></div>
   </div>
 
   <div class="card" id="watchCard">
@@ -529,7 +537,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.2 · shell token-foundry-v1.2</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.3 · shell token-foundry-v1.3</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3169,6 +3177,254 @@ const FOUNDRY = (() => {
   return { CAP, TOKEN, MIN_PLAY, r4, workingBank, bankTotal,
            tokenStates, record, gameState };
 })();
+// === RAIL START ===
+/* ---- VERIFIED TICKET RAIL (v1.3, David Dec 5 ~23:06 EST):
+   tickets bought should appear on screen AS VERIFIED, from
+   the venue's own reads — the buy ticket AND the sell ticket,
+   Polymarket-style. This block is the pure reconciler: given
+   the plug ledger's tickets and ONE venue evidence bundle
+   (parsed open orders + parsed positions + single-order reads,
+   all through the account reads the plug already uses), it
+   decides each ticket's status. HOUSE RULE, enforced here: an
+   order id proves acceptance, not a fill — a ticket can NEVER
+   reach filled/part-filled/closed/settled on the local log
+   alone; every advance needs venue evidence in this bundle,
+   and a failed or silent read freezes the status exactly
+   where it stood (the sync line says so, plainly). Statuses
+   never regress: a filled ticket that later leaves the open
+   list stays filled until its round settles, then it reads
+   settled. ---- */
+const RAIL = (() => {
+  const RANK = { placed: 0, working: 1, "part-filled": 2,
+                 filled: 3, closed: 4, settled: 4, cancelled: 4 };
+  function statusOf(t, ev, round) {
+    if (!ev || !ev.ok) return null; // no good read: freeze
+    const at = ev.readAt;
+    const open = (ev.openOrders || []).find(o => o && o.id != null &&
+      String(o.id) === String(t.orderId)) || null;
+    const single = (ev.single && t.orderId != null)
+      ? (ev.single[String(t.orderId)] || null) : null;
+    const stTxt = String((single && single.status) ||
+                         (open && open.status) || "");
+    if (/CANCEL/i.test(stTxt))
+      return { status: "cancelled", verifiedAt: at,
+               via: "the venue's own order read" };
+    let fq = null;
+    if (single && single.filledQty != null) fq = single.filledQty;
+    else if (open && open.filledQty != null) fq = open.filledQty;
+    const qty = (single && single.qty != null) ? single.qty
+      : (open && open.qty != null ? open.qty : t.qty);
+    if (fq != null && fq > 0)
+      return { status: (qty != null && fq >= qty) ? "filled" : "part-filled",
+               filledQty: fq, verifiedAt: at,
+               via: "the venue's order read" };
+    if (t.fillVerdict && t.fillVerdict.qty > 0)
+      return { status: "filled", filledQty: t.fillVerdict.qty,
+               verifiedAt: at,
+               via: "the venue's fill verdict on the main ticket" };
+    const pos = (ev.positions || []).find(p => p && p.slug === t.slug &&
+      p.side === t.side && p.qty != null && p.qty > 0) || null;
+    if (t.kind === "buy" && pos)
+      return { status: "filled", filledQty: pos.qty, verifiedAt: at,
+               via: "the venue shows the position" };
+    if (open)
+      return { status: "working", verifiedAt: at,
+               via: "the venue's open-orders read" };
+    const settled = !!(round && (round.settledSide != null ||
+                                 round.status === "SETTLED"));
+    if (settled)
+      return { status: "closed", verifiedAt: at,
+               via: "off the venue's open list; the round has settled" };
+    return null; // this read is silent about the ticket
+  }
+  function reconcile(tickets, prevByKey, ev, roundsByStart) {
+    const out = [];
+    for (const t of tickets) {
+      const prev = prevByKey[t.key] || null;
+      const round = roundsByStart ? roundsByStart[t.wStart] : null;
+      const rec = Object.assign({}, t, {
+        status: prev ? prev.status : "placed",
+        filledQty: prev ? prev.filledQty : null,
+        verifiedAt: prev ? prev.verifiedAt : null,
+        via: prev ? prev.via : null });
+      const v = statusOf(t, ev, round);
+      if (v) {
+        const settled = !!(round && (round.settledSide != null ||
+                                     round.status === "SETTLED"));
+        let ns = v.status;
+        if (ns === "closed" && settled &&
+            ((prev && (prev.status === "filled" ||
+                       prev.status === "part-filled")) ||
+             (rec.filledQty != null && rec.filledQty > 0) ||
+             (v.filledQty != null && v.filledQty > 0)))
+          ns = "settled";
+        if (!prev || ns === "cancelled" ||
+            RANK[ns] >= RANK[prev.status]) {
+          rec.status = ns; rec.via = v.via; rec.verifiedAt = v.verifiedAt;
+          if (v.filledQty != null) rec.filledQty = v.filledQty;
+        } else {
+          // evidence arrived but ranks lower (the order left
+          // the open list after filling, before settlement):
+          // the read still verifies this ticket against the
+          // venue, so the stamp refreshes — the status stands.
+          rec.verifiedAt = v.verifiedAt;
+        }
+      }
+      out.push(rec);
+    }
+    const byKey = {};
+    for (const r of out) byKey[r.key] = r;
+    return { tickets: out, byKey };
+  }
+  function syncLine(sync) {
+    const clock = ms => new Date(ms).toLocaleTimeString();
+    if (sync && sync.ok && sync.at != null)
+      return "🟢 venue sync " + clock(sync.at) +
+        " — every state below is the venue's own read";
+    if (sync && sync.at != null)
+      return "🔴 venue read failed (" + (sync.err || "no answer") +
+        ") — states frozen at the last good read " + clock(sync.at) +
+        "; nothing here is guessed";
+    if (sync && sync.err)
+      return "🔴 venue read failed (" + sync.err +
+        ") — no successful read yet; states stand on the plug's own record, unverified";
+    return "venue sync: no read yet — ticket states stand on the plug's own record until the venue answers";
+  }
+  return { RANK, statusOf, reconcile, syncLine };
+})();
+// === RAIL END ===
+
+// === WHY START ===
+/* ---- WHY THE MACHINE MOVED (v1.3, David Dec 5 ~23:06 EST):
+   the screen says WHY the engine chose each move, with the
+   math it acted on. Pure builders: each entry is generated
+   from the same values the engine acted on at that moment —
+   no invented reasons. Entries may carry a wave mark (label +
+   class) that the chart pins on the live price trace at the
+   decision moment. "Book" is the engine's own ledger; venue
+   facts are named as venue reads. ---- */
+const WHY = (() => {
+  const CEILING = 0.88, MARK = 0.98;
+  const pc = x => (x == null || !isFinite(x)) ? "—"
+    : Math.round(x * 100) + "¢";
+  const money = n => (n == null || !isFinite(n)) ? "—"
+    : (n < 0 ? "−$" : "$") + Math.abs(n).toFixed(2);
+  const pct = x => x == null ? "" : " " + x + "%";
+  function entry(v) {
+    return { kind: "entry",
+      text: "Played " + String(v.side).toUpperCase() +
+        " — the Signal's first call was " + String(v.side).toUpperCase() +
+        pct(v.pct) + (v.src ? " (via " + v.src + ")" : "") +
+        ". Entry " + pc(v.entry) + " is under the " + pc(CEILING) +
+        " ceiling, so there was room left to win." +
+        (v.lockSide ? " The lock read " + String(v.lockSide).toUpperCase() +
+          pct(v.lockPct) + "." : "") +
+        " Stake: " + v.stakeLine + ".",
+      mark: { label: "IN " + pc(v.entry), cls: "in" } };
+  }
+  function ceilingSkip(v) {
+    return { kind: "ceiling-skip",
+      text: "Sat out — the Signal called " + String(v.side).toUpperCase() +
+        pct(v.pct) + ", but the ask was " + pc(v.ask) + ", past the " +
+        pc(CEILING) + " ceiling: nothing left to win, so the machine did not reach.",
+      mark: null };
+  }
+  function guardStop(v) {
+    return { kind: "guard-stop",
+      text: "Sat out — the guard reads " + v.guard +
+        "; no new plays while it stands.",
+      mark: null };
+  }
+  function catchFill(v) {
+    return { kind: "catch-fill",
+      text: "Catch filled @ " + pc(v.tier) + " — the live price fell to the " +
+        pc(v.tier) + " catch tier on the Signal's side and the resting " +
+        money(v.stake) + " caught it" +
+        (v.gated ? " (filled inside the 60-second gate — the lane's late-fill rule stamps it gated)" : "") +
+        (v.liveLayer ? "." : " — on the engine's book; this build's live catch tickets are switched off, so no venue ticket rests for it."),
+      mark: { label: "C" + Math.round(v.tier * 100), cls: "catch" } };
+  }
+  function catchSold(v) {
+    return { kind: "catch-sold",
+      text: "Catch ticket sold @ " + pc(v.px) + " — the " + pc(v.tier) +
+        " catch rode to its " + pc(v.px) + " ticket (" +
+        (v.profit >= 0 ? "+" : "") + money(v.profit) + " on the book).",
+      mark: null };
+  }
+  function dipAdd(v) {
+    return { kind: "dip-add",
+      text: "Dip add #" + v.n + " @ " + pc(v.fill) + " — the price dipped " +
+        pc(v.drop) + " under the entry and the dip gate (first 150 seconds) was " +
+        (v.gateOpen ? "open" : "closed") + "; stake " + money(v.stake) +
+        (v.boostWhy ? " (" + v.boostWhy + ")" : "") +
+        (v.liveLayer ? "." : " — on the engine's book; this build's live dip tickets are switched off."),
+      mark: { label: "DIP " + pc(v.fill), cls: "dip" } };
+  }
+  function markExit(v) {
+    return { kind: "mark-exit",
+      text: "Mark exit @ " + pc(MARK) + " — the price touched the " + pc(MARK) +
+        " mark, so the main ticket books out there (" +
+        (v.profit >= 0 ? "+" : "") + money(v.profit) + " on the book)" +
+        (v.resting ? "; the venue's resting " + pc(MARK) +
+          " sell ticket is the one that fills." : "."),
+      mark: { label: "OUT " + pc(MARK), cls: "out" } };
+  }
+  function exit30(v) {
+    return { kind: "exit-30",
+      text: "Exit-30 @ " + pc(v.price) +
+        " — the original ticket's exit rule sold the position at the live price (" +
+        (v.profit >= 0 ? "+" : "") + money(v.profit) + " on the book).",
+      mark: { label: "OUT " + pc(v.price), cls: "out" } };
+  }
+  function settled(v) {
+    return { kind: "settled",
+      text: "Settled " + String(v.winner).toUpperCase() + " — the window closed " +
+        String(v.winner).toUpperCase() + "; the round books a " + v.result +
+        " (" + (v.profit >= 0 ? "+" : "") + money(v.profit) + ").",
+      mark: null };
+  }
+  function mainFill(v) {
+    return { kind: "main-fill",
+      text: "Venue fill ✔ — Polymarket's own read-back shows " + v.qty +
+        (v.of != null ? " of " + v.of : "") + " shares crossed on the main buy" +
+        (v.partial ? " (a partial fill — the rest never crossed)" : "") + ".",
+      mark: null };
+  }
+  function mainNoFill() {
+    return { kind: "main-nofill",
+      text: "Venue NO_FILL — the venue's read-back shows the main buy never crossed; the book does not play this round.",
+      mark: null };
+  }
+  function testProof(v) {
+    return { kind: "test-proof",
+      text: "Test round proven ✔ — the venue's own books show the fill (proof: " +
+        v.kind + "). RUN FULL ENGINE is unlocked.",
+      mark: null };
+  }
+  function testNoProof() {
+    return { kind: "test-noproof",
+      text: "Test round unproven — the book settled it, but the venue's reads show no fill; the test is NOT counted and stands re-armed.",
+      mark: null };
+  }
+  function breakerTrip(v) {
+    return { kind: "breaker",
+      text: "Breaker tripped — the run stands at " + money(v.cum) +
+        " across the last plays; the engine sits out until a fresh split arms it again.",
+      mark: null };
+  }
+  function keelTrip(v) {
+    return { kind: "keel",
+      text: "KEEL tripped — the run's booked total reached the " + money(v.floor) +
+        " floor (" + money(v.cum) + "); the engine disarms and stands down.",
+      mark: null };
+  }
+  return { CEILING, MARK, pc, money, entry, ceilingSkip, guardStop,
+           catchFill, catchSold, dipAdd, markExit, exit30, settled,
+           mainFill, mainNoFill, testProof, testNoProof,
+           breakerTrip, keelTrip };
+})();
+// === WHY END ===
+
 // === FOUNDRY END ===
 
 // === CHART START ===
@@ -3517,8 +3773,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.2";
-  const SHELL = "token-foundry-v1.2";
+  const VERSION = "v1.3";
+  const SHELL = "token-foundry-v1.3";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -3820,6 +4076,7 @@ function manageRound(r, mkt, t) {
       credit(proceeds); bookProfit(profit);
       r.exit30 = { price: live, proceeds, profit };
       r.status = "EXITED_30"; r.profit = profit; r.result = profit >= 0 ? "WIN" : "LOSS";
+      whyPush(WHY.exit30({ price: live, profit }), r.wStart);
       if (r.result === "WIN") state.counters.w++; else state.counters.l++;
     }
   }
@@ -3836,6 +4093,7 @@ function manageRound(r, mkt, t) {
     credit(proceeds); bookProfit(profit);
     r.markExit = { price: GATEMARK.MARK_EXIT_PX, proceeds, profit };
     r.status = "EXITED_MARK"; r.profit = profit; r.result = profit >= 0 ? "WIN" : "LOSS";
+    whyPush(WHY.markExit({ profit, resting: r.side === "up" }), r.wStart);
     if (r.result === "WIN") state.counters.w++; else state.counters.l++;
   }
   // DIP LADDER: one add at entry - 0.10, premade ticket at fill + 0.15
@@ -3851,6 +4109,9 @@ function manageRound(r, mkt, t) {
                            shares: ENGINE.r4(stake / live), cost: stake,
                            ticket: ENGINE.dipTicketPrice(live), sold: false,
                            boostMult: boost.mult, boostWhy: boost.why, state: "open" });
+          whyPush(WHY.dipAdd({ n: r.dipAdds.length, fill: live,
+            drop: r.entry - live, stake, gateOpen: true,
+            boostWhy: boost.why, liveLayer: !!GUARDS.LAYERS.dips }), r.wStart);
         }
       }
     }
@@ -3883,6 +4144,8 @@ function manageRound(r, mkt, t) {
         } else {
           c.state = "filled"; c.shares = c.qty; c.fillPrice = c.tier;
           c.fillSeq = r.passSeq; c.fillNow = t; c.gated = !!f.gated;
+          whyPush(WHY.catchFill({ tier: c.tier, side: r.side, stake: c.stake,
+            gated: !!f.gated, liveLayer: !!GUARDS.LAYERS.catches }), r.wStart);
           if (f.gated) c.gatedOut = true;
           if (c.fillStampEpoch != null) c.lastStampEpoch = c.fillStampEpoch;
         }
@@ -3893,6 +4156,7 @@ function manageRound(r, mkt, t) {
         const profit = ENGINE.r4(proceeds - c.stake);
         credit(proceeds); bookProfit(profit);
         c.state = "sold"; c.proceeds = proceeds; c.profit = profit;
+        whyPush(WHY.catchSold({ tier: c.tier, px: dials.sellPx, profit }), r.wStart);
       }
     } else if (c.state === "cascade_cancelled") {
       if (!c.touched && live <= c.tier + 1e-9) c.touched = true;
@@ -3949,6 +4213,7 @@ function settleRound(r, winner) {
     }
   }
   r.settledSide = winner;
+  whyPush(WHY.settled({ result: r.result, profit: total, winner, side: r.side }), r.wStart);
   if (window.PLUW) window.PLUW.syncRound(r, null, nowS()); // v7 plug: settle-time cancels
   saveState(); render();
 }
@@ -4086,6 +4351,7 @@ async function tickSignal() {
                                signal_source: src, signal_timing: tm,
                                note: "guard " + state.guard + " — no new plays" });
         state.rounds = state.rounds.slice(0, 60);
+        whyPush(WHY.guardStop({ guard: state.guard }), w);
       } else if (!GATEMARK.entryVerdict(entry).ok) {
         // GATEMARK (v7.6): the lane's 88c trigger ceiling — an
         // ask past the ceiling is never reached for (nothing
@@ -4095,9 +4361,15 @@ async function tickSignal() {
                                signal_source: src, signal_timing: tm,
                                note: "ask " + Math.round(entry * 100) + "c above the 88c trigger ceiling \u2014 nothing left to win; the lane does not reach" });
         state.rounds = state.rounds.slice(0, 60);
+        whyPush(WHY.ceilingSkip({ side: call.side, pct: call.pct, ask: entry, src }), w);
       } else {
         curRound = newRound(w, call, entry);
         curRound.signal_source = src;
+        whyPush(WHY.entry({ side: call.side, pct: call.pct, src,
+          entry, lockSide: null, lockPct: null,
+          stakeLine: fullEngaged
+            ? "sized by the ladder off the betting token"
+            : "the $0.25 watched test ticket" }), w);
         curRound.signal_timing = tm;
         if (window.PLUW) window.PLUW.onRoundStart(curRound); // v7 plug (v7.2: live, mode-gated)
         state.rounds.unshift(curRound);
@@ -4119,7 +4391,17 @@ async function tickSettle() {
       try {
         const mkt = await gammaMarket(r.wStart);
         if (mkt && mkt.winner) {
-          if (r.status === "EXITED_30" || r.status === "EXITED_MARK") { r.settledSide = mkt.winner; r.status = "SETTLED"; saveState(); render(); }
+          if (r.status === "EXITED_30" || r.status === "EXITED_MARK") {
+            r.settledSide = mkt.winner; r.status = "SETTLED"; saveState(); render();
+            // v1.3 FAULT FIX: an exited round must still pass
+            // through the plug's settlement branch. Before
+            // v1.3 this stamped it settled silently, so
+            // onPlugRoundSettled (ladder booking + the watched
+            // test round's venue-proof gate) NEVER ran for it:
+            // a test round that exited at the mark could never
+            // unlock the full engine, however the venue read.
+            if (window.PLUW) window.PLUW.syncRound(r, null, nowS());
+          }
           else settleRound(r, mkt.winner);
         }
       } catch (e) { /* still pending — pending is a valid state */ }
@@ -4496,6 +4778,7 @@ async function plugFire(kind, path, body, r, opening) {
       TESTRUN.markFired(localStorage, r.window, new Date().toISOString(), balAtFire);
       renderPlug();
     }
+    if (res && res.id) railKick();
     return res;
   }
   catch (e) { plugLogLine("HELD " + kind + " — plug error: " + e.message); return null; }
@@ -4616,9 +4899,11 @@ window.PLUW = {
       L.exit = true;
       if (r.side === "up") {
         plugFire("EXIT-30 CLOSE", PLUG.ORDERS_PATH,
-                 PLUG.exitCloseUpParams(slug, r.shares, mkt ? mkt.up : null), r);
+                 PLUG.exitCloseUpParams(slug, r.shares, mkt ? mkt.up : null), r)
+          .then(res => { if (res && res.id) { L.exitOrder = res.id; savePlugLedger(); } });
       } else {
-        plugFire("EXIT-30 CLOSE", PLUG.CLOSE_PATH, PLUG.exitCloseDownBody(slug), r);
+        plugFire("EXIT-30 CLOSE", PLUG.CLOSE_PATH, PLUG.exitCloseDownBody(slug), r)
+          .then(res => { if (res && res.id) { L.exitOrder = res.id; savePlugLedger(); } });
       }
     }
     // GATEMARK MARK EXIT mirror (v7.6): the book's mark touch
@@ -4634,9 +4919,11 @@ window.PLUW = {
       if (!(L.markExitOrder && L.markExitOrder !== "pending")) {
         if (r.side === "up") {
           plugFire("MARK EXIT CLOSE", PLUG.ORDERS_PATH,
-                   PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX, r.shares), r);
+                   PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX, r.shares), r)
+            .then(res => { if (res && res.id) { L.markExitCloseOrder = res.id; savePlugLedger(); } });
         } else {
-          plugFire("MARK EXIT CLOSE", PLUG.CLOSE_PATH, PLUG.exitCloseDownBody(slug), r);
+          plugFire("MARK EXIT CLOSE", PLUG.CLOSE_PATH, PLUG.exitCloseDownBody(slug), r)
+            .then(res => { if (res && res.id) { L.markExitCloseOrder = res.id; savePlugLedger(); } });
         }
       }
     }
@@ -4866,6 +5153,8 @@ async function settleTestWithProof(r, total) {
         if (o && o.filledQty != null && o.filledQty > 0) { proof = "filled-order"; break; }
       } catch (e) { /* unread this pass — the list reads below still run */ }
     }
+    const rp = railProofFor(r);
+    if (rp) { proof = rp; break; }
     const ev = await readVenueEvidence();
     const t = TESTRUN.load(localStorage);
     proof = TESTRUN.proofFrom({ slug, orders: ev.orders, positions: ev.positions,
@@ -4877,6 +5166,7 @@ async function settleTestWithProof(r, total) {
   if (t.state !== "fired" || t.window !== r.window) { renderPlug(); return; }
   if (proof) {
     TESTRUN.markSettled(localStorage, r.window, total, new Date().toISOString(), proof);
+    whyPush(WHY.testProof({ kind: proof }), r.wStart);
     guardsBook(r.window, total); // v7.4: only a venue-proven test round enters the guards book
     r.venueFilled = true;
     saveState();
@@ -4887,6 +5177,7 @@ async function settleTestWithProof(r, total) {
     TESTRUN.clearFired(localStorage, r.window);
     FIRED.clear(localStorage, r.window);
     plugLogLine("Test round settled on the book but NO FILL at the venue — test NOT counted; re-armed for another try");
+    whyPush(WHY.testNoProof(), r.wStart);
   }
   renderPlug();
   acctRefresh();
@@ -4918,6 +5209,7 @@ async function watchMainFill(r, L, mainId) {
     const v = FILLGATE.verdict(saw);
     if (v.state === "filled" || v.state === "partial") {
       L.mainFill = { qty: v.filledQty, of: v.qty, partial: v.state === "partial" };
+      whyPush(WHY.mainFill({ qty: v.filledQty, of: v.qty, partial: v.state === "partial" }), r.wStart);
       plugLogLine("MAIN FILL ✔ — the venue filled " + v.filledQty +
                   (v.qty != null ? " of " + v.qty : "") + " on the main buy" +
                   (v.state === "partial" ? " (partial fill — the round plays on what filled)" : "") + ".");
@@ -4934,6 +5226,7 @@ async function watchMainFill(r, L, mainId) {
     return;
   }
   L.noFill = true;
+  whyPush(WHY.mainNoFill(), r.wStart);
   const slug = PLUG.slugFor(r.wStart);
   for (const tier of Object.keys(L.catches || {})) {
     const oid = L.catches[tier];
@@ -5027,12 +5320,14 @@ function guardsBook(windowIso, total) {
   if (!ev.booked) return;
   GUARDS.save(localStorage, guardsSt);
   if (ev.breakerTripped) {
+    whyPush(WHY.breakerTrip({ cum: guardsSt.runCum }), null);
     plugLogLine("BREAKER TRIP — two losing windows in a row (run P/L now " + fmt$(guardsSt.runCum) +
                 "). The engine sits out the next " + GUARDS.SITOUT_WINDOWS +
                 " Signal windows. Watching continues; nothing fires.");
   }
   if (ev.keelTripped) {
     fullEngaged = false; plugSlot.armed = false;
+    whyPush(WHY.keelTrip({ cum: guardsSt.runCum, floor: guardsSt.keelFloor }), null);
     plugLogLine("KEEL TRIP — the run's booked P/L reached " + fmt$(guardsSt.runCum) +
                 ", past the \u2212$11 floor. The engine is stopped and latched; it stays stopped " +
                 "until you start a fresh run (RUN FULL ENGINE re-splits your balance into three fresh buckets).");
@@ -5321,6 +5616,245 @@ setInterval(() => { if (KEYSLOT.present(plugSlot) && !plugSlot.paused) plugSweep
 setInterval(renderAcctConn, 15000);
 acctRefresh();
 
+/* ---- VERIFIED TICKET RAIL + WHY FEED WIRING (v1.3) ----
+   The rail polls the player's own Polymarket US account
+   through the plug's signed reads — the same machinery the
+   account card uses — every 5 seconds while a play is live,
+   plus immediately after every placement (plugFire kicks it).
+   The venue is the only truth for ticket state: statuses move
+   only on RAIL.reconcile verdicts over venue evidence.
+   The why-feed is fed from the engine's own decision points
+   with the values it acted on; wave marks pin those moments
+   on the live price trace. */
+const whyFeed = [];
+const waveMarks = [];
+function whyPush(e, wStart) {
+  if (!e) return;
+  whyFeed.push({ at: Date.now(), wStart: wStart == null ? null : wStart,
+                 kind: e.kind, text: e.text });
+  if (whyFeed.length > 60) whyFeed.splice(0, whyFeed.length - 60);
+  if (e.mark) {
+    waveMarks.push({ t: Math.floor(Date.now() / 1000),
+                     label: e.mark.label, cls: e.mark.cls });
+    if (waveMarks.length > 40) waveMarks.splice(0, waveMarks.length - 40);
+  }
+  renderWhy();
+}
+function renderWhy() {
+  const el = $("fdWhy");
+  if (!el) return;
+  if (!whyFeed.length) {
+    el.innerHTML = '<div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div>';
+    return;
+  }
+  el.innerHTML = whyFeed.slice(-30).reverse().map(r =>
+    '<div class="ev why">' + escH(new Date(r.at).toLocaleTimeString()) +
+    " · " + escH(r.text) + "</div>").join("");
+}
+let railByKey = {}, railList = [], railBusy = false;
+let railSyncState = { ok: null, at: null, err: null };
+function roundsByStartMap() {
+  const m = {};
+  for (const r of state.rounds) m[r.wStart] = r;
+  return m;
+}
+function railCollect() {
+  const out = [];
+  for (const k of Object.keys(plugLedger)) {
+    const L = plugLedger[k], wStart = Number(k);
+    const r = state.rounds.find(x => x.wStart === wStart) || null;
+    const slug = PLUG.slugFor(wStart);
+    const side = r ? r.side : null;
+    const add = (slot, id, kind, label, price, qty, stake) => {
+      if (id == null || id === "pending" || id === "") return;
+      out.push({ key: wStart + ":" + slot, slot, orderId: String(id),
+                 wStart, windowIso: L.windowIso || null, slug, side,
+                 kind, label, price: price == null ? null : price,
+                 qty: qty == null ? null : qty,
+                 stake: stake == null ? null : stake,
+                 fillVerdict: slot === "main" && L.mainFill
+                   ? { qty: L.mainFill.qty } : null });
+    };
+    const mainStake = L.mode === "test" ? MODES.TEST_STAKE
+      : (L.stakeRec != null && L.scale != null
+         ? Math.round(L.stakeRec * L.scale * 10000) / 10000 : null);
+    add("main", L.main, "buy",
+        (side ? side.toUpperCase() + " " : "") + "main buy",
+        r ? r.entry : null, r ? r.shares : null, mainStake);
+    add("markExitOrder", L.markExitOrder, "sell",
+        "resting sell @ 98¢ (mark exit)", GATEMARK.MARK_EXIT_PX,
+        r ? r.shares : null, null);
+    add("exitOrder", L.exitOrder, "sell", "exit-30 close sell",
+        null, r ? r.shares : null, null);
+    add("markExitCloseOrder", L.markExitCloseOrder, "sell",
+        "mark-exit close sell @ 98¢", GATEMARK.MARK_EXIT_PX,
+        r ? r.shares : null, null);
+    for (const tier of Object.keys(L.catches || {})) {
+      const c = r ? (r.catches || []).find(x => String(x.tier) === String(tier)) : null;
+      add("catch:" + tier, L.catches[tier], "buy",
+          "catch buy @" + Math.round(Number(tier) * 100) + "¢ tier",
+          Number(tier), c ? c.qty : null, c ? c.stake : null);
+    }
+    for (const tier of Object.keys(L.catchTicket || {})) {
+      const c = r ? (r.catches || []).find(x => String(x.tier) === String(tier)) : null;
+      add("catchTicket:" + tier, L.catchTicket[tier], "sell",
+          "catch ticket sell @" + Math.round(dials.sellPx * 100) + "¢",
+          dials.sellPx, c ? (c.shares || c.qty) : null, null);
+    }
+    for (const dk of Object.keys(L.dips || {})) {
+      const a = r ? (r.dipAdds || []).find(x => "d" + x.n === dk) : null;
+      add("dip:" + dk, L.dips[dk], "buy", "dip buy #" + dk.slice(1),
+          a ? a.fill : null, a ? a.shares : null, a ? a.stake : null);
+    }
+    for (const dk of Object.keys(L.dipTicket || {})) {
+      const a = r ? (r.dipAdds || []).find(x => "d" + x.n === dk) : null;
+      add("dipTicket:" + dk, L.dipTicket[dk], "sell",
+          "dip ticket sell #" + dk.slice(1),
+          a ? a.ticket : null, a ? a.shares : null, null);
+    }
+  }
+  out.sort((a, b) => a.wStart - b.wStart);
+  return out;
+}
+function railProofFor(r) {
+  const rec = railList.find(t => t.wStart === r.wStart && t.slot === "main");
+  if (rec && (rec.status === "filled" || rec.status === "part-filled"))
+    return /position/.test(rec.via || "") ? "position" : "filled-order";
+  return null;
+}
+function railTestRescue() {
+  /* v1.3: if the watched test round's book round has settled
+     but its plug booking never ran (the pre-v1.3 tickSettle
+     bypass, or a page closed at settlement), drive the proof
+     gate from here — it judges the same venue evidence. */
+  try {
+    const t = TESTRUN.load(localStorage);
+    if (t.state !== "fired" || !t.window) return;
+    const r = state.rounds.find(x => x.window === t.window);
+    if (!r || r.settledSide === undefined || r.result == null) return;
+    const L = plugLedger[r.wStart];
+    if (!L || L.booked || L.proofCheck) return;
+    if (window.PLUW) window.PLUW.syncRound(r, null, nowS());
+  } catch (e) {}
+}
+async function railSync() {
+  if (railBusy) return;
+  if (!KEYSLOT.present(plugSlot) || plugSlot.paused) {
+    railSyncState = { ok: false, at: railSyncState.at,
+      err: !KEYSLOT.present(plugSlot) ? "no key in the slot" : "key paused" };
+    const res = RAIL.reconcile(railCollect(), railByKey, null, roundsByStartMap());
+    railList = res.tickets; railByKey = res.byKey;
+    renderRail();
+    return;
+  }
+  railBusy = true;
+  try {
+    const parts = await Promise.allSettled(
+      [plugGet(ACCT.ORDERS_PATH), plugGet(ACCT.POSITIONS_PATH)]);
+    const ordOk = parts[0].status === "fulfilled";
+    const posOk = parts[1].status === "fulfilled";
+    const tickets0 = railCollect();
+    const single = {};
+    const nowW = winStartOf(nowS());
+    for (const t of tickets0) {
+      if (t.wStart >= nowW - 300) {
+        try {
+          single[String(t.orderId)] =
+            FILLGATE.parseOrder(await plugGet(FILLGATE.orderPath(t.orderId)));
+        } catch (e) { single[String(t.orderId)] = null; }
+      }
+    }
+    const okAll = ordOk && posOk;
+    const ev = { ok: okAll, readAt: Date.now(),
+                 openOrders: ordOk ? ACCT.parseOrders(parts[0].value) : [],
+                 positions: posOk ? ACCT.parsePositions(parts[1].value) : [],
+                 single };
+    const res = RAIL.reconcile(tickets0, railByKey, ev, roundsByStartMap());
+    railList = res.tickets; railByKey = res.byKey;
+    if (okAll) {
+      railSyncState = { ok: true, at: ev.readAt, err: null };
+    } else {
+      const bad = parts.find(p => p.status === "rejected");
+      railSyncState = { ok: false, at: railSyncState.at,
+        err: acctErrText((bad && bad.reason) || new Error("read failed")) };
+    }
+    railTestRescue();
+  } finally {
+    railBusy = false;
+  }
+  renderRail();
+}
+function railActive() {
+  if (!KEYSLOT.present(plugSlot) || plugSlot.paused) return false;
+  if (fullEngaged || plugSlot.armed) return true;
+  const t = TESTRUN.load(localStorage);
+  if (t.state === "fired") return true;
+  const nowW = winStartOf(nowS());
+  return Object.keys(plugLedger).some(k => Number(k) >= nowW - 600);
+}
+function railKick() { if (railActive()) railSync(); }
+setInterval(() => { if (railActive()) railSync(); }, 5000);
+function renderRail() {
+  const el = $("fdTickets"), sy = $("fdSync");
+  if (sy) sy.textContent = RAIL.syncLine(railSyncState);
+  if (!el) return;
+  if (!railList.length) {
+    el.innerHTML = '<p class="sub">No tickets yet — when the machine places an order, its ticket stands here and moves only on the venue\'s own reads.</p>';
+    return;
+  }
+  const CHIP = { placed: "PLACED", working: "WORKING",
+                 "part-filled": "PART-FILLED", filled: "FILLED ✔",
+                 closed: "CLOSED", settled: "SETTLED",
+                 cancelled: "CANCELLED" };
+  el.innerHTML = railList.slice(-12).reverse().map(t => {
+    const bits = [];
+    if (t.price != null) bits.push("@" + Math.round(t.price * 100) + "¢");
+    if (t.qty != null) bits.push(t.qty + " shares");
+    if (t.stake != null) bits.push("$" + Number(t.stake).toFixed(2));
+    bits.push("window " + (t.windowIso
+      ? new Date(t.windowIso).toLocaleTimeString() : "—"));
+    const ver = t.verifiedAt != null
+      ? "verified " + new Date(t.verifiedAt).toLocaleTimeString() +
+        " · " + (t.via || "venue read")
+      : "not yet verified by a venue read — acceptance only";
+    return '<div class="ticket"><div><span class="t-main">' +
+      escH((t.kind === "sell" ? "SELL " : "BUY ") + t.label) +
+      '</span><div class="t-sub">' + escH(bits.join(" · ")) +
+      '<br>' + escH(ver) + '</div></div><div class="t-status">' +
+      escH(CHIP[t.status] || t.status.toUpperCase()) + "</div></div>";
+  }).join("");
+}
+function drawWaveMarks(ctx, cv) {
+  if (!waveMarks.length) return;
+  const span = CHART.spanOf(chartSeries, nowS());
+  const w = cv.width, h = cv.height, pad = 6;
+  const vis = chartSeries.btc.filter(p => p.t >= span.t0 && p.t <= span.t1);
+  if (vis.length < 2) return;
+  let lo = Infinity, hi = -Infinity;
+  for (const p of vis) { if (p.px < lo) lo = p.px; if (p.px > hi) hi = p.px; }
+  const mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2, mid * 0.0006);
+  const yOf = px => (h / 2) - ((px - mid) / half) * (h / 2 - 14);
+  const xOf = t => pad + ((t - span.t0) / CHART.SPAN_S) * (w - 2 * pad);
+  const COL = { in: "#7CFC9A", catch: "#FFD23F", dip: "#6EC6FF", out: "#FF8A80" };
+  ctx.save();
+  ctx.font = "bold 9px system-ui, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  for (const m of waveMarks) {
+    if (m.t < span.t0 || m.t > span.t1) continue;
+    const near = CHART.btcAt(chartSeries, m.t, 60);
+    if (!near) continue;
+    const x = xOf(near.t), y = yOf(near.px), c = COL[m.cls] || "#FFFFFF";
+    ctx.strokeStyle = c; ctx.globalAlpha = 0.35;
+    ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, h - 4); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5);
+    ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill();
+    ctx.fillText(m.label, x + 6, y - 2);
+  }
+  ctx.restore();
+}
+
 /* ---- chart wiring (v7.1 chart spec): BTC spot is the chart's
    primary line, polled every 5s, Binance -> Coinbase, failure-
    silent — but a total failure is recorded as a GAP in the
@@ -5344,6 +5878,7 @@ function drawChart() {
   CHART.draw(ctx, chartSeries, { w: cv.width, h: cv.height, nowSec: nowS(),
              showOdds: !!($("wtShowOdds") && $("wtShowOdds").checked),
              crossT: chartCrossT });
+  drawWaveMarks(ctx, cv);
   $("wtBtc").textContent = btcSpot == null ? "—"
     : "$" + btcSpot.toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
@@ -6001,6 +6536,7 @@ if ("mediaSession" in navigator) {
     if (pd && fv) fv.textContent = pd.textContent;
 
     harvest($id("plugLog"));
+    safe(function () { renderRail(); });
   }
 
   function init() {
@@ -6023,6 +6559,7 @@ if ("mediaSession" in navigator) {
     } catch (e) {}
     renderFoundry();
     setInterval(renderFoundry, 1500);
+    safe(function () { railKick(); });
   }
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", init);
