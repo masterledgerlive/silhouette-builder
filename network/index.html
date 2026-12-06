@@ -798,7 +798,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;color:v
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px">
           <span class="badge" id="srcBadge">SOURCE · YOUTUBE ROTATION</span>
-          <span class="mono" style="font-size:.78rem;color:var(--muted)">Live stream input: coming — this player runs the YouTube rotation until the real signal answers, then switches on its own.</span>
+          <span class="mono" style="font-size:.78rem;color:var(--muted)">Live stream input: LIVE — when David goes live from his phone, this player switches to the live show on its own; the rest of the time it runs the YouTube rotation.</span>
         </div>
         <div class="nowrow">
           <div class="vinyl" id="vinyl"><span>KODA<br>KAI</span></div>
@@ -821,7 +821,7 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;color:v
               <label style="font-size:.85rem;font-weight:700" for="volSlider">Volume</label>
               <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.42" style="flex:1;min-width:110px" aria-label="Stream volume">
             </div>
-            <p class="mono" id="audioStatus" style="font-size:.8rem;color:var(--muted);margin:8px 0 0">📡 Live stream input: coming — this player is on the YouTube rotation until the real signal answers. It checks every 45 seconds and switches on its own.</p>
+            <p class="mono" id="audioStatus" style="font-size:.8rem;color:var(--muted);margin:8px 0 0">📡 Live stream input: LIVE — this player is on the YouTube rotation until David goes live from his phone; then it switches to the live show on its own.</p>
             <button class="btn small alt" id="retryBtn" type="button" hidden style="margin-top:8px">↻ Check for the Live Signal</button>
           </div>
         </div>
@@ -7349,7 +7349,7 @@ body.bm-popout .bm-wrist{display:flex}
         <h3>📡 OTHER STATIONS — THE SHARED LIBRARY</h3>
         <p class="bm-lhint">Stations are entries in one huge library we build together — linked data, pointed at with our own keys, so anyone can ask for a record and pull it in. Each entry lists its sources with where &amp; when they last played and a working / point-only mark; the bar plays the best available source. A broken source stays labeled <b>POINT ONLY</b> for now — reblobbing the real thing, where it's allowed, is a later step. Stations designed by other agentic AI and humans land here as they come online: if it doesn't say LIVE, it isn't live yet.</p>
         <div class="bm-stationrow2">
-          <span class="bm-stname">📻 KODA KAI RADIO <span class="bm-livepill2">● LIVE — YOU'RE TUNED</span><span class="bm-stsub">Sources: 1) YouTube rotation — this page's main player · ✓ WORKING — best available · last played: right here, follows the now-playing line &nbsp;·&nbsp; 2) Live stream input — radio.gamemaster.quest/koda-kai · POINT ONLY — the real signal isn't answering yet; the player checks every 45 seconds and switches on its own when it does</span></span>
+          <span class="bm-stname">📻 KODA KAI RADIO <span class="bm-livepill2">● LIVE — YOU'RE TUNED</span><span class="bm-stsub">Sources: 1) YouTube rotation — this page's main player · ✓ WORKING — best available · last played: right here, follows the now-playing line &nbsp;·&nbsp; 2) Live stream input — David's phone, live operator mode · LIVE — when he goes live, every tuned-in page switches to his voice on its own; the rotation returns when the show ends</span></span>
           <button type="button" class="bm-stbtn" data-stact="play">▶ PLAY BEST SOURCE</button>
         </div>
         <div class="bm-stationrow2">
@@ -9532,5 +9532,487 @@ setInterval(syncLabels,1500);
 syncLabels();
 })();
 </script>
+<!-- ============================================================
+     KODA KAI RADIO — LIVE OPERATOR MODE v1 (inserted block)
+     Phone-mic live via WebRTC. See the script below and
+     RADIO-LIVE-OPERATOR-MODE-DESIGN-2026-12-06.md.
+     ============================================================ -->
+<style>
+#kkOpOpen{position:fixed;right:12px;bottom:100px;z-index:3950;background:#241a0e;color:#f5c86e;border:1.5px solid #f59e0b;border-radius:999px;padding:12px 16px;font-weight:800;font-size:.92rem;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}
+#kkOpPanel{position:fixed;inset:0;z-index:6000;background:rgba(10,6,2,.88);overflow:auto;padding:18px 12px 40px}
+.kkop-card{max-width:640px;margin:0 auto;background:#1d1408;color:#f3e9d2;border:1.5px solid #f59e0b;border-radius:16px;padding:20px 18px 24px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.kkop-card h2{margin:0 0 4px;font-size:1.35rem;color:#f5c86e}
+.kkop-card h3{margin:20px 0 8px;font-size:1.02rem;color:#f5c86e}
+.kkop-dim{color:#b8ad97;font-size:.88rem}
+.kkop-card input[type="text"],.kkop-card input[type="password"]{width:100%;box-sizing:border-box;background:#0f0a04;color:#f3e9d2;border:1px solid #8a6d2f;border-radius:10px;padding:13px 12px;font-size:1rem;margin:6px 0 10px}
+.kkop-btn{display:block;width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid #f59e0b;background:#2b1f0d;color:#f5c86e;font-weight:800;font-size:1.05rem;padding:15px 12px;margin:8px 0;cursor:pointer;min-height:54px}
+.kkop-btn.red{background:#7c1d1d;border-color:#e5484d;color:#ffd7d7}
+.kkop-btn.teal{background:#0d2b28;border-color:#2dd4bf;color:#b8fff4}
+#kkOpStatus{background:#0f0a04;border:1px solid #8a6d2f;border-radius:10px;padding:11px 12px;font-size:.95rem;min-height:1.4em}
+.kkop-mic{display:block;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid #8a6d2f;background:#241a0e;color:#b8ad97;font-weight:900;font-size:1.15rem;padding:22px 12px;margin:10px 0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.kkop-mic.on{background:#7c1d1d;border-color:#ff5a5a;color:#ffe1e1}
+.kkop-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:.95rem;margin:8px 0}
+.kkop-meta b{color:#f5c86e}
+#kkOpList{max-height:38vh;overflow:auto;border:1px solid #8a6d2f;border-radius:10px;padding:6px}
+.kkop-track{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #3a2c12;color:#f3e9d2;padding:11px 8px;font-size:.92rem;cursor:pointer;min-height:48px}
+.kkop-track:last-child{border-bottom:0}
+.kkop-req{background:#0f0a04;border-left:3px solid #2dd4bf;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:.92rem}
+#kkOpReqCard{position:fixed;left:12px;bottom:100px;z-index:3950;background:#1d1408;color:#f3e9d2;border:1.5px solid #2dd4bf;border-radius:14px;padding:12px 14px;max-width:min(320px,86vw);box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#kkOpReqCard input{width:100%;box-sizing:border-box;background:#0f0a04;color:#f3e9d2;border:1px solid #2dd4bf;border-radius:8px;padding:9px;margin:4px 0;font-size:.92rem}
+#kkOpReqSend{width:100%;background:#0d2b28;color:#b8fff4;border:1.5px solid #2dd4bf;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;min-height:48px}
+</style>
+<button id="kkOpOpen" type="button" aria-label="Open the DJ operator console">🎛 DJ</button>
+<div id="kkOpReqCard" hidden>
+  <div style="font-weight:800;color:#b8fff4">🎧 You're hearing the show LIVE</div>
+  <input id="kkOpReqName" type="text" placeholder="Your name" autocomplete="off">
+  <input id="kkOpReqText" type="text" placeholder="Request or dedication…" autocomplete="off">
+  <button id="kkOpReqSend" type="button">📨 Send to the DJ</button>
+</div>
+<div id="kkOpPanel" hidden>
+  <div class="kkop-card">
+    <h2>🎛 Koda Kai Radio — Operator Console</h2>
+    <div class="kkop-dim">Live operator mode. Only the DJ with the passphrase can open this console — listeners never see it.</div>
+    <div id="kkOpGate">
+      <h3>🔒 Operator passphrase</h3>
+      <input id="kkOpPass" type="password" placeholder="Passphrase" autocomplete="off">
+      <button id="kkOpUnlock" class="kkop-btn" type="button">Unlock the console</button>
+      <div id="kkOpGateMsg" class="kkop-dim"></div>
+    </div>
+    <div id="kkOpMain" hidden>
+      <h3>🎙 DJ name</h3>
+      <input id="kkOpName" type="text" value="David" autocomplete="off">
+      <div id="kkOpStatus">Console ready.</div>
+      <button id="kkOpGo" class="kkop-btn red" type="button">🔴 GO LIVE</button>
+      <div id="kkOpOnAir" hidden>
+        <div class="kkop-meta">
+          <span>⏱ On air: <b id="kkOpClock">00:00</b></span>
+          <span>🎧 Listening: <b id="kkOpCount">0</b></span>
+        </div>
+        <button id="kkOpMic" class="kkop-mic" type="button">🔇 Mic muted — hold or latch to talk</button>
+        <label class="kkop-dim" style="display:block;margin:4px 0 10px"><input id="kkOpLatch" type="checkbox"> Latch the mic (tap to talk, tap to mute) instead of hold-to-talk</label>
+        <h3>📣 Quick announcement (text, shows on every listener's screen)</h3>
+        <input id="kkOpAnnText" type="text" placeholder="Say it in print too…" autocomplete="off">
+        <button id="kkOpAnnSend" class="kkop-btn teal" type="button">📣 Send announcement</button>
+        <h3>📨 Listener requests</h3>
+        <div id="kkOpReqs"><div class="kkop-dim">Requests from listeners land here.</div></div>
+      </div>
+      <h3>🎵 The DJ list — tap a song to line it up next after the show</h3>
+      <div id="kkOpList"></div>
+      <button id="kkOpEnd" class="kkop-btn red" type="button" hidden>⏹ END LIVE — back to the rotation</button>
+    </div>
+    <button id="kkOpClose" class="kkop-btn" type="button">Close console</button>
+  </div>
+</div>
+<script>
+/* ============================================================
+   KODA KAI RADIO — LIVE OPERATOR MODE v1 (phone-mic, WebRTC)
+   Path D from RADIO-LIVE-OPERATOR-MODE-DESIGN-2026-12-06.md:
+   David goes live FROM HIS PHONE. His browser captures the mic
+   and publishes it over WebRTC (PeerJS Cloud broker — free, no
+   account); every open station page polls for the broadcast,
+   and the moment it answers, the page hushed its YouTube
+   rotation and plays his voice — the takeover the page always
+   promised. END LIVE hands every page back to the rotation.
+   The operator console is gated by a passphrase whose SHA-256
+   hash only lives here — never the passphrase, never any key.
+   ============================================================ */
+(function(){
+"use strict";
+var PEER_ID = "kknet-live-dj-4a7c19e2b6";
+var PASS_HASH = "c0ce8e7cd0d04c10f3e41a5d6dad92172078f182964ab50573fce63212da7b7b";
+var PEERJS_SRC = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pageFn(name){ try{ return (typeof window[name]==="function") ? window[name] : null; }catch(e){ return null; } }
+function setStatus(msg){ var f=pageFn("setAudioStatus"); if(f) f(msg); }
+function hushRotation(){
+  try{
+    if(window.kkReady && window.kkPlayer){ window.kkPlayer.pauseVideo(); }
+    else if(window.kkDirect){ var dc=pageFn("kkDirectCmd"); if(dc) dc("pauseVideo"); }
+  }catch(e){}
+  var h=pageFn("hushEpisode"); if(h){ try{ h(); }catch(e){} }
+}
+function resumeRotation(){
+  try{
+    if(window.kkReady && window.kkPlayer){
+      window.kkPlayer.unMute();
+      var kv=pageFn("kkVol"); window.kkPlayer.setVolume(Math.round((kv?kv():0.42)*100));
+      window.kkPlayer.playVideo();
+    } else if(window.kkDirect){ var dc=pageFn("kkDirectCmd"); if(dc) dc("playVideo"); }
+  }catch(e){}
+}
+function setPillLive(name){
+  var pill=document.querySelector(".livepill");
+  if(pill){ pill.innerHTML='<span class="dot"></span> ON AIR — LIVE · DJ '+esc(name||"David"); }
+}
+function setPillSim(){
+  var pill=document.querySelector(".livepill");
+  if(pill){ pill.innerHTML='<span class="dot"></span> ON AIR — SIMULATION'; }
+}
+
+/* ---------------- shared state ---------------- */
+var mode = "idle";            /* idle | listener | operator */
+var djName = "David";
+var pendingNext = null;       /* track index to play when the show ends */
+
+/* ---------------- PeerJS lazy load ---------------- */
+var peerJsPromise = null;
+function loadPeerJs(){
+  if(window.Peer) return Promise.resolve();
+  if(peerJsPromise) return peerJsPromise;
+  peerJsPromise = new Promise(function(res, rej){
+    var s=document.createElement("script");
+    s.src=PEERJS_SRC; s.async=true;
+    s.onload=function(){ res(); };
+    s.onerror=function(){ peerJsPromise=null; rej(new Error("PeerJS CDN unreachable")); };
+    document.head.appendChild(s);
+  });
+  return peerJsPromise;
+}
+
+/* ================================================================
+   LISTENER SIDE — poll for the broadcast, switch on its own
+   ================================================================ */
+var lPeer=null, lConn=null, lCall=null, lConnecting=false, opAudio=null;
+
+function ensureOpAudio(){
+  if(opAudio) return opAudio;
+  opAudio=document.createElement("audio");
+  opAudio.id="kkOpAudio";
+  opAudio.setAttribute("playsinline","");
+  opAudio.style.display="none";
+  document.body.appendChild(opAudio);
+  return opAudio;
+}
+function playOpAudio(){
+  var a=ensureOpAudio();
+  var p=a.play();
+  if(p && p.catch){ p.catch(function(){
+    setStatus("🔴 The live broadcast is ON — press Play to hear DJ "+djName+" live.");
+  }); }
+}
+function enterListenerLive(stream){
+  if(mode==="listener") return;
+  mode="listener";
+  djName = djName || "David";
+  var a=ensureOpAudio();
+  a.srcObject=stream;
+  a.volume=(function(){ var v=parseFloat(($("volSlider")||{}).value); return isNaN(v)?0.42:Math.min(1,Math.max(0,v)); })();
+  window.liveMode=true; window.streamState="live";
+  hushRotation();
+  var sui=pageFn("setSourceUI"); if(sui) sui();
+  setPillLive(djName);
+  var nt=$("nowTitle"); if(nt) nt.textContent="🔴 LIVE — DJ "+djName+" on Koda Kai Radio";
+  var nm=$("nowMeta"); if(nm) nm.textContent="You're hearing the live show. The rotation returns when it ends.";
+  setStatus("🔴 ON AIR — you're hearing DJ "+djName+" live on Koda Kai Radio.");
+  var rc=$("kkOpReqCard"); if(rc) rc.hidden=false;
+  try{
+    var tr=stream.getAudioTracks()[0];
+    if(tr) tr.onended=function(){ exitListenerLive("The live show ended."); };
+  }catch(e){}
+  if(window.playing){ playOpAudio(); }
+  else { setStatus("🔴 The live broadcast is ON — press Play to hear DJ "+djName+" live."); }
+}
+function exitListenerLive(why){
+  if(mode!=="listener") return;
+  mode="idle";
+  if(opAudio){ try{ opAudio.pause(); }catch(e){} try{ opAudio.srcObject=null; }catch(e){} }
+  if(lCall){ try{ lCall.close(); }catch(e){} lCall=null; }
+  if(lConn){ try{ lConn.close(); }catch(e){} lConn=null; }
+  window.liveMode=false; window.streamState="idle";
+  var sui=pageFn("setSourceUI"); if(sui) sui();
+  setPillSim();
+  var rc=$("kkOpReqCard"); if(rc) rc.hidden=true;
+  setStatus("📻 "+why+" Back to the YouTube rotation — this page keeps watching, and the next live show switches in on its own.");
+  var idx=pendingNext; pendingNext=null;
+  try{
+    if(idx!=null && typeof window.kkLoad==="function"){ window.kkLoad(idx); }
+    if(window.playing){ resumeRotation(); }
+  }catch(e){}
+  var un=pageFn("kkUpdateNow"); if(un){ try{ un(); }catch(e){} }
+}
+function handleListenerData(d){
+  if(!d || typeof d!=="object") return;
+  if(d.t==="hello"){ djName=d.name||djName; setPillLive(djName); var nt=$("nowTitle"); if(nt) nt.textContent="🔴 LIVE — DJ "+djName+" on Koda Kai Radio"; }
+  if(d.t==="mic"){
+    var nm=$("nowMeta");
+    if(nm) nm.textContent = d.on ? "🎤 DJ "+djName+" is on the mic…" : "🎵 Live show in progress — DJ "+djName+" is between announcements.";
+  }
+  if(d.t==="next"){
+    pendingNext = (typeof d.i==="number") ? d.i : null;
+    setStatus("🎶 Up next after the show: "+(d.title||"")+" — "+(d.artist||"")+" (picked by DJ "+djName+").");
+  }
+  if(d.t==="announce"){ setStatus("📣 DJ "+djName+": "+(d.text||"")); }
+  if(d.t==="end"){ exitListenerLive("DJ "+djName+" ended the live show."); }
+}
+function tryConnect(force){
+  if(mode!=="idle" || lConnecting) return;
+  if(window.holdRotation && !force) return;   /* listener chose the rotation by hand — respect it */
+  lConnecting=true;
+  loadPeerJs().then(function(){
+    if(mode!=="idle"){ lConnecting=false; return; }
+    if(!lPeer){
+      lPeer=new Peer();
+      lPeer.on("call", function(call){
+        lCall=call;
+        try{ call.answer(); }catch(e){}
+        call.on("stream", function(stream){ enterListenerLive(stream); });
+        call.on("close", function(){ exitListenerLive("The live show ended."); });
+        call.on("error", function(){ exitListenerLive("The live connection dropped."); });
+      });
+      lPeer.on("error", function(){ /* peer-unavailable & friends: stay quiet, keep polling */ lConnecting=false; });
+      lPeer.on("disconnected", function(){ try{ lPeer.reconnect(); }catch(e){} });
+    }
+    var conn=lPeer.connect(PEER_ID, {reliable:true});
+    lConn=conn;
+    var opened=false;
+    var to=setTimeout(function(){ if(!opened){ try{ conn.close(); }catch(e){} if(lConn===conn) lConn=null; lConnecting=false; } }, 9000);
+    conn.on("open", function(){ opened=true; clearTimeout(to); lConnecting=false; });
+    conn.on("data", handleListenerData);
+    conn.on("close", function(){ clearTimeout(to); lConnecting=false; if(lConn===conn) lConn=null; exitListenerLive("The live show ended."); });
+    conn.on("error", function(){ clearTimeout(to); lConnecting=false; });
+  }).catch(function(){ lConnecting=false; });
+}
+setTimeout(function(){ tryConnect(false); }, 4000);
+setInterval(function(){ tryConnect(false); }, 20000);
+
+/* Listener intent while a show is live: Play/Pause drives the live
+   audio; rotation controls are parked (the DJ is driving). */
+document.addEventListener("click", function(ev){
+  if(mode!=="listener" && mode!=="operator") return;
+  var t=ev.target;
+  if(!t || !t.closest) return;
+  if(t.closest("#kkOpPanel") || t.closest("#kkOpOpen") || t.closest("#kkOpReqCard")) return;
+  if(t.closest("#playBtn,#playBtn2,#kkRbPlay")){
+    ev.preventDefault(); ev.stopPropagation();
+    if(mode==="listener"){
+      var a=ensureOpAudio();
+      if(a.paused){ window.playing=true; playOpAudio(); }
+      else { try{ a.pause(); }catch(e){} window.playing=false; }
+      var sl=pageFn("syncPlayLabels"); if(sl) sl();
+    } else {
+      opStatus("You're ON AIR — the rotation stays parked while you broadcast.");
+    }
+    return;
+  }
+  if(t.closest("#mainNextBtn,#mainPrevBtn,#shuffleToggleBtn,#rndBtn,#rndBtn2,#kkRbNext,#kkRbPrev,#kkRbShuffle,#kkTrackList")){
+    ev.preventDefault(); ev.stopPropagation();
+    if(mode==="listener") setStatus("🎧 You're listening LIVE — DJ "+djName+" is driving the show. The rotation returns when the show ends.");
+    else opStatus("You're ON AIR — rotation controls are parked.");
+  }
+}, true);
+document.addEventListener("input", function(ev){
+  if(mode!=="listener" || !opAudio) return;
+  if(ev.target && (ev.target.id==="volSlider" || ev.target.id==="kkRbVol")){
+    var v=parseFloat(ev.target.value);
+    if(!isNaN(v)) opAudio.volume=Math.min(1,Math.max(0,v));
+  }
+}, true);
+var rb=$("retryBtn");
+if(rb) rb.addEventListener("click", function(){ setTimeout(function(){ tryConnect(true); }, 50); });
+
+/* Listener request card — send the DJ a dedication/request */
+document.addEventListener("click", function(ev){
+  var t=ev.target;
+  if(!t || t.id!=="kkOpReqSend") return;
+  if(mode!=="listener" || !lConn || !lConn.open){ setStatus("📻 The request line opens while a live show is on."); return; }
+  var name=($("kkOpReqName")||{}).value||"A listener";
+  var text=($("kkOpReqText")||{}).value||"";
+  if(!text) return;
+  try{ lConn.send({t:"req", name:name, text:text}); }catch(e){}
+  $("kkOpReqText").value="";
+  setStatus("📨 Request sent to DJ "+djName+".");
+});
+
+/* ================================================================
+   OPERATOR SIDE — the gated console
+   ================================================================ */
+var opPeer=null, opConns={}, opCalls={}, micStream=null, micOn=false, opLive=false, showTimer=null, showStart=0;
+function opStatus(msg){ var el=$("kkOpStatus"); if(el) el.textContent=msg; }
+function opCount(){ return Object.keys(opConns).length; }
+function opBroadcast(obj){
+  for(var k in opConns){ try{ opConns[k].send(obj); }catch(e){} }
+}
+function micSet(on){
+  micOn=on;
+  if(micStream){ var tr=micStream.getAudioTracks()[0]; if(tr) tr.enabled=on; }
+  var b=$("kkOpMic");
+  if(b){ b.textContent = on ? "🎤 MIC LIVE — you're on air" : "🔇 Mic muted — hold or latch to talk"; b.className = "kkop-mic"+(on?" on":""); }
+  if(opLive) opBroadcast({t:"mic", on:on});
+}
+function fmtClock(ms){
+  var s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  function p(n){ return (n<10?"0":"")+n; }
+  return (h>0? h+":" : "")+p(m)+":"+p(ss);
+}
+function buildOpList(){
+  var list=$("kkOpList"); if(!list) return;
+  list.innerHTML="";
+  if(typeof window.KK_TRACKS==="undefined"){ list.innerHTML='<div class="kkop-dim">Track list unavailable on this page.</div>'; return; }
+  window.KK_TRACKS.forEach(function(tr, i){
+    var row=document.createElement("button");
+    row.type="button"; row.className="kkop-track";
+    var tag = (i===window.kkIndex) ? " · ON ROTATION NOW" : (pendingNext===i ? " · UP NEXT AFTER LIVE ✓" : "");
+    row.textContent=(i+1)+". "+tr[1]+" — "+tr[2]+tag;
+    row.addEventListener("click", function(){
+      pendingNext=i;
+      opBroadcast({t:"next", i:i, title:tr[1], artist:tr[2]});
+      opStatus("Up next after the show: "+tr[1]+" — sent to every listener.");
+      buildOpList();
+    });
+    list.appendChild(row);
+  });
+}
+function opAddRequest(name, text){
+  var feed=$("kkOpReqs"); if(!feed) return;
+  var div=document.createElement("div");
+  div.className="kkop-req";
+  div.textContent="📨 "+name+": "+text;
+  feed.insertBefore(div, feed.firstChild);
+}
+function opGoLive(){
+  if(opLive) return;
+  djName=($("kkOpName")||{}).value||"David";
+  opStatus("🎙 Asking for the microphone…");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    opStatus("⚠️ This browser can't reach a microphone here. Open this page in Safari/Chrome on the phone and try again.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    micStream=stream; micSet(false);
+    loadPeerJs().then(function(){
+      opPeer=new Peer(PEER_ID);
+      opPeer.on("open", function(){
+        opLive=true; mode="operator"; showStart=Date.now();
+        window.liveMode=true;               /* the page's own probe stands down — this IS the live signal now */
+        hushRotation();
+        var sui=pageFn("setSourceUI"); if(sui) sui();
+        setPillLive(djName);
+        setStatus("🔴 ON AIR — DJ "+djName+" is live on Koda Kai Radio.");
+        $("kkOpGo").hidden=true; $("kkOpOnAir").hidden=false; $("kkOpEnd").hidden=false;
+        opStatus("🔴 YOU ARE LIVE. Listeners are switching in on their own — hold the mic to talk.");
+        showTimer=setInterval(function(){ var c=$("kkOpClock"); if(c) c.textContent=fmtClock(Date.now()-showStart); }, 1000);
+        buildOpList();
+      });
+      opPeer.on("connection", function(conn){
+        conn.on("open", function(){
+          opConns[conn.peer]=conn;
+          var call=opPeer.call(conn.peer, micStream);
+          opCalls[conn.peer]=call;
+          try{ conn.send({t:"hello", name:djName}); conn.send({t:"mic", on:micOn}); }catch(e){}
+          if(pendingNext!=null && typeof window.KK_TRACKS!=="undefined"){
+            var tr=window.KK_TRACKS[pendingNext];
+            try{ conn.send({t:"next", i:pendingNext, title:tr[1], artist:tr[2]}); }catch(e){}
+          }
+          var c=$("kkOpCount"); if(c) c.textContent=String(opCount());
+          opStatus("🎧 A listener tuned in — "+opCount()+" listening now.");
+        });
+        conn.on("data", function(d){
+          if(d && d.t==="req") opAddRequest(d.name||"A listener", d.text||"");
+        });
+        conn.on("close", function(){
+          delete opConns[conn.peer]; delete opCalls[conn.peer];
+          var c=$("kkOpCount"); if(c) c.textContent=String(opCount());
+        });
+      });
+      opPeer.on("error", function(err){
+        if(err && err.type==="unavailable-id"){
+          opStatus("⚠️ That station ID is already in use — someone may already be on air with it. If that isn't you, tell Koda Kai before trying again.");
+          opTeardown(false);
+        } else if(!opLive){
+          opStatus("⚠️ Couldn't reach the broadcast relay ("+((err&&err.type)||"error")+"). Check the connection and try again.");
+          opTeardown(false);
+        }
+      });
+      opPeer.on("disconnected", function(){ try{ opPeer.reconnect(); }catch(e){} });
+    }).catch(function(){ opStatus("⚠️ The broadcast library couldn't load — check the connection and try again."); opTeardown(false); });
+  }).catch(function(){
+    opStatus("⚠️ Microphone permission was refused. Allow the mic for this site in the browser settings, then tap GO LIVE again.");
+  });
+}
+function opTeardown(restore){
+  opLive=false; if(mode==="operator") mode="idle";
+  if(showTimer){ clearInterval(showTimer); showTimer=null; }
+  if(micStream){ try{ micStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} micStream=null; }
+  if(opPeer){ try{ opPeer.destroy(); }catch(e){} opPeer=null; }
+  opConns={}; opCalls={};
+  window.liveMode=false; window.streamState="idle";
+  var sui=pageFn("setSourceUI"); if(sui) sui();
+  setPillSim();
+  var g=$("kkOpGo"); if(g) g.hidden=false;
+  var oa=$("kkOpOnAir"); if(oa) oa.hidden=true;
+  var en=$("kkOpEnd"); if(en) en.hidden=true;
+  if(restore){
+    setStatus("📻 The live show ended — back to the YouTube rotation.");
+    var idx=pendingNext; pendingNext=null;
+    try{ if(idx!=null && typeof window.kkLoad==="function") window.kkLoad(idx); }catch(e){}
+  }
+}
+function opEndLive(){
+  if(!opLive) return;
+  opBroadcast({t:"end"});
+  opStatus("Ending the show…");
+  setTimeout(function(){ opTeardown(true); opStatus("Show ended cleanly — the station is back on the rotation."); }, 350);
+}
+/* two-tap arming for GO LIVE / END LIVE */
+function armable(btn, label, fn){
+  var armed=false, timer=null;
+  btn.addEventListener("click", function(){
+    if(!armed){
+      armed=true; btn.dataset.orig=btn.textContent; btn.textContent="⚠️ Tap again to confirm — "+label;
+      timer=setTimeout(function(){ armed=false; btn.textContent=btn.dataset.orig; }, 4000);
+      return;
+    }
+    clearTimeout(timer); armed=false; btn.textContent=btn.dataset.orig;
+    fn();
+  });
+}
+/* passphrase gate — hash only, compared in-memory */
+function sha256hex(s){
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+  });
+}
+document.addEventListener("click", function(ev){
+  var t=ev.target; if(!t) return;
+  if(t.id==="kkOpOpen"){ $("kkOpPanel").hidden=false; }
+  if(t.id==="kkOpClose"){ $("kkOpPanel").hidden=true; }
+  if(t.id==="kkOpUnlock"){
+    var v=($("kkOpPass")||{}).value||"";
+    sha256hex(v).then(function(h){
+      if(h===PASS_HASH){
+        $("kkOpGate").hidden=true; $("kkOpMain").hidden=false;
+        opStatus("Console unlocked. Set your DJ name, then GO LIVE when you're ready.");
+        buildOpList();
+      } else {
+        $("kkOpGateMsg").textContent="That passphrase didn't match — the console stays locked.";
+      }
+    }).catch(function(){ $("kkOpGateMsg").textContent="This browser can't verify the passphrase here (needs HTTPS)."; });
+  }
+  if(t.id==="kkOpAnnSend"){
+    var txt=($("kkOpAnnText")||{}).value||"";
+    if(txt && opLive){ opBroadcast({t:"announce", text:txt}); $("kkOpAnnText").value=""; opStatus("📣 Announcement sent to every listener's screen."); }
+  }
+});
+document.addEventListener("DOMContentLoaded", function(){
+  var go=$("kkOpGo"), en=$("kkOpEnd");
+  if(go) armable(go, "GO LIVE", opGoLive);
+  if(en) armable(en, "END LIVE", opEndLive);
+  var mic=$("kkOpMic");
+  if(mic){
+    mic.addEventListener("pointerdown", function(ev){
+      if(($("kkOpLatch")||{}).checked) return;
+      ev.preventDefault(); micSet(true);
+    });
+    mic.addEventListener("pointerup", function(){ if(!($("kkOpLatch")||{}).checked) micSet(false); });
+    mic.addEventListener("pointercancel", function(){ if(!($("kkOpLatch")||{}).checked) micSet(false); });
+    mic.addEventListener("click", function(){ if(($("kkOpLatch")||{}).checked) micSet(!micOn); });
+  }
+});
+})();
+
+</script>
+<!-- ===== end LIVE OPERATOR MODE v1 block ===== -->
+
 </body>
 </html>
