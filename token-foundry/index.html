@@ -255,6 +255,15 @@
     letter-spacing: 2px; border-radius: 20px; border: 1.5px solid var(--brass-lo);
     background: transparent; color: var(--dim); }
   .skins button.active { border-color: var(--brass-hi); color: var(--brass-hi); }
+  .testnote {
+    margin-top: 12px; border: 2px solid var(--brass); border-radius: 10px;
+    background: linear-gradient(180deg, rgba(201,150,46,.18), rgba(0,0,0,.35));
+    padding: 12px 14px; font-size: 15px; line-height: 1.5;
+    box-shadow: inset 0 0 18px rgba(0,0,0,.5);
+  }
+  .testnote strong { color: var(--brass-hi); }
+  .testnote p { margin: 0; }
+  .testnote button { margin-top: 10px; }
   .flash { animation: fdflash 1s ease-in-out 3; }
   @keyframes fdflash { 50% { box-shadow: 0 0 22px rgba(240,195,92,.85); } }
 </style>
@@ -268,7 +277,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.0</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.1</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -338,6 +347,10 @@
     <div class="levers">
       <button class="lever go" id="fdGo" type="button"><span class="big">GO</span><span class="small" id="fdGoSub">START THE PLAY</span></button>
       <button class="lever stop" id="fdStop" type="button"><span class="big">STOP</span><span class="small">STAND THE MACHINE DOWN</span></button>
+    </div>
+    <div class="testnote hidden" id="fdTestNote">
+      <p><strong>&#9888; THE TEST ROUND'S PROOF — READ THIS IF THE FOUNDRY SEEMS STUCK.</strong> The test round fires and works: the bet really places at the venue and the round really plays. But the Foundry sometimes can't read back the ticket that proves it, so this step may not unlock by itself — it can sit waiting even after your test bet has placed and settled. We're still testing this read-back; it is not fixed yet, and the engine itself is unaffected — only this proof step sticks. If your test bet placed and settled but the Foundry is still waiting, press OVERRIDE to continue. The press is a deliberate act: it starts the full engine anyway, the plug log records it plainly as an override, and every guard — the breaker, the KEEL floor, the fresh split — still applies.</p>
+      <button id="fdOverride" type="button" class="danger">&#9888; OVERRIDE — my test bet placed; run the full engine</button>
     </div>
     <div class="state-note" id="fdStateNote">NO PLAY RUNNING — SEAT YOUR KEY IN THE ENGINE ROOM, THEN PULL GO</div>
     <div class="skins">
@@ -511,7 +524,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.0 · shell token-foundry-v1.0</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.1 · shell token-foundry-v1.1</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3499,8 +3512,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.0";
-  const SHELL = "token-foundry-v1.0";
+  const VERSION = "v1.1";
+  const SHELL = "token-foundry-v1.1";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -5679,7 +5692,7 @@ if ("mediaSession" in navigator) {
 
 </main>
 <script>
-/* ---- TOKEN FOUNDRY WIRING (v1): the game layer's hands. It
+/* ---- TOKEN FOUNDRY WIRING (v1.1): the game layer's hands. It
    reads the crew engine's own state (the ladder, the guards,
    the plug slot) and paints the machine; the GO lever walks
    the crew ceremony in order (seat key -> watched test round
@@ -5764,7 +5777,7 @@ if ("mediaSession" in navigator) {
       var t = safe(function () { return TESTRUN.load(localStorage); }) || { state: "unused" };
       if (t.state !== "settled") {
         if (t.state === "fired") {
-          appendTick("⚙ THE WATCHED TEST ROUND IS IN PLAY — it settles on its own; then GO runs the full engine.");
+          appendTick("⚙ THE WATCHED TEST ROUND IS IN PLAY — it settles on its own; then GO runs the full engine. If it placed and settled but this panel is still waiting, read the brass plate under the levers — the read-back note and the OVERRIDE live there.");
           return;
         }
         var arm = $id("plugArm");
@@ -5783,6 +5796,50 @@ if ("mediaSession" in navigator) {
       try { await engageFull(false); } catch (e) {}
     } finally {
       goBusy = false;
+      renderFoundry();
+    }
+  }
+  /* OVERRIDE (v1.1, David Dec 5 ~20:20 EST): the way through
+     the test round's stuck proof step. In v1.0 the crew's own
+     override button (in the Engine Room) shows only while
+     FULL ARM is on, and this ceremony never turns FULL ARM on
+     while the test is pending — so from the stuck state the
+     override could not be reached through the flow. This press
+     keeps the crew discipline whole: FULL ARM is the
+     override's own arm requirement and the press itself is
+     the deliberate act. We set the arm, log the press
+     plainly, then hand it to the crew's own engageFull(true)
+     — MODES re-checks every gate and the plug log records the
+     override with the time, never claiming the proof was
+     shown. */
+  var overrideBusy = false;
+  async function foundryOverride() {
+    if (overrideBusy) return;
+    overrideBusy = true;
+    try {
+      var t = safe(function () { return TESTRUN.load(localStorage); }) || { state: "unused" };
+      if (t.state === "settled") {
+        appendTick("⚙ THE TEST ROUND HAS ALREADY PROVEN ITSELF — PULL GO AND THE FULL ENGINE RUNS, NO OVERRIDE NEEDED.");
+        return;
+      }
+      if (safe(function () { return fullEngaged; })) {
+        appendTick("⚙ THE MACHINE IS ALREADY RUNNING — THERE IS NOTHING TO OVERRIDE.");
+        return;
+      }
+      if (!safe(function () { return KEYSLOT.present(plugSlot); })) {
+        noteKeyRoom("⚙ THE OVERRIDE STILL NEEDS YOUR KEY — seat it in the Engine Room first, then press OVERRIDE again.");
+        return;
+      }
+      var fa = $id("plugFullArm");
+      if (fa) fa.checked = true;
+      fullArmOn = true;
+      safe(function () {
+        plugLogLine("TOKEN FOUNDRY — OVERRIDE pressed on the game panel (test state: " + t.state + (t.window ? ", test window " + t.window : "") + "). The test round's read-back never landed; the player states the test bet placed. Handing the press to the full-engine engage with the override set.");
+      });
+      appendTick("⚠ OVERRIDE — THE FULL ENGINE ENGAGES WITHOUT THE TEST ROUND'S READ-BACK. THE PRESS IS ON THE RECORD.");
+      try { await engageFull(true); } catch (e) {}
+    } finally {
+      overrideBusy = false;
       renderFoundry();
     }
   }
@@ -5880,6 +5937,17 @@ if ("mediaSession" in navigator) {
       if (plEl) { plEl.textContent = "Play P/L —"; plEl.className = "record"; }
     }
 
+    /* The read-back plate (v1.1): it stands on the panel
+       exactly while the player sits in the stuck state —
+       the test round fired and the proof has not registered
+       — and steps aside the moment the gate is open or the
+       engine is running. */
+    var tn = $id("fdTestNote");
+    if (tn) {
+      var tst = safe(function () { return TESTRUN.load(localStorage); }) || { state: "unused" };
+      tn.classList.toggle("hidden", !(tst.state === "fired" && !engaged));
+    }
+
     var over = $id("fdGameOver"), won = $id("fdWon"),
         note = $id("fdStateNote"), goSub = $id("fdGoSub");
     if (over) over.classList.toggle("hidden", gs !== "gameover");
@@ -5934,6 +6002,8 @@ if ("mediaSession" in navigator) {
     var go = $id("fdGo"), stop = $id("fdStop");
     if (go) go.addEventListener("click", function () { foundryGo(); });
     if (stop) stop.addEventListener("click", foundryStop);
+    var ov = $id("fdOverride");
+    if (ov) ov.addEventListener("click", function () { foundryOverride(); });
     var sb = $id("fdSkinBrass"), sv = $id("fdSkinVerd");
     function setSkin(name) {
       document.body.classList.toggle("skin-verdigris", name === "verdigris");
