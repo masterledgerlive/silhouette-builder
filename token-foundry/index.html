@@ -394,6 +394,46 @@
     main > #fdPanel, main > #birgCard { grid-column: 1 / -1; }
     body { padding-bottom: 70px; }
   }
+  /* ---- v1.5.1 free flight: the room stays home, the bubble travels ---- */
+  #birgStage.roaming { background: transparent; border-color: transparent;
+    box-shadow: none; overflow: visible; }
+  #birgStageSpacer.birgRoomShell { display: block; position: relative;
+    border: 3px solid var(--brass-dim, #8a6524); border-radius: 14px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 20%, #125064 0%, #0d3a42 55%, #082830 100%);
+    box-shadow: inset 0 0 0 2px #06222a, inset 0 0 46px rgba(0,0,0,.45); }
+  #birgStage.roaming #birgFallback .sub { display: none; }
+  /* The speech bubble: his words, in the plate's own print, riding
+     in the overlay layer — never inside the flying stage, so no
+     flight transform or width animation can ever squeeze it (the
+     sliver bug, David's screenshot Dec 6 15:54). Its width is
+     guaranteed: min(78vw, 340px) with a 240px floor, and the
+     layout clamps it fully inside the viewport. */
+  #birgBubble { position: fixed; z-index: 1202; box-sizing: border-box;
+    width: min(78vw, 340px); min-width: 240px; max-width: calc(100vw - 16px);
+    background: linear-gradient(180deg,#123c45,#0c2f37);
+    border: 2px solid #d9a441; border-radius: 12px; padding: 10px 12px;
+    box-shadow: inset 0 0 0 2px #06222a, 0 10px 30px rgba(0,0,0,.55);
+    transition: left .95s cubic-bezier(.25,.8,.25,1),
+                top .95s cubic-bezier(.25,.8,.25,1), opacity .3s ease; }
+  #birgBubble.off { opacity: 0; visibility: hidden; pointer-events: none; }
+  #birgBubble .birgWho { font-size: 11px; letter-spacing: .22em; color: #f0c268; margin-bottom: 5px; }
+  #birgBubbleText { font-size: 16px; line-height: 1.45; color: #f4fffc; overflow-wrap: break-word; }
+  #birgBubble.warn { border-color: #ffb347; box-shadow: inset 0 0 0 2px #06222a, 0 0 22px rgba(255,179,71,.35); }
+  #birgBubble.party { border-color: #5ff2dd; box-shadow: inset 0 0 0 2px #06222a, 0 0 26px rgba(95,242,221,.5); }
+  #birgBubble::after { content: ""; position: absolute; left: 50%; margin-left: -8px;
+    width: 16px; height: 16px; background: #0c2f37; transform: rotate(45deg); }
+  #birgBubble.tail-down::after { bottom: -9px; border-right: 2px solid #d9a441; border-bottom: 2px solid #d9a441; }
+  #birgBubble.tail-up::after { top: -9px; border-left: 2px solid #d9a441; border-top: 2px solid #d9a441; }
+  /* ---- v1.5.1 tip gear: sections start small, expand on demand ---- */
+  .birgGearHead { display: flex; align-items: center; gap: 8px; width: 100%;
+    margin: 0; padding: 9px 11px; cursor: pointer; text-align: left;
+    background: linear-gradient(180deg,#123c45,#0c2f37);
+    border: 1.5px solid var(--brass-lo, #8a6524); border-radius: 10px; }
+  .birgGearHead .birgSlotName { font-size: 12px; letter-spacing: .14em; color: #f0c268; }
+  .birgGearHead .birgGearCount { flex: 1 1 auto; font-size: 13px; color: var(--dim); }
+  .birgGearHead .birgGearCaret { font-size: 15px; color: var(--brass-hi, #f0c268); }
+  .birgGearBody { padding-top: 8px; }
+  .birgGearBody[hidden] { display: none; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -409,7 +449,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.1</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -576,6 +616,10 @@
     <p class="sub" style="margin-bottom:0">Birgeere Fizzletorque — a hat tip to the mechagnomes.</p>
   </div>
 
+  <div id="birgBubble" class="off" aria-live="polite">
+    <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
+    <div id="birgBubbleText">…</div>
+  </div>
   <div id="birgBar">
     <span class="birgBarLabel">📻 Koda Kai Radio</span>
     <button id="birgBarPlay" type="button">▶ Play</button>
@@ -747,7 +791,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5 · shell token-foundry-v1.5</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.1 · shell token-foundry-v1.5.1</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3686,6 +3730,12 @@ const BIRGEERE = (() => {
     "welcome": { file: "welcome.mp3", transcript: "Well met, traveler! I'm Birgeere Fizzletorque, master tinkerer and keeper of this Foundry — by my gears, it's good to see you! Mind the pressure gauge, trust the math, and together we'll make wonders." },
     "win": { file: "win.mp3", transcript: "Round won! By my gears — entry, patience and exit all by the book, and the ladder banks the result. Small gears, turned honestly, move big machines." },
     "winbig": { file: "winbig.mp3", transcript: "A BIG round won! Steam and sparks — look at the board light up! The math said reach, the ladder reached, and the venue's own books agree. This is why we ride the system." },
+    "tour-watch": { file: "tour-watch.mp3", transcript: "This is the WATCH — Bitcoin's live price and the UP / DOWN lean, pulled fresh every few seconds. Everything in this room starts by watching honestly." },
+    "tour-signal": { file: "tour-signal.mp3", transcript: "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing in the machine moves before this speaks." },
+    "tour-ladder": { file: "tour-ladder.mp3", transcript: "This is THE LADDER — three tokens, one at a time, each earning the next. It is how the machine keeps any single round from ever sinking the ship." },
+    "tour-tickets": { file: "tour-tickets.mp3", transcript: "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed." },
+    "tour-why": { file: "tour-why.mp3", transcript: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
+    "tour-home": { file: "tour-home.mp3", transcript: "And this is my home — the radio, the lessons, the news, my workshop. I think here, I keep my own scoreboard here, and I roam from here when the board calls." },
   };
   const LESSON_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("lesson-") === 0);
   const NEWS_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("news-") === 0);
@@ -3706,19 +3756,19 @@ const BIRGEERE = (() => {
      nothing yet. clip = a rendered line when one fits the
      stop; otherwise the line prints on the plate only. */
   const TOUR = [
-    { el: "watchCard", spot: "pressure", clip: null,
+    { el: "watchCard", spot: "pressure", clip: "tour-watch",
       line: "This is the WATCH — Bitcoin's live price and the UP / DOWN lean, pulled fresh every few seconds. Everything in this room starts by watching honestly." },
-    { el: "fdSignalRow", spot: "signal", clip: null,
+    { el: "fdSignalRow", spot: "signal", clip: "tour-signal",
       line: "This is THE SIGNAL — the call lands here first: which side, how sure, and the moment it fired. Nothing in the machine moves before this speaks." },
-    { el: "fdTokens", spot: "ladder", clip: null,
+    { el: "fdTokens", spot: "ladder", clip: "tour-ladder",
       line: "This is THE LADDER — three tokens, one at a time, each earning the next. It is how the machine keeps any single round from ever sinking the ship." },
-    { el: "fdTickets", spot: "tickets", clip: null,
+    { el: "fdTickets", spot: "tickets", clip: "tour-tickets",
       line: "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed." },
-    { el: "fdWhy", spot: "why", clip: null,
+    { el: "fdWhy", spot: "why", clip: "tour-why",
       line: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
     { el: "plugCard", spot: "ladder", clip: "setup2",
       line: "This is the ENGINE ROOM — where your own key lives, where the test round proves the road, and where the full engine is armed. Your key never leaves this device." },
-    { el: "birgCard", spot: "signal", clip: null,
+    { el: "birgCard", spot: "signal", clip: "tour-home",
       line: "And this is my home — the radio, the lessons, the news, my workshop. I think here, I keep my own scoreboard here, and I roam from here when the board calls." },
   ];
   /* why-feed kind -> clip key. "settled" is special: the wiring
@@ -3892,7 +3942,8 @@ const BIRGEERE = (() => {
              roam: true, spent: [],
              pot: { steamparade: 0, discocog: 0 },
              pred: { w: 0, l: 0, streak: 0, pending: null },
-             view: { order: [], density: "cozy" } };
+             view: { order: [], density: "cozy" },
+             gearOpen: {} };
   }
   function isUnlocked(st, key) { return !!st && st.unlocked.indexOf(key) >= 0; }
   function nextUnlock(st) {
@@ -4076,6 +4127,10 @@ const BIRGEERE = (() => {
       if (VIEW_DENSITIES.indexOf(raw.view.density) >= 0)
         st.view.density = raw.view.density;
     }
+    if (raw.gearOpen && typeof raw.gearOpen === "object")
+      for (const k of Object.keys(raw.gearOpen).slice(0, 12))
+        if (k.length <= 24 && typeof raw.gearOpen[k] === "boolean")
+          st.gearOpen[k] = raw.gearOpen[k];
     if (Array.isArray(raw.spent))
       st.spent = raw.spent.filter(x => typeof x === "string").slice(-300);
     if (raw.pot && typeof raw.pot === "object")
@@ -4115,7 +4170,71 @@ const BIRGEERE = (() => {
     return { key: bag.splice(i, 1)[0], bag };
   }
   function drawLesson(bag) { return drawFrom(bag, LESSON_KEYS); }
+  /* ---------- v1.5.1: the tip-gear shelf (pure) ----------
+     The unlockable lists as sections — outfits by slot, then
+     dances, room decor, celebrations — each with its owned
+     count, so the wiring can render the shelf small (a header
+     per section) and expand a section on demand. gearOpen is
+     the reader's own open/collapsed record; it rides the
+     save like the view order does. Display only: ownership
+     still comes from canWear / canDance / hasDecor / canParty
+     and nothing here unlocks anything. */
+  function gearSections(st) {
+    const out = [];
+    for (const slot of Object.keys(OUTFITS))
+      out.push({ key: "outfit:" + slot, name: slot.toUpperCase(),
+                 owned: OUTFITS[slot].filter(o => canWear(st, slot, o.id)).length,
+                 total: OUTFITS[slot].length });
+    out.push({ key: "dances", name: "DANCES",
+               owned: DANCES.filter(d => canDance(st, d.id)).length,
+               total: DANCES.length });
+    out.push({ key: "decor", name: "ROOM DECOR",
+               owned: DECOR.filter(d => hasDecor(st, d.id)).length,
+               total: DECOR.length });
+    out.push({ key: "parties", name: "CELEBRATIONS",
+               owned: PARTIES.filter(p => canParty(st, p.id)).length,
+               total: PARTIES.length });
+    return out;
+  }
+  function gearOpen(st, key) {
+    return !!(st && st.gearOpen && st.gearOpen[key]);
+  }
   function drawNews(bag) { return drawFrom(bag, NEWS_KEYS); }
+  /* ---------- v1.5.1: the flight-pair layout (pure) ----------
+     Where the flying pair — Birgeere himself and his speech
+     bubble — may park so the card he is showing stays fully
+     visible: the pair stacks with the bubble on the far side
+     of him from the target, the bubble's width carries a hard
+     readable floor (240px — the sliver fix), and every rect is
+     clamped fully inside the viewport. Pure geometry. */
+  function bubbleLayout(vw, vh, target, bubbleH) {
+    const aw = Math.max(120, Math.min(200, Math.round(vw * 0.5)));
+    const ah = Math.round(aw * 1.14);
+    let bw = Math.min(340, Math.max(240, Math.round(vw * 0.78)));
+    bw = Math.min(bw, vw - 16);
+    const bh = bubbleH || 110;
+    const clampCX = (cx, w) =>
+      Math.max(8, Math.min(Math.round(cx - w / 2), vw - w - 8));
+    const topMode = () => {
+      const ax = clampCX(vw / 2, aw);
+      return { avatar: { left: ax, top: 8, width: aw, height: ah },
+               bubble: { left: clampCX(ax + aw / 2, bw), top: 8 + ah + 10,
+                         width: bw, side: "below" } };
+    };
+    if (!target) return topMode();
+    const ax = clampCX(target.left + target.width / 2, aw);
+    const aboveTop = target.top - ah - 12;
+    if (aboveTop - bh - 10 >= 8)
+      return { avatar: { left: ax, top: aboveTop, width: aw, height: ah },
+               bubble: { left: clampCX(ax + aw / 2, bw),
+                         top: aboveTop - bh - 10, width: bw, side: "above" } };
+    const belowTop = target.bottom + 12;
+    if (belowTop + ah + 10 + bh <= vh - 8)
+      return { avatar: { left: ax, top: belowTop, width: aw, height: ah },
+               bubble: { left: clampCX(ax + aw / 2, bw),
+                         top: belowTop + ah + 10, width: bw, side: "below" } };
+    return topMode();
+  }
   return { CLIPS, LESSON_KEYS, NEWS_KEYS, GUIDE, TOUR, EVENT_CLIP, EVENT_ACT,
            MOVES, OUTFITS, DANCES, DECOR, PARTIES, UNLOCK_ORDER, itemName,
            defaultState, isUnlocked, nextUnlock, applyTip, canWear, canDance,
@@ -4124,7 +4243,8 @@ const BIRGEERE = (() => {
            isSpent, markSpent,
            gradePrediction, applyGrade, predLine,
            encodeSave, decodeSave, lessonBag, newsBag,
-           VIEW_DENSITIES, applyViewOrder,
+           VIEW_DENSITIES, applyViewOrder, bubbleLayout,
+           gearSections, gearOpen,
            drawLesson, drawNews };
 })();
 // === BIRGEERE END ===
@@ -4477,8 +4597,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5";
-  const SHELL = "token-foundry-v1.5";
+  const VERSION = "v1.5.1";
+  const SHELL = "token-foundry-v1.5.1";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -6629,6 +6749,15 @@ function drawWaveMarks(ctx, cv) {
       plate.classList.toggle("warn", mood === "warn");
       plate.classList.toggle("party", mood === "party");
     }
+    /* v1.5.1: the same words ride in his speech bubble while
+       he is out — say() populates it always; the flight code
+       only decides whether it is visible. */
+    const bb = el("birgBubble"), bt = el("birgBubbleText");
+    if (bb && bt) {
+      bt.textContent = text;
+      bb.classList.toggle("warn", mood === "warn");
+      bb.classList.toggle("party", mood === "party");
+    }
   }
 
   /* ---------- avatar body: 3D if it lit, else the portrait ---------- */
@@ -6702,110 +6831,132 @@ function drawWaveMarks(ctx, cv) {
   const stageEl = el("birgStage");
   let roamState = "home", roamSeq = 0, refitTimer = null, spacer = null;
   function roamOn() { return !!st.roam; }
-  /* ---------- v1.5 FLIGHT: transform, not layout ----------
-     David's phone note (Dec 6): the room felt blocky, jumping
-     around the page. v1.4.1 animated top/left/width/height —
-     layout properties, reflowed every frame. Now the stage is
-     pinned ONCE at lift-out (base geometry set a single time)
-     and every flight is a GPU transform: translate3d along a
-     gentle arc (Web Animations, soft ease-out), the end state
-     committed to the inline transform so a cancelled flight
-     can never strand him mid-air. While he is out, a slow CSS
-     bob floats his body inside the room (see birgBob in the
-     v1.5 CSS) — the plate does NOT bob, so the print stays
-     rock-steady to read. If WAAPI is missing the flight
-     degrades to an instant transform jump: he still arrives,
-     just without the glide. Small screens get a smaller room
-     that parks above or below the thing he is pointing at —
-     never on top of it. */
+  /* ---------- v1.5.1 FREE FLIGHT: only Birgeere flies ----------
+     David's second phone note (Dec 6, with screenshot): the
+     flying stage dragged his whole ROOM over the page — box,
+     TV, plates and all — and covered the very card he was
+     teaching (the screenshot shows the room sitting on THE
+     LADDER). And when the stage's width collapsed, the print
+     panel inside it squeezed into a one-word-per-line sliver
+     down the whole screen.
+
+     Now the room stays home. At lift-out the furniture —
+     decor, the TV, his scoreboard — moves into the shell
+     that holds the room's place in the card, the backdrop
+     lifts off the 3D scene, and ONLY the avatar flies: a
+     fellow on a transform arc, nothing else. His words ride
+     in a speech bubble that lives in the overlay layer —
+     never inside the flying stage, never scaled or squeezed
+     by flight geometry — sized by B.bubbleLayout with a
+     guaranteed readable width and clamped fully inside the
+     viewport, parked on the far side of him from the card he
+     is showing, so the pair never covers the lesson. The
+     plate at home keeps the same words, as always: the print
+     is the record, the bubble is the print that travels. */
   const FLY_MS = 1050, DRIFT_MS = 2100;
   const FLY_EASE = "cubic-bezier(.25,.8,.25,1)";
-  let homeRect = null, plateHome = null;
-  let curFly = { sx: 0, sy: 0, px: 0, py: 0 };
-  let flyAnim = null, plateAnim = null;
+  const bubble = el("birgBubble"), bubbleText = el("birgBubbleText");
+  let homeRect = null;
+  let curFly = { sx: 0, sy: 0 };
+  let flyAnim = null, bubblePinned = false;
   function tr(x, y, s) {
     return "translate3d(" + x + "px," + y + "px,0)" +
            (s && s !== 1 ? " scale(" + s + ")" : "");
   }
   function animateFly(to, ms) {
     const from = curFly;
-    const midS = { x: (from.sx + to.sx) / 2, y: Math.min(from.sy, to.sy) - 30 };
-    const midP = { x: (from.px + to.px) / 2, y: Math.min(from.py, to.py) - 30 };
+    const mid = { x: (from.sx + to.sx) / 2, y: Math.min(from.sy, to.sy) - 26 };
     try {
       if (flyAnim) flyAnim.cancel();
-      if (plateAnim) plateAnim.cancel();
       flyAnim = stageEl.animate([
         { transform: tr(from.sx, from.sy, 1) },
-        { transform: tr(midS.x, midS.y, 1.04), offset: 0.45 },
+        { transform: tr(mid.x, mid.y, 1.05), offset: 0.45 },
         { transform: tr(to.sx, to.sy, 1) }
       ], { duration: ms, easing: FLY_EASE, fill: "forwards" });
-      plateAnim = plate.animate([
-        { transform: tr(from.px, from.py, 1) },
-        { transform: tr(midP.x, midP.y, 1), offset: 0.45 },
-        { transform: tr(to.px, to.py, 1) }
-      ], { duration: ms, easing: FLY_EASE, fill: "forwards" });
-    } catch (e) { flyAnim = plateAnim = null; }
+    } catch (e) { flyAnim = null; }
     /* commit the destination as the resting transform too */
     stageEl.style.transform = tr(to.sx, to.sy, 1);
-    plate.style.transform = tr(to.px, to.py, 1);
     curFly = to;
   }
+  function syncBubble() {
+    if (!bubble) return;
+    if (roamState === "out" && bubblePinned) {
+      if (bubbleText && says) bubbleText.textContent = says.textContent;
+      bubble.classList.toggle("warn", plate.classList.contains("warn"));
+      bubble.classList.toggle("party", plate.classList.contains("party"));
+      bubble.classList.remove("off");
+    } else bubble.classList.add("off");
+  }
+  function positionBubble(b) {
+    if (!bubble) return;
+    /* the bubble's size is set HERE, in the overlay layer, in
+       plain pixels from the layout — the flight transform
+       never touches it, so it can never be squeezed */
+    bubble.style.width = b.width + "px";
+    bubble.style.left = b.left + "px";
+    bubble.style.top = b.top + "px";
+    bubble.classList.toggle("tail-up", b.side === "below");
+    bubble.classList.toggle("tail-down", b.side !== "below");
+    bubblePinned = true;
+  }
+  function layoutFor(targetEl, top) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const tr2 = (!top && targetEl) ? targetEl.getBoundingClientRect() : null;
+    const target = tr2 ? { left: tr2.left, top: tr2.top,
+                           width: tr2.width, bottom: tr2.bottom } : null;
+    /* two passes: the layout fixes the bubble's width first,
+       then its true height at that width feeds the geometry */
+    let lay = B.bubbleLayout(vw, vh, target, 110);
+    if (bubble) {
+      bubble.style.width = lay.bubble.width + "px";
+      lay = B.bubbleLayout(vw, vh, target, bubble.offsetHeight || 110);
+    }
+    return lay;
+  }
   function flyTo(rect, ms) {
-    /* the size settles instantly at lift-off (the arc masks
-       it); only the travel is animated */
-    stageEl.style.width = rect.width + "px";
-    stageEl.style.height = rect.height + "px";
-    plate.style.width = rect.width + "px";
-    animateFly({ sx: rect.left - homeRect.left, sy: rect.top - homeRect.top,
-                 px: rect.left - plateHome.left,
-                 py: rect.bottom + 8 - plateHome.top }, ms);
+    stageEl.style.width = rect.avatar.width + "px";
+    stageEl.style.height = rect.avatar.height + "px";
+    positionBubble(rect.bubble);
+    syncBubble();
+    animateFly({ sx: rect.avatar.left - homeRect.left,
+                 sy: rect.avatar.top - homeRect.top }, ms);
   }
   function liftOut() {
     const r = stageEl.getBoundingClientRect();
     homeRect = { left: r.left, top: r.top, width: r.width,
                  height: r.height, bottom: r.bottom };
-    const pr = plate.getBoundingClientRect();
-    plateHome = { left: pr.left, top: pr.top, width: pr.width };
     spacer = document.createElement("div");
     spacer.id = "birgStageSpacer";
+    spacer.className = "birgRoomShell";
     spacer.style.height = r.height + "px";
     stageEl.parentNode.insertBefore(spacer, stageEl);
+    /* the furniture stays home: decor, TV and scoreboard move
+       into the shell that holds his room's place in the card */
+    for (const id of ["birgDecor", "birgTv", "birgScore"]) {
+      const n = el(id);
+      if (n) spacer.appendChild(n);
+    }
     stageEl.classList.add("roaming");
-    plate.classList.add("roaming");
     /* pin the base geometry once — from here on, transform only */
     stageEl.style.left = r.left + "px";
     stageEl.style.top = r.top + "px";
     stageEl.style.width = r.width + "px";
     stageEl.style.height = r.height + "px";
-    plate.style.left = pr.left + "px";
-    plate.style.top = pr.top + "px";
-    plate.style.width = pr.width + "px";
-    curFly = { sx: 0, sy: 0, px: 0, py: 0 };
+    curFly = { sx: 0, sy: 0 };
     stageEl.style.transform = "";
-    plate.style.transform = "";
+    bubblePinned = false;
+    if (window.BIRG3D && window.BIRG3D.setBackdrop)
+      window.BIRG3D.setBackdrop(false);
     roamState = "out";
     clearInterval(refitTimer);
     refitTimer = setInterval(() => { if (avatarReady()) window.BIRG3D.refit(); }, 150);
-  }
-  function destRect(targetEl, top) {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const small = vw <= 640;
-    const w = Math.min(small ? 320 : 430, vw - 16),
-          h = Math.min(small ? 200 : 260, vh * (small ? 0.34 : 0.42));
-    if (top || !targetEl) return { left: Math.max(8, (vw - w) / 2), top: 8,
-                                  width: w, height: h, bottom: 8 + h };
-    const r = targetEl.getBoundingClientRect();
-    let t = r.top - h - 12;
-    if (t < 8) t = Math.min(r.bottom + 12, vh - h - 70);
-    const l = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
-    return { left: l, top: t, width: w, height: h, bottom: t + h };
   }
   function roamTo(targetEl, opts) {
     opts = opts || {};
     if (!roamOn()) return false;
     if (roamState === "home") liftOut();
     stageEl.classList.remove("drifting");
-    const go = () => flyTo(destRect(targetEl, opts.top), FLY_MS);
+    const go = () => flyTo(layoutFor(targetEl, opts.top), FLY_MS);
     if (targetEl && !opts.top) {
       try { targetEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
       setTimeout(go, 450);
@@ -6816,21 +6967,31 @@ function drawWaveMarks(ctx, cv) {
     if (roamState !== "out" || !spacer) { roamState = "home"; return; }
     roamState = "returning";
     stageEl.classList.add("drifting");
+    if (bubble) bubble.classList.add("off");
     const r = spacer.getBoundingClientRect();
-    flyTo({ left: r.left, top: r.top, width: r.width, height: r.height,
-            bottom: r.bottom }, DRIFT_MS);
+    stageEl.style.width = r.width + "px";
+    stageEl.style.height = r.height + "px";
+    animateFly({ sx: r.left - homeRect.left, sy: r.top - homeRect.top }, DRIFT_MS);
     setTimeout(() => {
-      stageEl.classList.remove("roaming", "drifting");
-      plate.classList.remove("roaming");
-      for (const s of [stageEl, plate]) {
-        s.style.left = ""; s.style.top = ""; s.style.width = ""; s.style.height = "";
-        s.style.transform = "";
+      /* the furniture comes back into the stage, in room order */
+      const fb = el("birgFallback");
+      for (const id of ["birgDecor", "birgTv", "birgScore"]) {
+        const n = el(id);
+        if (n) { if (fb) stageEl.insertBefore(n, fb); else stageEl.appendChild(n); }
       }
+      stageEl.classList.remove("roaming", "drifting");
+      stageEl.style.left = ""; stageEl.style.top = "";
+      stageEl.style.width = ""; stageEl.style.height = "";
+      stageEl.style.transform = "";
       if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
       spacer = null;
+      bubblePinned = false;
       roamState = "home";
       clearInterval(refitTimer);
+      if (window.BIRG3D && window.BIRG3D.setBackdrop)
+        window.BIRG3D.setBackdrop(true);
       if (avatarReady()) window.BIRG3D.refit();
+      syncBubble();
     }, DRIFT_MS + 120);
   }
 
@@ -7340,7 +7501,7 @@ function drawWaveMarks(ctx, cv) {
       } else if (target) setTimeout(() => highlight(stop.el), 1000);
       if (stop.clip) { say(stop.line); playClip(stop.clip, { priority: true }); }
       else say(stop.line);
-      await new Promise(r => setTimeout(r, stop.clip ? 6500 : 4200));
+      await new Promise(r => setTimeout(r, stop.clip ? Math.max(6500, ((B.CLIPS[stop.clip] || {}).transcript || "").length * 72) : 4200));
     }
     say("🗺️ And that's the whole Foundry — you know where everything lives now. The Guide-me walk sets up your own key when you're ready.");
     if (roamState === "out") setThenHome(2000);
@@ -7398,10 +7559,25 @@ function drawWaveMarks(ctx, cv) {
   function renderWardrobe() {
     const host = el("birgWardrobe");
     if (!host) return;
+    /* v1.5.1: the tip-gear shelf starts SMALL — every section
+       is a compact header (name + owned count) with a toggle,
+       and expands on tap to the full options: locked, free and
+       owned, with the switch/equip controls on what he owns.
+       Which sections are open rides the save (st.gearOpen). */
+    const secs = {};
+    for (const s of B.gearSections(st)) secs[s.key] = s;
+    const head = key => {
+      const s = secs[key], open = B.gearOpen(st, key);
+      return '<button type="button" class="birgGearHead" data-gear-toggle="' + key +
+             '" aria-expanded="' + (open ? "true" : "false") + '">' +
+             '<span class="birgSlotName">' + s.name + "</span>" +
+             '<span class="birgGearCount">Owned ' + s.owned + " of " + s.total + "</span>" +
+             '<span class="birgGearCaret">' + (open ? "▾" : "▸") + "</span></button>" +
+             '<div class="birgGearBody"' + (open ? "" : " hidden") + ">";
+    };
     let h = "";
     for (const slot of Object.keys(B.OUTFITS)) {
-      h += '<div class="birgSlot"><div class="birgSlotName">' +
-           slot.toUpperCase() + "</div>";
+      h += '<div class="birgSlot">' + head("outfit:" + slot);
       for (const o of B.OUTFITS[slot]) {
         const un = B.canWear(st, slot, o.id);
         const eq = st.outfit[slot] === o.id;
@@ -7410,33 +7586,40 @@ function drawWaveMarks(ctx, cv) {
              (un ? "" : " disabled") + ">" + (eq ? "✓ " : un ? "" : "🔒 ") +
              o.name + "</button>";
       }
-      h += "</div>";
+      h += "</div></div>";
     }
-    h += '<div class="birgSlot"><div class="birgSlotName">DANCES</div>';
+    h += '<div class="birgSlot">' + head("dances");
     for (const d of B.DANCES) {
       const un = B.canDance(st, d.id);
       h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
            '" data-dance="' + d.id + '"' + (un ? "" : " disabled") + ">" +
            (un ? "💃 " : "🔒 ") + d.name + (d.drop ? " · FREE DROP" : "") + "</button>";
     }
-    h += "</div>";
-    h += '<div class="birgSlot"><div class="birgSlotName">ROOM DECOR</div>';
+    h += "</div></div>";
+    h += '<div class="birgSlot">' + head("decor");
     for (const d of B.DECOR) {
       const un = B.hasDecor(st, d.id);
       h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
            '" data-decor="' + d.id + '"' + (un ? "" : " disabled") + ">" +
            (un ? d.icon + " " : "🔒 ") + d.name + (d.drop ? " · FREE DROP" : "") + "</button>";
     }
-    h += "</div>";
-    h += '<div class="birgSlot"><div class="birgSlotName">CELEBRATIONS</div>';
+    h += "</div></div>";
+    h += '<div class="birgSlot">' + head("parties");
     for (const p of B.PARTIES) {
       const un = B.canParty(st, p.id);
       h += '<button type="button" class="birgOpt' + (un ? "" : " locked") +
            '" data-party="' + p.id + '"' + (un ? "" : " disabled") + ">" +
            (un ? "🎉 " : "🔒 ") + p.name + (p.drop ? " · FREE DROP" : "") + "</button>";
     }
-    h += "</div>";
+    h += "</div></div>";
     host.innerHTML = h;
+    host.querySelectorAll("[data-gear-toggle]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        const k = btn.getAttribute("data-gear-toggle");
+        st.gearOpen = st.gearOpen || {};
+        st.gearOpen[k] = !B.gearOpen(st, k);
+        save();
+      }));
     host.querySelectorAll("[data-slot]").forEach(btn =>
       btn.addEventListener("click", () => {
         st.outfit[btn.getAttribute("data-slot")] = btn.getAttribute("data-id");
@@ -8559,14 +8742,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const stage = document.getElementById('birgStage');
 if (stage) {
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0d3a42);
+const BACKDROP = new THREE.Color(0x0d3a42);
+scene.background = BACKDROP;
 scene.environment = new THREE.PMREMGenerator(renderer)
   .fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -8937,6 +9122,7 @@ window.BIRG3D = {
   },
   setOutfit,
   refit: fit,
+  setBackdrop(on) { scene.background = on ? BACKDROP : null; },
   setGroove(on) {
     const target = on ? 1 : 0;
     const from = fx.groove;
