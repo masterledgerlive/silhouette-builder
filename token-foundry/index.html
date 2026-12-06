@@ -357,6 +357,43 @@
   .whyfeed .ev { white-space: normal; }
   .flash { animation: fdflash 1s ease-in-out 3; }
   @keyframes fdflash { 50% { box-shadow: 0 0 22px rgba(240,195,92,.85); } }
+  /* ---- v1.5 view layer: fluid flight, section moves, density, landscape ---- */
+  #birgStage.roaming { transition: none; will-change: transform; }
+  #birgPlate.roaming { transition: none; will-change: transform; }
+  #birgStage.drifting { transition: none; }
+  @keyframes birgBob { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-7px,0); } }
+  #birgStage.roaming canvas,
+  #birgStage.roaming #birgFallback { animation: birgBob 3.4s ease-in-out infinite; }
+  .viewBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    margin-top: 12px; background: var(--panel); border: 1.5px solid var(--brass-lo);
+    border-radius: 10px; padding: 8px 10px; }
+  .viewBar .viewBarLabel { font-size: 14px; color: var(--brass-hi); letter-spacing: 1px; }
+  .viewBar button { width: auto; margin: 0; padding: 7px 14px; font-size: 14px; border-radius: 999px; }
+  .viewBar button.on { background: linear-gradient(180deg, var(--brass-hi), var(--brass)); color: var(--ink); }
+  .viewBar .viewBarHint { font-size: 12.5px; color: var(--dim); flex: 1 1 180px; }
+  .secBtns { display: flex; gap: 6px; justify-content: flex-end; margin: 0 0 8px; }
+  .secBtns button { width: auto; margin: 0; padding: 4px 11px; font-size: 13px; border-radius: 999px; }
+  body.density-compact { font-size: 15px; }
+  body.density-compact .card { padding: 9px 11px; margin-top: 9px; }
+  body.density-compact h1 { font-size: 25px; }
+  body.density-compact h2 { font-size: 16.5px; }
+  body.density-compact button { padding: 11px; }
+  body.density-compact .secBtns button, body.density-compact .viewBar button { padding: 5px 11px; margin-top: 0; }
+  body.density-mini { font-size: 13.5px; line-height: 1.42; }
+  body.density-mini .card { padding: 7px 9px; margin-top: 7px; }
+  body.density-mini h1 { font-size: 21px; }
+  body.density-mini h2 { font-size: 14.5px; }
+  body.density-mini button { padding: 8px; margin-top: 8px; }
+  body.density-mini .secBtns button, body.density-mini .viewBar button { padding: 3px 9px; margin-top: 0; }
+  body.density-mini .big { font-size: 22px; }
+  @media (orientation: landscape) and (max-height: 600px) {
+    main { max-width: none; display: grid; grid-template-columns: 1fr 1fr;
+      column-gap: 14px; align-items: start; }
+    main > .machineTop, main > p, main > .viewBar,
+    main > .machineBase { grid-column: 1 / -1; }
+    main > #fdPanel, main > #birgCard { grid-column: 1 / -1; }
+    body { padding-bottom: 70px; }
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -372,7 +409,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.4.1</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -710,7 +747,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.4.1 · shell token-foundry-v1.4.1</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5 · shell token-foundry-v1.5</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3829,6 +3866,19 @@ const BIRGEERE = (() => {
     const o = (OUTFITS[a] || []).find(x => x.id === b);
     return o ? a + " — " + o.name : key;
   }
+  /* v1.5 view state: the reader's own arrangement of the
+     page — section order + density. Pure data and one pure
+     helper; the view-layer script does the DOM work. Rides
+     the save code like everything else in this state. */
+  const VIEW_DENSITIES = ["cozy", "compact", "mini"];
+  function applyViewOrder(ids, order) {
+    const seen = new Set(), out = [];
+    if (Array.isArray(order))
+      for (const id of order)
+        if (ids.indexOf(id) >= 0 && !seen.has(id)) { seen.add(id); out.push(id); }
+    for (const id of ids) if (!seen.has(id)) out.push(id);
+    return out;
+  }
   function defaultState() {
     const unlocked = [];
     for (const d of DANCES) if (d.free || d.drop) unlocked.push("dance:" + d.id);
@@ -3841,7 +3891,8 @@ const BIRGEERE = (() => {
              unlocked, tips: 0, credits: 0, lessonsHeard: 0, guidesDone: 0,
              roam: true, spent: [],
              pot: { steamparade: 0, discocog: 0 },
-             pred: { w: 0, l: 0, streak: 0, pending: null } };
+             pred: { w: 0, l: 0, streak: 0, pending: null },
+             view: { order: [], density: "cozy" } };
   }
   function isUnlocked(st, key) { return !!st && st.unlocked.indexOf(key) >= 0; }
   function nextUnlock(st) {
@@ -4019,6 +4070,12 @@ const BIRGEERE = (() => {
     for (const f of ["tips", "credits", "lessonsHeard", "guidesDone"])
       if (Number.isFinite(raw[f]) && raw[f] >= 0) st[f] = Math.floor(raw[f]);
     if (typeof raw.roam === "boolean") st.roam = raw.roam;
+    if (raw.view && typeof raw.view === "object") {
+      if (Array.isArray(raw.view.order))
+        st.view.order = raw.view.order.filter(x => typeof x === "string").slice(0, 40);
+      if (VIEW_DENSITIES.indexOf(raw.view.density) >= 0)
+        st.view.density = raw.view.density;
+    }
     if (Array.isArray(raw.spent))
       st.spent = raw.spent.filter(x => typeof x === "string").slice(-300);
     if (raw.pot && typeof raw.pot === "object")
@@ -4067,6 +4124,7 @@ const BIRGEERE = (() => {
            isSpent, markSpent,
            gradePrediction, applyGrade, predLine,
            encodeSave, decodeSave, lessonBag, newsBag,
+           VIEW_DENSITIES, applyViewOrder,
            drawLesson, drawNews };
 })();
 // === BIRGEERE END ===
@@ -4419,8 +4477,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.4.1";
-  const SHELL = "token-foundry-v1.4.1";
+  const VERSION = "v1.5";
+  const SHELL = "token-foundry-v1.5";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -6548,6 +6606,21 @@ function drawWaveMarks(ctx, cv) {
     renderWardrobe(); renderDecor(); renderScore(); renderPots();
   }
 
+  /* ---------- v1.5 view-layer bridge ----------
+     The view-layer script owns the DOM (section order +
+     density); this state owns the record. It reads the
+     current view through BIRG_VIEW_STATE and reports changes
+     on the birg-view-change event; a loaded save re-applies
+     its view in applyLoaded below. */
+  window.BIRG_VIEW_STATE = () => st.view;
+  document.addEventListener("birg-view-change", e => {
+    if (!e.detail) return;
+    st.view = { order: Array.isArray(e.detail.order) ? e.detail.order.slice(0, 40) : [],
+                density: B.VIEW_DENSITIES.indexOf(e.detail.density) >= 0
+                  ? e.detail.density : "cozy" };
+    save();
+  });
+
   /* ---------- the plate: print is the record ---------- */
   const plate = el("birgPlate"), says = el("birgSays");
   function say(text, mood) {
@@ -6629,31 +6702,96 @@ function drawWaveMarks(ctx, cv) {
   const stageEl = el("birgStage");
   let roamState = "home", roamSeq = 0, refitTimer = null, spacer = null;
   function roamOn() { return !!st.roam; }
-  function placeFixed(rect) {
-    stageEl.style.left = rect.left + "px";
-    stageEl.style.top = rect.top + "px";
+  /* ---------- v1.5 FLIGHT: transform, not layout ----------
+     David's phone note (Dec 6): the room felt blocky, jumping
+     around the page. v1.4.1 animated top/left/width/height —
+     layout properties, reflowed every frame. Now the stage is
+     pinned ONCE at lift-out (base geometry set a single time)
+     and every flight is a GPU transform: translate3d along a
+     gentle arc (Web Animations, soft ease-out), the end state
+     committed to the inline transform so a cancelled flight
+     can never strand him mid-air. While he is out, a slow CSS
+     bob floats his body inside the room (see birgBob in the
+     v1.5 CSS) — the plate does NOT bob, so the print stays
+     rock-steady to read. If WAAPI is missing the flight
+     degrades to an instant transform jump: he still arrives,
+     just without the glide. Small screens get a smaller room
+     that parks above or below the thing he is pointing at —
+     never on top of it. */
+  const FLY_MS = 1050, DRIFT_MS = 2100;
+  const FLY_EASE = "cubic-bezier(.25,.8,.25,1)";
+  let homeRect = null, plateHome = null;
+  let curFly = { sx: 0, sy: 0, px: 0, py: 0 };
+  let flyAnim = null, plateAnim = null;
+  function tr(x, y, s) {
+    return "translate3d(" + x + "px," + y + "px,0)" +
+           (s && s !== 1 ? " scale(" + s + ")" : "");
+  }
+  function animateFly(to, ms) {
+    const from = curFly;
+    const midS = { x: (from.sx + to.sx) / 2, y: Math.min(from.sy, to.sy) - 30 };
+    const midP = { x: (from.px + to.px) / 2, y: Math.min(from.py, to.py) - 30 };
+    try {
+      if (flyAnim) flyAnim.cancel();
+      if (plateAnim) plateAnim.cancel();
+      flyAnim = stageEl.animate([
+        { transform: tr(from.sx, from.sy, 1) },
+        { transform: tr(midS.x, midS.y, 1.04), offset: 0.45 },
+        { transform: tr(to.sx, to.sy, 1) }
+      ], { duration: ms, easing: FLY_EASE, fill: "forwards" });
+      plateAnim = plate.animate([
+        { transform: tr(from.px, from.py, 1) },
+        { transform: tr(midP.x, midP.y, 1), offset: 0.45 },
+        { transform: tr(to.px, to.py, 1) }
+      ], { duration: ms, easing: FLY_EASE, fill: "forwards" });
+    } catch (e) { flyAnim = plateAnim = null; }
+    /* commit the destination as the resting transform too */
+    stageEl.style.transform = tr(to.sx, to.sy, 1);
+    plate.style.transform = tr(to.px, to.py, 1);
+    curFly = to;
+  }
+  function flyTo(rect, ms) {
+    /* the size settles instantly at lift-off (the arc masks
+       it); only the travel is animated */
     stageEl.style.width = rect.width + "px";
     stageEl.style.height = rect.height + "px";
-    plate.style.left = rect.left + "px";
-    plate.style.top = (rect.bottom + 8) + "px";
     plate.style.width = rect.width + "px";
+    animateFly({ sx: rect.left - homeRect.left, sy: rect.top - homeRect.top,
+                 px: rect.left - plateHome.left,
+                 py: rect.bottom + 8 - plateHome.top }, ms);
   }
   function liftOut() {
     const r = stageEl.getBoundingClientRect();
+    homeRect = { left: r.left, top: r.top, width: r.width,
+                 height: r.height, bottom: r.bottom };
+    const pr = plate.getBoundingClientRect();
+    plateHome = { left: pr.left, top: pr.top, width: pr.width };
     spacer = document.createElement("div");
     spacer.id = "birgStageSpacer";
     spacer.style.height = r.height + "px";
     stageEl.parentNode.insertBefore(spacer, stageEl);
     stageEl.classList.add("roaming");
     plate.classList.add("roaming");
-    placeFixed(r);
+    /* pin the base geometry once — from here on, transform only */
+    stageEl.style.left = r.left + "px";
+    stageEl.style.top = r.top + "px";
+    stageEl.style.width = r.width + "px";
+    stageEl.style.height = r.height + "px";
+    plate.style.left = pr.left + "px";
+    plate.style.top = pr.top + "px";
+    plate.style.width = pr.width + "px";
+    curFly = { sx: 0, sy: 0, px: 0, py: 0 };
+    stageEl.style.transform = "";
+    plate.style.transform = "";
     roamState = "out";
     clearInterval(refitTimer);
     refitTimer = setInterval(() => { if (avatarReady()) window.BIRG3D.refit(); }, 150);
   }
   function destRect(targetEl, top) {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const w = Math.min(430, vw - 16), h = Math.min(260, vh * 0.42);
+    const small = vw <= 640;
+    const w = Math.min(small ? 320 : 430, vw - 16),
+          h = Math.min(small ? 200 : 260, vh * (small ? 0.34 : 0.42));
     if (top || !targetEl) return { left: Math.max(8, (vw - w) / 2), top: 8,
                                   width: w, height: h, bottom: 8 + h };
     const r = targetEl.getBoundingClientRect();
@@ -6667,7 +6805,7 @@ function drawWaveMarks(ctx, cv) {
     if (!roamOn()) return false;
     if (roamState === "home") liftOut();
     stageEl.classList.remove("drifting");
-    const go = () => placeFixed(destRect(targetEl, opts.top));
+    const go = () => flyTo(destRect(targetEl, opts.top), FLY_MS);
     if (targetEl && !opts.top) {
       try { targetEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
       setTimeout(go, 450);
@@ -6679,20 +6817,23 @@ function drawWaveMarks(ctx, cv) {
     roamState = "returning";
     stageEl.classList.add("drifting");
     const r = spacer.getBoundingClientRect();
-    placeFixed({ left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom });
+    flyTo({ left: r.left, top: r.top, width: r.width, height: r.height,
+            bottom: r.bottom }, DRIFT_MS);
     setTimeout(() => {
       stageEl.classList.remove("roaming", "drifting");
       plate.classList.remove("roaming");
       for (const s of [stageEl, plate]) {
         s.style.left = ""; s.style.top = ""; s.style.width = ""; s.style.height = "";
+        s.style.transform = "";
       }
       if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
       spacer = null;
       roamState = "home";
       clearInterval(refitTimer);
       if (avatarReady()) window.BIRG3D.refit();
-    }, 2300);
+    }, DRIFT_MS + 120);
   }
+
   /* after a job: a short set at the spot, then home — or, in
      a quiet musical stretch, he may stay out and groove */
   function setThenHome(holdMs) {
@@ -7483,6 +7624,7 @@ function drawWaveMarks(ctx, cv) {
       return;
     }
     st = newSt;
+    if (window.BIRG_VIEW) window.BIRG_VIEW.apply(st.view);
     const tg = el("birgRoamToggle");
     if (tg) tg.checked = !!st.roam;
     save();
@@ -8268,6 +8410,133 @@ if ("mediaSession" in navigator) {
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", init);
   else init();
+})();
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   VIEW LAYER (v1.5) — David's phone asks, Dec 6, 2026:
+   1. every section carries its own move controls (top / up /
+      down / bottom) — the arrangement is the reader's;
+   2. a density switch (Cozy / Compact / Mini) so a phone can
+      show much more of the Foundry at once;
+   3. the arrangement rides Birgeere's save system: it persists
+      on this device through the wiring's state and travels in
+      the save code / save document like his outfit and room.
+   This script owns DOM arrangement only. It never touches the
+   engine, the plug, or the guide's behaviour — it reports view
+   changes to the wiring (birg-view-change) and applies what a
+   loaded save carries (window.BIRG_VIEW.apply).
+   ===================================================================== */
+(function birgViewLayer() {
+  const main = document.querySelector("main");
+  if (!main) return;
+  const B = (typeof BIRGEERE !== "undefined") ? BIRGEERE : null;
+  const cards = () => Array.from(main.querySelectorAll(":scope > .card"));
+  cards().forEach((c, i) => { if (!c.id) c.id = "viewSec" + i; });
+  const anchor = (() => {
+    const cs = cards();
+    return cs.length ? cs[cs.length - 1].nextSibling : null;
+  })();
+
+  /* ---------- the view bar ---------- */
+  const bar = document.createElement("div");
+  bar.className = "viewBar";
+  bar.id = "viewBar";
+  bar.innerHTML = "<span class='viewBarLabel'>👁️ View</span>" +
+    ["cozy", "compact", "mini"].map(d =>
+      "<button type='button' data-density='" + d + "'>" +
+      (d === "cozy" ? "Cozy" : d === "compact" ? "Compact" : "Mini") +
+      "</button>").join("") +
+    "<span class='viewBarHint'>Each section has its own ⤒ ↑ ↓ ⤓ — " +
+    "arrange the page your way; it saves with Birgeere.</span>";
+  const top = main.querySelector(".machineTop");
+  if (top && top.nextSibling) main.insertBefore(bar, top.nextSibling);
+  else main.insertBefore(bar, main.firstChild);
+
+  /* ---------- per-section move controls ---------- */
+  function controls(card) {
+    const row = document.createElement("div");
+    row.className = "secBtns";
+    row.innerHTML =
+      "<button type='button' data-view-move='top' aria-label='Move section to the top'>⤒ Top</button>" +
+      "<button type='button' data-view-move='up' aria-label='Move section up'>↑</button>" +
+      "<button type='button' data-view-move='down' aria-label='Move section down'>↓</button>" +
+      "<button type='button' data-view-move='bottom' aria-label='Move section to the bottom'>⤓ Bottom</button>";
+    row.addEventListener("click", e => {
+      const b = e.target.closest("button[data-view-move]");
+      if (b) move(card, b.getAttribute("data-view-move"));
+    });
+    card.insertBefore(row, card.firstChild);
+  }
+  cards().forEach(controls);
+
+  function move(card, dir) {
+    const cs = cards();
+    const i = cs.indexOf(card);
+    if (i < 0) return;
+    if (dir === "top" && i > 0) main.insertBefore(card, cs[0]);
+    else if (dir === "bottom" && i < cs.length - 1) main.insertBefore(card, anchor);
+    else if (dir === "up" && i > 0) main.insertBefore(card, cs[i - 1]);
+    else if (dir === "down" && i < cs.length - 1)
+      main.insertBefore(card, cs[i + 2] || anchor);
+    else return;
+    persist();
+    try { card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+  }
+
+  /* ---------- density ---------- */
+  let density = "cozy";
+  function setDensity(d, silent) {
+    if (["cozy", "compact", "mini"].indexOf(d) < 0) d = "cozy";
+    density = d;
+    document.body.classList.toggle("density-compact", d === "compact");
+    document.body.classList.toggle("density-mini", d === "mini");
+    bar.querySelectorAll("button[data-density]").forEach(b =>
+      b.classList.toggle("on", b.getAttribute("data-density") === d));
+    if (!silent) persist();
+  }
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button[data-density]");
+    if (b) setDensity(b.getAttribute("data-density"));
+  });
+
+  /* ---------- persistence: the wiring owns the record ---------- */
+  function currentOrder() { return cards().map(c => c.id); }
+  function persist() {
+    document.dispatchEvent(new CustomEvent("birg-view-change",
+      { detail: { order: currentOrder(), density } }));
+  }
+  function apply(view) {
+    if (!view) return;
+    if (B && Array.isArray(view.order) && view.order.length) {
+      const byId = {};
+      cards().forEach(c => { byId[c.id] = c; });
+      for (const id of B.applyViewOrder(currentOrder(), view.order)) {
+        const c = byId[id];
+        if (c) main.insertBefore(c, anchor);
+      }
+    }
+    if (view.density) setDensity(view.density, true);
+  }
+  window.BIRG_VIEW = { apply };
+
+  /* ---------- first paint: the saved arrangement ---------- */
+  let initial = null;
+  try {
+    if (typeof window.BIRG_VIEW_STATE === "function")
+      initial = window.BIRG_VIEW_STATE();
+  } catch (e) {}
+  if (!initial) {
+    try {
+      const raw = localStorage.getItem("token-foundry.birgeere.v1");
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && saved.view) initial = saved.view;
+      }
+    } catch (e) {}
+  }
+  if (initial) apply(initial); else setDensity("cozy", true);
 })();
 </script>
 <script type="module">
