@@ -9455,5 +9455,82 @@ if($("bmGamePortalCancel")) $("bmGamePortalCancel").addEventListener("click", fu
 renderGameFavs();
 })();
 </script>
+
+<style>
+/* ===== Koda Kai Radio — fixed bottom control bar (2026-12-06) =====
+   One slim bar glued to the bottom of the station page: Play/Pause,
+   NEXT SONG, Prev, Shuffle and volume, always in thumb reach. Every
+   button presses the main player's own controls, so the bar and the
+   player can never disagree. It rides BELOW the Portal Bar stack
+   (z 3900 < 4000): when the full Portal Bar is open it covers this
+   bar (its own station row is right there); when the Portal Bar is
+   tucked or tiny, this bar is the station's face. Body padding grows
+   by the bar's height so it never covers page content. */
+body{padding-bottom:254px}
+@media (max-width:760px){ body{padding-bottom:308px} }
+#kkRadioBar{position:fixed;left:0;right:0;bottom:0;z-index:3900;background:var(--ink);color:var(--bg);border-top:3px solid var(--amber2);display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+#kkRadioBar .kk-rb-tag{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--amber2);flex:0 1 auto;min-width:0;line-height:1.35;overflow:hidden}
+#kkRadioBar .kk-rb-tag b{display:block;font-size:.74rem;color:var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kk-rbtn{flex:0 0 auto;min-height:56px;min-width:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--teal);background:transparent;color:var(--bg);font-weight:800;font-size:.95rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.kk-rbtn:active{transform:translateY(1px)}
+.kk-rbtn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+#kkRbPlay{background:var(--red);border-color:var(--red);color:#fff;min-width:64px}
+#kkRbNext{background:var(--amber2);border-color:var(--amber2);color:#16130e}
+#kkRbVolWrap{flex:1 1 90px;display:flex;align-items:center;gap:7px;min-width:86px}
+#kkRbVolWrap .kk-rb-volsym{font-size:1.05rem;flex:0 0 auto}
+#kkRbVol{flex:1 1 auto;min-width:56px;height:44px;accent-color:var(--amber2);cursor:pointer}
+@media (max-width:640px){ #kkRadioBar .kk-rb-tag{display:none} .kk-rbtn{padding:10px 11px;font-size:.9rem} }
+</style>
+<div id="kkRadioBar" role="region" aria-label="Koda Kai Radio — quick controls at the bottom of the page">
+  <button type="button" class="kk-rbtn" id="kkRbPrev" aria-label="Previous song">⏮</button>
+  <button type="button" class="kk-rbtn" id="kkRbPlay" aria-label="Play or pause the station">▶ PLAY</button>
+  <button type="button" class="kk-rbtn" id="kkRbNext" aria-label="Next song — skip to the next track in the rotation">⏭ NEXT</button>
+  <button type="button" class="kk-rbtn" id="kkRbShuffle" aria-pressed="true" aria-label="Shuffle on or off">🔀 SHUFFLE — ON</button>
+  <div id="kkRbVolWrap">
+    <span class="kk-rb-volsym" aria-hidden="true">🔊</span>
+    <input type="range" id="kkRbVol" min="0" max="100" step="1" value="42" aria-label="Station volume">
+  </div>
+  <div class="kk-rb-tag">📻 KODA KAI RADIO<b id="kkRbNow">— press Play —</b></div>
+</div>
+<script>
+/* Koda Kai Radio bottom bar — presses the main player's own controls
+   (playBtn2 / mainPrevBtn / mainNextBtn / shuffleToggleBtn / volSlider),
+   the same contract the Portal Bar's station row uses, and mirrors the
+   player's state back onto its labels. */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+function press(id){ var b=$(id); if(b){ b.click(); return true; } return false; }
+var playBtn=$("kkRbPlay"), shBtn=$("kkRbShuffle"), vol=$("kkRbVol"), nowEl=$("kkRbNow");
+function syncLabels(){
+  var pb=$("playBtn2");
+  var playing=pb && /pause/i.test(pb.textContent||"");
+  if(playBtn) playBtn.textContent=playing?"⏸ PAUSE":"▶ PLAY";
+  var sb=$("shuffleToggleBtn");
+  var shOn=sb? sb.getAttribute("aria-pressed")==="true" : true;
+  if(shBtn){ shBtn.textContent=shOn?"🔀 SHUFFLE — ON":"🔀 SHUFFLE — OFF"; shBtn.setAttribute("aria-pressed", shOn?"true":"false"); }
+  var nt=$("nowTitle");
+  if(nowEl&&nt){ var t=(nt.textContent||"").replace(/\s+/g," ").trim(); if(t) nowEl.textContent=t; }
+  var vs=$("volSlider");
+  if(vol&&vs&&document.activeElement!==vol) vol.value=Math.round(Number(vs.value)*100);
+}
+if($("kkRbPrev")) $("kkRbPrev").addEventListener("click", function(){ press("mainPrevBtn"); setTimeout(syncLabels,220); });
+if(playBtn) playBtn.addEventListener("click", function(){ press("playBtn2"); setTimeout(syncLabels,180); });
+if($("kkRbNext")) $("kkRbNext").addEventListener("click", function(){ press("mainNextBtn"); setTimeout(syncLabels,220); });
+if(shBtn) shBtn.addEventListener("click", function(){ press("shuffleToggleBtn"); setTimeout(syncLabels,140); });
+var vsEl=$("volSlider");
+if(vol&&vsEl){
+  vol.value=Math.round(Number(vsEl.value)*100);
+  vol.addEventListener("input", function(){ vsEl.value=Number(vol.value)/100; vsEl.dispatchEvent(new Event("input",{bubbles:true})); });
+  vsEl.addEventListener("input", function(){ if(document.activeElement!==vol) vol.value=Math.round(Number(vsEl.value)*100); });
+}
+["playBtn2","shuffleToggleBtn","nowTitle"].forEach(function(id){
+  var n=$(id); if(!n||!window.MutationObserver) return;
+  new MutationObserver(function(){ syncLabels(); }).observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-pressed"]});
+});
+setInterval(syncLabels,1500);
+syncLabels();
+})();
+</script>
 </body>
 </html>
