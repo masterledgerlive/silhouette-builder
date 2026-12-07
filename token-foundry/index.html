@@ -351,16 +351,25 @@
   #birgDecor { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
   .birgDecorItem { position: absolute; font-size: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
   .birgDecorItem .birgDecorName { display: none; }
-  #birgTv { position: absolute; top: 8px; right: 8px; z-index: 4; width: 168px;
-    background: #07181d; border: 2px solid #d9a441; border-radius: 8px; padding: 4px 6px 5px;
-    box-shadow: 0 3px 10px rgba(0,0,0,.5); pointer-events: none; }
+  /* v1.5.5: the TV shrinks to a slim translucent panel tucked
+     at the room's top, under the scoreboard strip — the room's
+     interior and Birgeere himself stay visible (David,
+     Dec 7 00:49 EST); the live chart still draws on it */
+  #birgTv { position: absolute; top: 30px; right: 6px; z-index: 4; width: 128px;
+    background: rgba(7,24,29,.55); border: 2px solid rgba(217,164,41,.75); border-radius: 8px; padding: 3px 5px 4px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.35); pointer-events: none; }
   #birgTv .birgTvLabel { font-size: 8.5px; letter-spacing: .12em; color: #f0c268; white-space: nowrap; overflow: hidden; }
-  #birgTvCanvas { width: 100%; height: 44px; display: block; }
+  #birgTvCanvas { width: 100%; height: 30px; display: block; }
   #birgTv .birgTvPrice { font-size: 11px; color: #9ff5e6; text-align: right; }
-  #birgScore { position: absolute; left: 8px; bottom: 8px; z-index: 4; max-width: 62%;
-    background: rgba(7,24,29,.88); border: 2px solid #d9a441; border-radius: 8px;
-    padding: 5px 9px; font-size: 11.5px; letter-spacing: .05em; color: #ffe9b0;
-    pointer-events: none; }
+  /* v1.5.5: the scoreboard is a thin single-line strip across
+     the TOP of the room — W-L, streak, the current call — and
+     the chunky plaque that covered the room's lower half is
+     gone. The full line still prints under the room. */
+  #birgScore { position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    background: rgba(7,24,29,.82); border-bottom: 2px solid #d9a441;
+    padding: 4px 8px; font-size: 11px; letter-spacing: .06em; color: #ffe9b0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-align: center; pointer-events: none; }
   #birgScoreLine { margin-top: 8px; }
   #birgTipCode { width: 100%; box-sizing: border-box; font-size: 13px; }
   #birgTipDest { width: 100%; box-sizing: border-box; padding: 10px; font-size: 15px; margin: 4px 0 2px; }
@@ -413,7 +422,7 @@
     box-shadow: none; overflow: visible; }
   #birgStageSpacer.birgRoomShell { display: block; position: relative;
     border: 3px solid var(--brass-dim, #8a6524); border-radius: 14px; overflow: hidden;
-    background: radial-gradient(120% 90% at 50% 20%, #125064 0%, #0d3a42 55%, #082830 100%);
+    background: radial-gradient(120% 90% at 50% 20%, rgba(18,80,100,.95) 0%, rgba(13,58,66,.95) 55%, rgba(8,40,48,.95) 100%);
     box-shadow: inset 0 0 0 2px #06222a, inset 0 0 46px rgba(0,0,0,.45); }
   #birgStage.roaming #birgFallback .sub { display: none; }
   /* The speech bubble: his words, in the plate's own print, riding
@@ -424,7 +433,9 @@
      layout clamps it fully inside the viewport. */
   #birgBubble { position: fixed; z-index: 1202; box-sizing: border-box;
     width: min(78vw, 340px); min-width: 240px; max-width: calc(100vw - 16px);
-    background: linear-gradient(180deg,#123c45,#0c2f37);
+    /* v1.5.5: slightly translucent — the page shows through
+       faintly, the print stays fully legible (alpha .92) */
+    background: linear-gradient(180deg, rgba(18,60,69,.92), rgba(12,47,55,.92));
     border: 2px solid #d9a441; border-radius: 12px; padding: 10px 12px;
     box-shadow: inset 0 0 0 2px #06222a, 0 10px 30px rgba(0,0,0,.55);
     transition: left .95s cubic-bezier(.25,.8,.25,1),
@@ -435,9 +446,19 @@
   #birgBubble.warn { border-color: #ffb347; box-shadow: inset 0 0 0 2px #06222a, 0 0 22px rgba(255,179,71,.35); }
   #birgBubble.party { border-color: #5ff2dd; box-shadow: inset 0 0 0 2px #06222a, 0 0 26px rgba(95,242,221,.5); }
   #birgBubble::after { content: ""; position: absolute; left: 50%; margin-left: -8px;
-    width: 16px; height: 16px; background: #0c2f37; transform: rotate(45deg); }
+    width: 16px; height: 16px; background: rgba(12,47,55,.92); transform: rotate(45deg); }
   #birgBubble.tail-down::after { bottom: -9px; border-right: 2px solid #d9a441; border-bottom: 2px solid #d9a441; }
   #birgBubble.tail-up::after { top: -9px; border-left: 2px solid #d9a441; border-top: 2px solid #d9a441; }
+  /* v1.5.5: the pinned bubble — rides under the floating
+     banner while he speaks, reacts, or runs a guided
+     sequence, so his words are never off-screen */
+  #birgBubble.pinned::after { display: none; }
+  #birgTourCtl { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  #birgTourCtl[hidden] { display: none; }
+  #birgTourCtl button { flex: 0 0 auto; padding: 9px 14px; font-size: 15px; cursor: pointer; }
+  #birgTourNext { font-weight: 700; }
+  #birgTourCount { flex: 1 1 auto; text-align: center; font-size: 12.5px;
+    letter-spacing: .08em; color: #f0c268; }
   /* ---- v1.5.1 tip gear: sections start small, expand on demand ---- */
   .birgGearHead { display: flex; align-items: center; gap: 8px; width: 100%;
     margin: 0; padding: 9px 11px; cursor: pointer; text-align: left;
@@ -464,7 +485,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.4</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.5</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -562,7 +583,7 @@
     <div id="birgStage">
       <div id="birgDecor"></div>
       <div id="birgTv"><div class="birgTvLabel">📺 BIRGEERE'S TV — OUR LIVE BTC CHART</div><canvas id="birgTvCanvas" width="220" height="64"></canvas><div id="birgTvPrice" class="birgTvPrice">awaiting signal…</div></div>
-      <div id="birgScore">BIRGEERE'S PRE-PREDICTIONS — W 0 · L 0</div>
+      <div id="birgScore">🔮 W 0 – L 0 · streak 0 · no call out</div>
       <div id="birgFallback" class="hidden">
         <div class="birgPorthole" id="birgPorthole"><img id="birgPortrait" src="birgeere.webp" alt="Birgeere Fizzletorque — brass robot guide with goggles, a gear top hat and a glowing quantum core"></div>
         <p class="sub" style="text-align:center;margin:6px 0 0">The 3D forge could not light in this browser — Birgeere is here in portrait instead, with the same voice, lessons and dances.</p>
@@ -634,6 +655,11 @@
   <div id="birgBubble" class="off" aria-live="polite">
     <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
     <div id="birgBubbleText">…</div>
+    <div id="birgTourCtl" hidden>
+      <button id="birgTourNext" type="button">Next ▶</button>
+      <span id="birgTourCount"></span>
+      <button id="birgTourSkip" type="button">Skip tutorial ✕</button>
+    </div>
   </div>
   <div id="birgBar">
     <span class="birgBarLabel">📻 Koda Kai Radio</span>
@@ -806,7 +832,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.4 · shell token-foundry-v1.5.4</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.5 · shell token-foundry-v1.5.5</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3763,16 +3789,20 @@ const BIRGEERE = (() => {
   };
   const LESSON_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("lesson-") === 0);
   const NEWS_KEYS = Object.keys(CLIPS).filter(k => k.indexOf("news-") === 0);
+  /* v1.5.5: every step aims at the precise element the user
+     must use — the help box, the Key ID box itself, the GO
+     lever, the tickets, the RUN FULL ENGINE button — never
+     the whole card around them */
   const GUIDE = [
-    { clip: "setup1", target: "plugCard",
+    { clip: "setup1", target: "plugKeyHelp", spot: "ladder",
       label: "Step 1 of 5 — make your key" },
-    { clip: "setup2", target: "plugCard",
+    { clip: "setup2", target: "plugKeyId", spot: "ladder",
       label: "Step 2 of 5 — paste the key in the one slot" },
-    { clip: "setup3", target: "fdPanel",
+    { clip: "setup3", target: "fdGo", spot: "signal",
       label: "Step 3 of 5 — the watched $0.25 test round" },
-    { clip: "setup4", target: "fdTickets",
+    { clip: "setup4", target: "fdTickets", spot: "tickets",
       label: "Step 4 of 5 — read the venue proof" },
-    { clip: "setup5", target: "fdPanel",
+    { clip: "setup5", target: "plugFullBtn", spot: "ladder",
       label: "Step 5 of 5 — press GO / full engine" },
   ];
   /* the full-app tour (Addendum 2 §3): section to section,
@@ -3790,9 +3820,9 @@ const BIRGEERE = (() => {
       line: "These are the TICKETS — every order the machine placed, and each one moves only when Polymarket's own read-back says so. Verified, never assumed." },
     { el: "fdWhy", spot: "why", clip: "tour-why",
       line: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
-    { el: "plugCard", spot: "ladder", clip: "setup2",
+    { el: "plugKeyId", spot: "ladder", clip: "setup2",
       line: "This is the ENGINE ROOM — where your own key lives, where the test round proves the road, and where the full engine is armed. Your key never leaves this device." },
-    { el: "birgCard", spot: "signal", clip: "tour-home",
+    { el: "birgStage", spot: "signal", clip: "tour-home",
       line: "And this is my home — the radio, the lessons, the news, my workshop. I think here, I keep my own scoreboard here, and I roam from here when the board calls." },
   ];
   /* why-feed kind -> clip key. "settled" is special: the wiring
@@ -4249,18 +4279,46 @@ const BIRGEERE = (() => {
                          width: bw, side: "below" } };
     };
     if (!target) return topMode();
-    const ax = clampCX(target.left + target.width / 2, aw);
+    /* v1.5.5: placement must never cover the target — the
+       pair stacks above or below when that is clean; the
+       viewport-top and viewport-bottom parks are tried
+       next, and only when every park would touch the
+       target does the pair take the top park (a target
+       that fills the screen leaves nothing clean). */
+    const hits = r => r.left < target.left + target.width &&
+      r.left + r.width > target.left &&
+      r.top < target.bottom && r.top + r.height > target.top;
+    const pairAt = (avatarTop, side) => {
+      const ax = clampCX(target.left + target.width / 2, aw);
+      return { avatar: { left: ax, top: avatarTop, width: aw, height: ah },
+               bubble: { left: clampCX(ax + aw / 2, bw),
+                         top: side === "above" ? avatarTop - bh - 10
+                                               : avatarTop + ah + 10,
+                         width: bw, side } };
+    };
+    const clearOf = L => !hits(L.avatar) &&
+      !hits({ left: L.bubble.left, top: L.bubble.top,
+              width: L.bubble.width, height: bh });
     const aboveTop = target.top - ah - 12;
-    if (aboveTop - bh - 10 >= T)
-      return { avatar: { left: ax, top: aboveTop, width: aw, height: ah },
-               bubble: { left: clampCX(ax + aw / 2, bw),
-                         top: aboveTop - bh - 10, width: bw, side: "above" } };
+    const above = aboveTop - bh - 10 >= T ? pairAt(aboveTop, "above") : null;
     const belowTop = target.bottom + 12;
-    if (belowTop >= T && belowTop + ah + 10 + bh <= vh - 8)
-      return { avatar: { left: ax, top: belowTop, width: aw, height: ah },
-               bubble: { left: clampCX(ax + aw / 2, bw),
-                         top: belowTop + ah + 10, width: bw, side: "below" } };
-    return topMode();
+    const below = belowTop >= T && belowTop + ah + 10 + bh <= vh - 8
+      ? pairAt(belowTop, "below") : null;
+    if (above && clearOf(above)) return above;
+    if (below && clearOf(below)) return below;
+    if (above) return above;
+    if (below) return below;
+    const top = topMode();
+    if (clearOf(top)) return top;
+    const botTop = vh - 8 - ah;
+    if (botTop - bh - 10 >= T) {
+      const axb = clampCX(vw / 2, aw);
+      const bottom = { avatar: { left: axb, top: botTop, width: aw, height: ah },
+                       bubble: { left: clampCX(axb + aw / 2, bw),
+                                 top: botTop - bh - 10, width: bw, side: "above" } };
+      if (clearOf(bottom)) return bottom;
+    }
+    return top;
   }
   return { CLIPS, LESSON_KEYS, NEWS_KEYS, GUIDE, TOUR, EVENT_CLIP, EVENT_ACT,
            MOVES, OUTFITS, DANCES, DECOR, PARTIES, UNLOCK_ORDER, itemName,
@@ -4624,8 +4682,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.4";
-  const SHELL = "token-foundry-v1.5.4";
+  const VERSION = "v1.5.5";
+  const SHELL = "token-foundry-v1.5.5";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -6770,6 +6828,12 @@ function drawWaveMarks(ctx, cv) {
 
   /* ---------- the plate: print is the record ---------- */
   const plate = el("birgPlate"), says = el("birgSays");
+  /* v1.5.5: guided-sequence state — while a tutorial /
+     walkthrough runs, `guided` holds it and the FOCUS RULE
+     (spec Addendum 7) mutes every other voice he has;
+     `guidedSay` marks the sequence's own words */
+  let guided = null, guidedSay = false;
+  function focusHeld() { return !!guided; }
   function say(text, mood) {
     if (says) says.textContent = text;
     if (plate) {
@@ -6780,7 +6844,10 @@ function drawWaveMarks(ctx, cv) {
        he is out — say() populates it always; the flight code
        only decides whether it is visible. */
     const bb = el("birgBubble"), bt = el("birgBubbleText");
-    if (bb && bt) {
+    /* v1.5.5 FOCUS RULE: while a guided sequence runs, only
+       the sequence itself may write the bubble — everything
+       else still prints on the plate, the record at home */
+    if (bb && bt && (!guided || guidedSay)) {
       bt.textContent = text;
       bb.classList.toggle("warn", mood === "warn");
       bb.classList.toggle("party", mood === "party");
@@ -6885,7 +6952,7 @@ function drawWaveMarks(ctx, cv) {
   const bubble = el("birgBubble"), bubbleText = el("birgBubbleText");
   let homeRect = null;
   let curFly = { sx: 0, sy: 0 };
-  let flyAnim = null, bubblePinned = false;
+  let flyAnim = null, bubblePinned = false, lastBubbleRect = null;
   function tr(x, y, s) {
     return "translate3d(" + x + "px," + y + "px,0)" +
            (s && s !== 1 ? " scale(" + s + ")" : "");
@@ -6907,6 +6974,20 @@ function drawWaveMarks(ctx, cv) {
   }
   function syncBubble() {
     if (!bubble) return;
+    if (guided) {
+      /* v1.5.5: a guided sequence owns the bubble — pinned
+         under the banner with the step's own words and its
+         Next / Skip controls; nothing else may write it */
+      bubble.classList.remove("off");
+      return;
+    }
+    if (bubblePinTop) {
+      if (bubbleText && says) bubbleText.textContent = says.textContent;
+      bubble.classList.toggle("warn", plate.classList.contains("warn"));
+      bubble.classList.toggle("party", plate.classList.contains("party"));
+      bubble.classList.remove("off");
+      return;
+    }
     if (roamState === "out" && bubblePinned) {
       if (bubbleText && says) bubbleText.textContent = says.textContent;
       bubble.classList.toggle("warn", plate.classList.contains("warn"));
@@ -6925,6 +7006,52 @@ function drawWaveMarks(ctx, cv) {
     bubble.classList.toggle("tail-up", b.side === "below");
     bubble.classList.toggle("tail-down", b.side !== "below");
     bubblePinned = true;
+    lastBubbleRect = b;
+  }
+  /* ---------- v1.5.5: the pinned bubble + reaction visibility ----------
+     David's phone test (Dec 7, 00:49 EST): he pressed
+     Birgeere's buttons and missed the reaction — the fellow
+     was scrolled off-screen, only his feet showing, while
+     his words sat somewhere up the page. Now any control
+     press brings him into view first, and while he speaks
+     or reacts his bubble pins to the top of the viewport,
+     just under the floating banner, where his words cannot
+     be missed. A pinned bubble during a guided sequence is
+     the sequence's own bubble — never an interruption. */
+  let bubblePinTop = false, pinTimer = null;
+  function pinBubbleTop() {
+    if (!bubble) return;
+    bubblePinTop = true;
+    bubble.classList.add("pinned");
+    const vw = window.innerWidth;
+    const hbEl = document.getElementById("hsBanner");
+    const top = (hbEl ? hbEl.offsetHeight : 0) + 6;
+    let bw = Math.min(430, Math.max(240, Math.round(vw * 0.92)));
+    bw = Math.min(bw, vw - 16);
+    bubble.style.width = bw + "px";
+    bubble.style.left = Math.max(8, Math.round((vw - bw) / 2)) + "px";
+    bubble.style.top = top + "px";
+    bubble.classList.remove("off");
+  }
+  function unpinBubble() {
+    bubblePinTop = false;
+    if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
+    if (bubble) bubble.classList.remove("pinned");
+    if (roamState === "out" && bubblePinned && lastBubbleRect)
+      positionBubble(lastBubbleRect);
+    syncBubble();
+  }
+  function pinSpeech(ms) {
+    pinBubbleTop();
+    if (pinTimer) clearTimeout(pinTimer);
+    pinTimer = setTimeout(() => { if (!guided) unpinBubble(); }, ms || 4600);
+  }
+  function bringIntoView() {
+    if (guided) return;
+    if (roamState === "home" && stageEl) {
+      try { stageEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+    pinSpeech(5600);
   }
   function layoutFor(targetEl, top) {
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -6971,8 +7098,13 @@ function drawWaveMarks(ctx, cv) {
     /* pin the base geometry once — from here on, transform only */
     stageEl.style.left = r.left + "px";
     stageEl.style.top = r.top + "px";
-    stageEl.style.width = r.width + "px";
-    stageEl.style.height = r.height + "px";
+    /* v1.5.5: shrink to the avatar at once — the full room
+       never sits fixed over the page, not even for a frame
+       (David's screenshot: the room block parked over the
+       radio text while he was supposed to be teaching) */
+    const lay0 = layoutFor(null, true);
+    stageEl.style.width = lay0.avatar.width + "px";
+    stageEl.style.height = lay0.avatar.height + "px";
     curFly = { sx: 0, sy: 0 };
     stageEl.style.transform = "";
     bubblePinned = false;
@@ -6995,15 +7127,19 @@ function drawWaveMarks(ctx, cv) {
     return true;
   }
   function driftHome() {
+    if (guided) return;
     if (roamState !== "out" || !spacer) { roamState = "home"; return; }
     roamState = "returning";
     stageEl.classList.add("drifting");
     if (bubble) bubble.classList.add("off");
     const r = spacer.getBoundingClientRect();
-    stageEl.style.width = r.width + "px";
-    stageEl.style.height = r.height + "px";
+    /* v1.5.5: he flies home avatar-sized and only retakes
+       the room's full size once he is back inside it — the
+       room block never crosses the page at full size */
     animateFly({ sx: r.left - homeRect.left, sy: r.top - homeRect.top }, DRIFT_MS);
     setTimeout(() => {
+      stageEl.style.width = r.width + "px";
+      stageEl.style.height = r.height + "px";
       /* the furniture comes back into the stage, in room order */
       const fb = el("birgFallback");
       for (const id of ["birgDecor", "birgTv", "birgScore"]) {
@@ -7029,6 +7165,7 @@ function drawWaveMarks(ctx, cv) {
   /* after a job: a short set at the spot, then home — or, in
      a quiet musical stretch, he may stay out and groove */
   function setThenHome(holdMs) {
+    if (guided) return;
     const my = ++roamSeq;
     setTimeout(() => {
       if (my !== roamSeq || roamState !== "out") return;
@@ -7036,15 +7173,19 @@ function drawWaveMarks(ctx, cv) {
       if (d) avatarDance(d.id);
       setTimeout(() => {
         if (my !== roamSeq || roamState !== "out") return;
-        if (radioOn && Math.random() < 0.3 && roamOn()) {
-          const spots = ["watchCard", "fdPanel", "plugCard"];
-          roamTo(el(spots[Math.floor(Math.random() * spots.length)]));
-          setTimeout(() => { if (my === roamSeq) driftHome(); }, 20000);
-        } else driftHome();
+        /* v1.5.5: after the set he drifts home — the old
+           quiet-stretch park over a random other card is
+           gone; he never parks over content that is not
+           his job (David, Dec 7 ~00:48 EST) */
+        driftHome();
       }, 1900);
     }, holdMs || 2600);
   }
   function roamJob(targetEl, opts) {
+    opts = opts || {};
+    /* v1.5.5 FOCUS RULE: while a guided sequence runs, only
+       the sequence itself may send him anywhere */
+    if (guided && !opts.guided) return false;
     if (!roamOn()) return false;
     roamSeq++;
     return roamTo(targetEl, opts);
@@ -7058,6 +7199,9 @@ function drawWaveMarks(ctx, cv) {
     opts = opts || {};
     const c = B.CLIPS[key];
     if (!c) return false;
+    /* v1.5.5 FOCUS RULE: no voice but the sequence's own
+       while a guided sequence runs (spec Addendum 7) */
+    if (guided && !opts.guided) return false;
     if (opts.silent) { say(c.transcript, opts.mood); return true; }
     const now = Date.now();
     if (!opts.priority) {
@@ -7066,8 +7210,10 @@ function drawWaveMarks(ctx, cv) {
     }
     lastClipAt = now; lastActivity = now;
     clipBusy = true;
+    const gs = guidedSay; if (opts.guided) guidedSay = true;
     say(c.transcript, opts.mood || (key === "warn" || key === "loss" ? "warn"
         : key === "win" || key === "winbig" ? "party" : undefined));
+    guidedSay = gs;
     window.BIRG_TALKING = true;
     duck(true);
     clipAudio.src = "clips/" + c.file;
@@ -7327,7 +7473,7 @@ function drawWaveMarks(ctx, cv) {
     if (!cv) return;
     const x = cv.getContext("2d");
     x.clearRect(0, 0, cv.width, cv.height);
-    x.fillStyle = "#07181d"; x.fillRect(0, 0, cv.width, cv.height);
+    x.fillStyle = "rgba(7,24,29,0.55)"; x.fillRect(0, 0, cv.width, cv.height);
     const label = el("birgTvPrice");
     if (label) label.textContent = px ? "$" + px.toLocaleString() : "awaiting signal…";
     if (samples.length < 2) return;
@@ -7360,7 +7506,7 @@ function drawWaveMarks(ctx, cv) {
       ". My next move: watch the entry gate, keep the ladder honest, and make my pre-prediction from exactly this — nothing invented.";
   }
   setInterval(() => {
-    if (roamState !== "home" || clipBusy || !roamOn()) return;
+    if (guided || roamState !== "home" || clipBusy || !roamOn()) return;
     if (Date.now() - lastActivity < 50000) return;
     if (Math.random() < 0.45) return;
     const line = thinkLine();
@@ -7398,17 +7544,22 @@ function drawWaveMarks(ctx, cv) {
     if (!side) {
       if (sitoutFor !== W) {
         sitoutFor = W;
-        say("🔮 PRE-PREDICTION for the " + etTime(W) + " round: no read on this one — the page gives me nothing honest to lean on, so I sit it out. A sit-out is not a guess, and it never counts for or against me.");
+        if (!guided) say("🔮 PRE-PREDICTION for the " + etTime(W) + " round: no read on this one — the page gives me nothing honest to lean on, so I sit it out. A sit-out is not a guess, and it never counts for or against me.");
       }
       return;
     }
     st.pred.pending = { side, windowStart: W,
                         reason: clauses.join("; "), at: Date.now() };
     save();
-    say("🔮 PRE-PREDICTION — sealed at " + etTime(Date.now()) + " ET, before the " +
-        etTime(W) + " round opens: I call " + side + ". Why: " + clauses.join("; ") +
-        ". My own paper guess — it never places, sizes, or influences a real bet.", "party");
-    avatarAct("think");
+    /* v1.5.5 FOCUS RULE: the call still posts — silently —
+       to his scoreboard in its window, exactly as ever;
+       mid-sequence he just doesn't announce it */
+    if (!guided) {
+      say("🔮 PRE-PREDICTION — sealed at " + etTime(Date.now()) + " ET, before the " +
+          etTime(W) + " round opens: I call " + side + ". Why: " + clauses.join("; ") +
+          ". My own paper guess — it never places, sizes, or influences a real bet.", "party");
+      avatarAct("think");
+    }
   }
   function settlePrediction() {
     const p = st.pred.pending;
@@ -7424,7 +7575,7 @@ function drawWaveMarks(ctx, cv) {
     }
     if (!dir) {
       if (Date.now() > p.windowStart + 300000 + 240000) {
-        say("🔮 My " + etTime(p.windowStart) + " pre-prediction (" + p.side +
+        if (!guided) say("🔮 My " + etTime(p.windowStart) + " pre-prediction (" + p.side +
             ") never got its grade — no settlement read reached me. It stays uncounted, honestly.");
         st.pred.pending = null; save();
       }
@@ -7434,14 +7585,14 @@ function drawWaveMarks(ctx, cv) {
     B.applyGrade(st, verdict);
     save();
     if (verdict === "win") {
-      say("🎉 PRE-PREDICTION GRADED — I called " + p.side + " for the " +
+      if (!guided) say("🎉 PRE-PREDICTION GRADED — I called " + p.side + " for the " +
           etTime(p.windowStart) + " round, and it closed " + dir + " (graded from " +
           source + "). RIGHT — did you guys catch that?! " + B.predLine(st) +
           ". That's my paper tally; the engine's record is its own, above.", "party");
       celebrate("party:bigcall");
       if (roamOn()) { roamJob(null, { top: true }); setThenHome(3200); }
     } else {
-      say("🔮 PRE-PREDICTION GRADED — I called " + p.side + " for the " +
+      if (!guided) say("🔮 PRE-PREDICTION GRADED — I called " + p.side + " for the " +
           etTime(p.windowStart) + " round, and it closed " + dir + " (graded from " +
           source + "). Wrong, and on the record. No party for a miss — back to thinking. " +
           B.predLine(st) + ".");
@@ -7461,15 +7612,21 @@ function drawWaveMarks(ctx, cv) {
   function renderScore() {
     const line = B.predLine(st);
     const sc = el("birgScore");
-    if (sc) sc.textContent = line + (st.pred.pending
-      ? " · ⏳ " + st.pred.pending.side + " called for " + etTime(st.pred.pending.windowStart)
-      : "");
+    /* v1.5.5: the in-room scoreboard is one thin strip —
+       W-L, streak, the current call, nothing more (the
+       full line still prints under the room, on the card) */
+    if (sc) sc.textContent = "🔮 W " + st.pred.w + " – L " + st.pred.l +
+      " · streak " + (st.pred.streak > 0 ? "+" + st.pred.streak : "" + st.pred.streak) +
+      (st.pred.pending
+        ? " · ⏳ " + st.pred.pending.side + " called for " + etTime(st.pred.pending.windowStart)
+        : " · no call out");
     const sl = el("birgScoreLine");
     if (sl) sl.textContent = line + " — Birgeere's own paper guesses, sealed before each round opens and graded from settlement truth. They never place, size, or influence a real bet, and they are NOT the lane's record — the engine's record stands on the board above.";
   }
 
   /* ---------- celebrations (Addendum 6 §1): tiers ---------- */
   function celebrate(partyKey) {
+    if (guided) return; /* FOCUS RULE: no parties mid-sequence */
     const p = B.PARTIES.find(x => "party:" + x.id === partyKey) || B.PARTIES[0];
     const move = (p && B.canParty(st, p.id)) ? p.move : "ringpulse";
     avatarDance(move);
@@ -7486,68 +7643,131 @@ function drawWaveMarks(ctx, cv) {
   ];
   let flyIdx = 0;
   el("birgFly").addEventListener("click", () => {
+    if (guided) return;
     const [spot, target, line, clip] = FLY[flyIdx++ % FLY.length];
     lastActivity = Date.now();
     say(line);
     playClip(clip, { priority: true });
-    if (!roamJob(el(target))) { avatarAct("fly", spot); setTimeout(() => highlight(target), 650); }
+    if (!roamJob(el(target))) { bringIntoView(); avatarAct("fly", spot); setTimeout(() => highlight(target), 650); }
     else setTimeout(() => highlight(target), 900);
     if (roamState === "out") setThenHome(Math.max(3400, line.length * 72));
   });
 
+  /* ---------- v1.5.5: GUIDED SEQUENCES — the tutorial engine ----------
+     David's live phone test (Dec 7, ~00:48 EST): the walkthrough
+     skipped about on timers, covered the boxes it described,
+     wandered off after actions, and Birgeere blurted calls over
+     the top of it until the thread was lost. The guided engine
+     is the fix, in full:
+     - EVERY step, in order — the tour is the intro + every TOUR
+       stop + the closing; the guide is all five setup steps.
+       None skipped, none dropped.
+     - He stands exactly at the element each step describes,
+       and the placement law keeps him and his bubble off it.
+     - USER-PACED: Next — or a tap on the bubble itself —
+       advances; Skip Tutorial ends it. It never advances on
+       a timer and never gives up: it ends only when the user
+       finishes it, skips it, or leaves the page.
+     - His bubble rides pinned under the floating banner for
+       the whole sequence, words and controls together.
+     - THE FOCUS RULE (spec Addendum 7): while a sequence
+       runs he does not speak, pop, fly or celebrate for
+       anything else. The board keeps working — calls still
+       post silently to his scoreboard and grade as usual —
+       he just doesn't announce any of it until it's done. */
+  const tourCtl = el("birgTourCtl"), tourNext = el("birgTourNext"),
+        tourCount = el("birgTourCount");
+  function guidedSteps(kind) {
+    if (kind === "guide")
+      return B.GUIDE.map(s => ({ target: s.target, spot: s.spot || "ladder",
+        clip: s.clip,
+        line: s.label + " — " + ((B.CLIPS[s.clip] || {}).transcript || "") }));
+    const steps = [{ target: null, spot: "signal", clip: "tour-intro",
+      line: (B.CLIPS["tour-intro"] || {}).transcript || "" }];
+    for (const s of B.TOUR)
+      steps.push({ target: s.el, spot: s.spot, clip: s.clip, line: s.line });
+    steps.push({ target: "birgStage", spot: "signal", clip: "tour-closing",
+      line: (B.CLIPS["tour-closing"] || {}).transcript || "" });
+    return steps;
+  }
+  function startGuided(kind) {
+    if (guided) return;
+    roamSeq++;
+    if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
+    guided = { kind, steps: guidedSteps(kind), idx: 0 };
+    if (tourCtl) tourCtl.hidden = false;
+    pinBubbleTop();
+    showGuidedStep();
+  }
+  function showGuidedStep() {
+    const g = guided; if (!g) return;
+    const step = g.steps[g.idx];
+    lastActivity = Date.now();
+    if (tourCount)
+      tourCount.textContent = "Step " + (g.idx + 1) + " of " + g.steps.length;
+    if (tourNext)
+      tourNext.textContent = g.idx === g.steps.length - 1 ? "Finish ✓" : "Next ▶";
+    if (step.clip) playClip(step.clip, { priority: true, guided: true });
+    guidedSay = true;
+    say(step.line);
+    guidedSay = false;
+    pinBubbleTop();
+    const t = step.target ? el(step.target) : null;
+    if (t) {
+      if (!roamJob(t, { guided: true })) {
+        avatarAct("teach", step.spot);
+        try { t.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        setTimeout(() => highlight(step.target), 550);
+      } else setTimeout(() => highlight(step.target), 1000);
+    } else {
+      if (!roamJob(null, { top: true, guided: true }))
+        avatarAct("teach", step.spot);
+      if (roamState === "home" && stageEl) {
+        try { stageEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      }
+    }
+  }
+  function advanceGuided() {
+    if (!guided) return;
+    guided.idx++;
+    if (guided.idx >= guided.steps.length) { endGuided(true); return; }
+    showGuidedStep();
+  }
+  function endGuided(done) {
+    const g = guided; if (!g) return;
+    guided = null;
+    if (tourCtl) tourCtl.hidden = true;
+    unpinBubble();
+    if (g.kind === "guide" && done) { st.guidesDone++; save(); }
+    if (roamState === "out") {
+      if (g.kind === "tour" && done)
+        setThenHome(Math.max(2000, ((B.CLIPS["tour-closing"] || {}).transcript || "").length * 72));
+      else setThenHome(1600);
+    }
+  }
+  if (bubble) bubble.addEventListener("click", e => {
+    if (!guided) return;
+    if (e.target && e.target.id === "birgTourSkip") { endGuided(false); return; }
+    advanceGuided();
+  });
+
   /* ---------- buttons: hello / guide / tour / teach / news / party / warn / dance ---------- */
   el("birgHello").addEventListener("click", () => {
+    if (guided) return;
+    bringIntoView();
     avatarAct("hover");
     playClip("welcome", { priority: true });
   });
-  let guideIdx = 0;
-  el("birgGuide").addEventListener("click", () => {
-    if (guideIdx >= B.GUIDE.length) guideIdx = 0;
-    const step = B.GUIDE[guideIdx++];
-    const c = B.CLIPS[step.clip];
-    lastActivity = Date.now();
-    say(step.label + " — " + (c ? c.transcript : ""));
-    playClip(step.clip, { priority: true });
-    if (!roamJob(el(step.target))) {
-      const spot = step.target === "plugCard" ? "ladder"
-                 : step.target === "fdTickets" ? "tickets" : "signal";
-      avatarAct("teach", spot);
-      setTimeout(() => highlight(step.target), 650);
-    } else setTimeout(() => highlight(step.target), 900);
-    if (roamState === "out") setThenHome(4200);
-    if (guideIdx >= B.GUIDE.length) { st.guidesDone++; save(); }
-  });
-  let tourBusy = false;
-  el("birgTour").addEventListener("click", async () => {
-    if (tourBusy) return;
-    tourBusy = true;
-    const my = ++roamSeq;
-    say("🗺️ The full tour, then — this is this, and this is that. Follow me, and mind the gears.");
-    playClip("tour-intro", { priority: true });
-    await new Promise(r => setTimeout(r, Math.max(6500, ((B.CLIPS["tour-intro"] || {}).transcript || "").length * 72)));
-    for (const stop of B.TOUR) {
-      if (my !== roamSeq && roamState === "home") break;
-      lastActivity = Date.now();
-      const target = el(stop.el);
-      if (!roamJob(target)) {
-        avatarAct("teach", stop.spot);
-        if (target) setTimeout(() => highlight(stop.el), 500);
-      } else if (target) setTimeout(() => highlight(stop.el), 1000);
-      if (stop.clip) { say(stop.line); playClip(stop.clip, { priority: true }); }
-      else say(stop.line);
-      await new Promise(r => setTimeout(r, stop.clip ? Math.max(6500, ((B.CLIPS[stop.clip] || {}).transcript || "").length * 72) : 4200));
-    }
-    say("🗺️ And that's the whole Foundry — you know where everything lives now. The Guide-me walk sets up your own key when you're ready.");
-    playClip("tour-closing", { priority: true });
-    if (roamState === "out") setThenHome(Math.max(2000, ((B.CLIPS["tour-closing"] || {}).transcript || "").length * 72));
-    tourBusy = false;
-  });
+  el("birgGuide").addEventListener("click", () => { startGuided("guide"); });
+  el("birgTour").addEventListener("click", () => { startGuided("tour"); });
   let lessonBag = B.lessonBag();
   const LESSON_SPOT = { "lesson-crypto": "why", "lesson-blockchain": "why",
     "lesson-polymarket": "tickets", "lesson-usdc": "ladder",
     "lesson-prime": "ladder", "lesson-pqc": "signal",
     "lesson-quantum": "signal", "lesson-banks": "pressure" };
   el("birgTeach").addEventListener("click", () => {
+    if (guided) return;
+    bringIntoView();
     const drawn = B.drawLesson(lessonBag);
     lessonBag = drawn.bag;
     lastActivity = Date.now();
@@ -7558,22 +7778,30 @@ function drawWaveMarks(ctx, cv) {
   });
   let newsBag = B.newsBag();
   el("birgNews").addEventListener("click", () => {
+    if (guided) return;
+    bringIntoView();
     const drawn = B.drawNews(newsBag);
     newsBag = drawn.bag;
     lastActivity = Date.now();
     if (playClip(drawn.key, { priority: true })) avatarAct("teach", "signal");
   });
   el("birgParty").addEventListener("click", () => {
+    if (guided) return;
+    bringIntoView();
     celebrate("party:cheer");
     playClip("win", { priority: true });
   });
   el("birgWarn").addEventListener("click", () => {
+    if (guided) return;
+    bringIntoView();
     avatarAct("warn");
     playClip("warn", { priority: true });
   });
   el("birgDance").addEventListener("click", () => {
+    if (guided) return;
     const d = randomDance();
     if (d) {
+      bringIntoView();
       avatarDance(d.id);
       say("💃 " + d.name + " — from the move library. The preloaded moves ship free; the special ones unlock by verified tip, and every unlock rides along in the save code.");
     }
@@ -7907,7 +8135,7 @@ function drawWaveMarks(ctx, cv) {
       if (roamOn()) { roamJob(null, { top: true }); setThenHome(3600); }
       return;
     }
-    if (act) avatarAct(act[0], act[1]);
+    if (act && !guided) avatarAct(act[0], act[1]);
     if (clip) announce(clip, {});
   }
   window.BIRGEERE_RT = { onWhy, playClip, say };
