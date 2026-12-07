@@ -33,13 +33,19 @@
     box-shadow: 0 0 0 2px var(--ink), 0 0 34px rgba(0,0,0,.65), inset 0 0 44px rgba(0,0,0,.55);
     padding: 16px 14px 20px; overflow: hidden;
   }
-  .hsBanner { max-width: 620px; margin: 0 auto 10px; }
-  .hsBanner a {
-    display: block; text-align: center; padding: 8px 10px 8px 16px;
+  .hsBanner { position: fixed; top: 0; left: 0; right: 0; z-index: 1300; height: 46px;
     background: linear-gradient(180deg, var(--brass-hi), var(--brass) 60%, var(--brass-lo));
-    color: var(--ink); border: 2px solid var(--brass-lo); border-radius: 10px;
-    font-size: 20px; font-weight: 700; letter-spacing: 6px; text-decoration: none;
-    box-shadow: 0 0 0 2px var(--ink), 0 0 22px rgba(0,0,0,.55);
+    border-bottom: 2px solid var(--brass-lo);
+    box-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .hsBanner a { display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: center; gap: 0 14px; height: 100%; padding: 0 12px;
+    color: var(--ink); text-decoration: none; text-align: center; line-height: 1.25; }
+  .hsMark { font-size: 19px; font-weight: 700; letter-spacing: 5px; white-space: nowrap; }
+  .hsCta { font-size: 14.5px; font-weight: 600; letter-spacing: .4px; }
+  body { padding-top: 58px; }
+  @media (max-width: 680px) {
+    .hsBanner { height: 74px; }
+    body { padding-top: 86px; }
   }
   h1 { font-size: 30px; margin: 0; letter-spacing: 4px; color: var(--brass-hi);
        text-shadow: 0 2px 0 var(--brass-lo), 0 0 18px rgba(240,195,92,.35); font-variant: small-caps; }
@@ -449,7 +455,7 @@
 </script>
 </head>
 <body>
-  <div class="hsBanner"><a href="https://arcade.highscores.live/">HIGHSCORES.LIVE</a></div>
+  <div class="hsBanner" id="hsBanner"><a href="https://arcade.highscores.live/"><span class="hsMark">HIGHSCORES.LIVE</span> <span class="hsCta">Get your own avatar at highscores.live</span></a></div>
 <main>
   <div class="machineTop">
     <span class="rivet r-tl"></span><span class="rivet r-tr"></span>
@@ -458,7 +464,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.3</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.4</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -800,7 +806,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.3 · shell token-foundry-v1.5.3</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.4 · shell token-foundry-v1.5.4</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -4225,7 +4231,7 @@ const BIRGEERE = (() => {
      of him from the target, the bubble's width carries a hard
      readable floor (240px — the sliver fix), and every rect is
      clamped fully inside the viewport. Pure geometry. */
-  function bubbleLayout(vw, vh, target, bubbleH) {
+  function bubbleLayout(vw, vh, target, bubbleH, topInset) {
     const aw = Math.max(120, Math.min(200, Math.round(vw * 0.5)));
     const ah = Math.round(aw * 1.14);
     let bw = Math.min(340, Math.max(240, Math.round(vw * 0.78)));
@@ -4233,21 +4239,24 @@ const BIRGEERE = (() => {
     const bh = bubbleH || 110;
     const clampCX = (cx, w) =>
       Math.max(8, Math.min(Math.round(cx - w / 2), vw - w - 8));
+    /* v1.5.4: the floating highscores.live banner owns the
+       top of the viewport — his usable sky starts below it */
+    const T = Math.max(8, topInset || 8);
     const topMode = () => {
       const ax = clampCX(vw / 2, aw);
-      return { avatar: { left: ax, top: 8, width: aw, height: ah },
-               bubble: { left: clampCX(ax + aw / 2, bw), top: 8 + ah + 10,
+      return { avatar: { left: ax, top: T, width: aw, height: ah },
+               bubble: { left: clampCX(ax + aw / 2, bw), top: T + ah + 10,
                          width: bw, side: "below" } };
     };
     if (!target) return topMode();
     const ax = clampCX(target.left + target.width / 2, aw);
     const aboveTop = target.top - ah - 12;
-    if (aboveTop - bh - 10 >= 8)
+    if (aboveTop - bh - 10 >= T)
       return { avatar: { left: ax, top: aboveTop, width: aw, height: ah },
                bubble: { left: clampCX(ax + aw / 2, bw),
                          top: aboveTop - bh - 10, width: bw, side: "above" } };
     const belowTop = target.bottom + 12;
-    if (belowTop + ah + 10 + bh <= vh - 8)
+    if (belowTop >= T && belowTop + ah + 10 + bh <= vh - 8)
       return { avatar: { left: ax, top: belowTop, width: aw, height: ah },
                bubble: { left: clampCX(ax + aw / 2, bw),
                          top: belowTop + ah + 10, width: bw, side: "below" } };
@@ -4615,8 +4624,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.3";
-  const SHELL = "token-foundry-v1.5.3";
+  const VERSION = "v1.5.4";
+  const SHELL = "token-foundry-v1.5.4";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -6924,10 +6933,14 @@ function drawWaveMarks(ctx, cv) {
                            width: tr2.width, bottom: tr2.bottom } : null;
     /* two passes: the layout fixes the bubble's width first,
        then its true height at that width feeds the geometry */
-    let lay = B.bubbleLayout(vw, vh, target, 110);
+    /* v1.5.4: he never flies under the floating banner —
+       his sky starts one banner-height (plus a breath) down */
+    const hbEl = document.getElementById("hsBanner");
+    const topInset = hbEl ? hbEl.offsetHeight + 8 : 8;
+    let lay = B.bubbleLayout(vw, vh, target, 110, topInset);
     if (bubble) {
       bubble.style.width = lay.bubble.width + "px";
-      lay = B.bubbleLayout(vw, vh, target, bubble.offsetHeight || 110);
+      lay = B.bubbleLayout(vw, vh, target, bubble.offsetHeight || 110, topInset);
     }
     return lay;
   }
