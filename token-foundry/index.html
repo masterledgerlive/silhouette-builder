@@ -33,6 +33,14 @@
     box-shadow: 0 0 0 2px var(--ink), 0 0 34px rgba(0,0,0,.65), inset 0 0 44px rgba(0,0,0,.55);
     padding: 16px 14px 20px; overflow: hidden;
   }
+  .hsBanner { max-width: 620px; margin: 0 auto 10px; }
+  .hsBanner a {
+    display: block; text-align: center; padding: 8px 10px 8px 16px;
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass) 60%, var(--brass-lo));
+    color: var(--ink); border: 2px solid var(--brass-lo); border-radius: 10px;
+    font-size: 20px; font-weight: 700; letter-spacing: 6px; text-decoration: none;
+    box-shadow: 0 0 0 2px var(--ink), 0 0 22px rgba(0,0,0,.55);
+  }
   h1 { font-size: 30px; margin: 0; letter-spacing: 4px; color: var(--brass-hi);
        text-shadow: 0 2px 0 var(--brass-lo), 0 0 18px rgba(240,195,92,.35); font-variant: small-caps; }
   h2 { font-size: 19px; margin: 4px 0 8px; color: var(--brass-hi); letter-spacing: 1px; }
@@ -441,6 +449,7 @@
 </script>
 </head>
 <body>
+  <div class="hsBanner"><a href="https://arcade.highscores.live/">HIGHSCORES.LIVE</a></div>
 <main>
   <div class="machineTop">
     <span class="rivet r-tl"></span><span class="rivet r-tr"></span>
@@ -449,7 +458,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.2</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.3</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -791,7 +800,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.2 · shell token-foundry-v1.5.2</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.3 · shell token-foundry-v1.5.3</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -4606,8 +4615,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.2";
-  const SHELL = "token-foundry-v1.5.2";
+  const VERSION = "v1.5.3";
+  const SHELL = "token-foundry-v1.5.3";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
