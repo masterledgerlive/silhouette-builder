@@ -453,12 +453,25 @@
      banner while he speaks, reacts, or runs a guided
      sequence, so his words are never off-screen */
   #birgBubble.pinned::after { display: none; }
-  #birgTourCtl { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  #birgTourCtl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
   #birgTourCtl[hidden] { display: none; }
-  #birgTourCtl button { flex: 0 0 auto; padding: 9px 14px; font-size: 15px; cursor: pointer; }
+  #birgTourCtl button { flex: 1 1 auto; min-width: 0; padding: 9px 14px; font-size: 15px; cursor: pointer; }
   #birgTourNext { font-weight: 700; }
-  #birgTourCount { flex: 1 1 auto; text-align: center; font-size: 12.5px;
+  /* v1.5.6: the step counter gets its OWN full line at the
+     top of the control block — in v1.5.5 the single row
+     (Next + counter + Skip) overflowed the bubble on a
+     phone and the counter was squeezed into a clipped
+     sliver at the bubble's right edge (David, Dec 7 02:31) */
+  #birgTourCount { flex: 1 1 100%; order: -1; text-align: center; font-size: 12.5px;
     letter-spacing: .08em; color: #f0c268; }
+  /* v1.5.6: a guided bubble is a column — header, scrolling
+     step text, controls fixed at the bottom — so a capped
+     bubble keeps Next / Skip on screen at all times */
+  #birgBubble.guided { display: flex; flex-direction: column; }
+  #birgBubble.guided::after { display: none; }
+  #birgBubble.guided #birgBubbleText { flex: 1 1 auto; min-height: 0; }
+  #birgBubble.guided-capped #birgBubbleText { overflow-y: auto; }
+  #birgBubble.guided #birgTourCtl { flex: 0 0 auto; }
   /* ---- v1.5.1 tip gear: sections start small, expand on demand ---- */
   .birgGearHead { display: flex; align-items: center; gap: 8px; width: 100%;
     margin: 0; padding: 9px 11px; cursor: pointer; text-align: left;
@@ -485,7 +498,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.5</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.6</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -832,7 +845,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.5 · shell token-foundry-v1.5.5</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.6 · shell token-foundry-v1.5.6</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -4320,6 +4333,108 @@ const BIRGEERE = (() => {
     }
     return top;
   }
+  /* ---------- v1.5.6: the GUIDED layout (pure) ----------
+     Where the pair may stand during a guided sequence
+     (tour / setup guide) so the box a step is ABOUT stays
+     fully visible — David's phone re-test (Dec 7, 02:31
+     EST): the v1.5.5 bubble pinned to the top of the
+     viewport at full height while the target sat centered
+     behind it, and Birgeere stood full-size over the
+     text. The law here: the pair docks in a free band —
+     BELOW the target (target scrolled to just under the
+     banner) by preference, else ABOVE it (target scrolled
+     to just above the radio bar) — the avatar goes MINI,
+     and when neither band fits the whole bubble the
+     bubble is capped to the larger band, side-by-side
+     with him, its step text scrolling inside while the
+     header and the Next / Skip controls stay put. Pure
+     geometry: given the target's current viewport rect
+     and the bubble's real measured height at its guided
+     width, returns the dock, the target's desired
+     viewport top (the deliberate scroll), and both
+     rects. */
+  function guidedLayout(vw, vh, target, bubbleH, topInset, bottomLimit, preferDock) {
+    const aw = Math.max(88, Math.min(104, Math.round(vw * 0.25)));
+    const ah = Math.round(aw * 1.14);
+    let bw = Math.min(430, Math.max(240, Math.round(vw * 0.92)));
+    bw = Math.min(bw, vw - 16);
+    const bh = bubbleH || 110;
+    const T = Math.max(8, topInset || 8);
+    const B = Math.max(T + 40, bottomLimit || (vh - 8));
+    const clampCX = (cx, w) =>
+      Math.max(8, Math.min(Math.round(cx - w / 2), vw - w - 8));
+    const pairStack = ah + 10 + bh;
+    if (!target) {
+      /* no target (the tour's opening words): the pair
+         parks under the banner, mini, the bubble capped
+         to the usable sky if the words run long */
+      const capH = Math.max(60, B - (T + ah + 10));
+      const capped = bh > capH;
+      return { dock: "top", capped, targetTop: null,
+               avatar: { left: clampCX(vw / 2, aw), top: T, width: aw, height: ah },
+               bubble: { left: clampCX(vw / 2, bw), top: T + ah + 10, width: bw,
+                         height: capped ? capH : bh, side: "below" } };
+    }
+    const tH = target.bottom - target.top;
+    const bandFor = (dock, tTop) =>
+      dock === "below" ? B - (tTop + tH + 12) : (tTop - 12) - T;
+    /* candidate placements, in preference order: the
+       docked-below scroll (target just under the banner)
+       first, then the natural bands, then docked-above
+       (target just above the radio bar) */
+    const cands = [];
+    const push = (dock, targetTop) => {
+      if (!cands.some(c => c.dock === dock && c.targetTop === targetTop))
+        cands.push({ dock, targetTop });
+    };
+    if (preferDock === "below" || preferDock === "above")
+      push(preferDock, target.top);
+    push("below", T);
+    push("below", target.top);
+    push("above", target.top);
+    push("above", B - tH);
+    const build = (c, capped) => {
+      const eff = { left: target.left, width: target.width,
+                    top: c.targetTop, bottom: c.targetTop + tH };
+      const cx = eff.left + eff.width / 2;
+      if (!capped) {
+        if (c.dock === "below") {
+          const aTop = eff.bottom + 12;
+          return { dock: c.dock, capped: false, targetTop: c.targetTop,
+                   avatar: { left: clampCX(cx, aw), top: aTop, width: aw, height: ah },
+                   bubble: { left: clampCX(cx, bw), top: aTop + ah + 10,
+                             width: bw, height: bh, side: "below" } };
+        }
+        const aTop = eff.top - 12 - ah;
+        return { dock: c.dock, capped: false, targetTop: c.targetTop,
+                 avatar: { left: clampCX(cx, aw), top: aTop, width: aw, height: ah },
+                 bubble: { left: clampCX(cx, bw), top: aTop - bh - 10,
+                           width: bw, height: bh, side: "above" } };
+      }
+      /* capped: side by side inside the band — him mini
+         at the left, the bubble filling the band's height
+         beside him, its step text scrolling inside */
+      const band = Math.max(0, bandFor(c.dock, c.targetTop));
+      const bTop = c.dock === "below" ? eff.bottom + 12 : T;
+      const aH = Math.min(ah, Math.max(48, band));
+      const bLeft = 8 + aw + 10;
+      return { dock: c.dock, capped: true, targetTop: c.targetTop,
+               avatar: { left: 8, top: bTop + Math.max(0, Math.round((band - aH) / 2)),
+                         width: aw, height: aH },
+               bubble: { left: bLeft, top: bTop,
+                         width: Math.max(160, vw - 8 - bLeft),
+                         height: Math.max(48, band), side: c.dock } };
+    };
+    for (const c of cands)
+      if (bandFor(c.dock, c.targetTop) >= pairStack) return build(c, false);
+    /* neither band fits the whole bubble: cap it into
+       the largest band on offer */
+    let best = cands[0];
+    for (const c of cands)
+      if (bandFor(c.dock, c.targetTop) > bandFor(best.dock, best.targetTop)) best = c;
+    return build(best, true);
+  }
+
   return { CLIPS, LESSON_KEYS, NEWS_KEYS, GUIDE, TOUR, EVENT_CLIP, EVENT_ACT,
            MOVES, OUTFITS, DANCES, DECOR, PARTIES, UNLOCK_ORDER, itemName,
            defaultState, isUnlocked, nextUnlock, applyTip, canWear, canDance,
@@ -4328,7 +4443,7 @@ const BIRGEERE = (() => {
            isSpent, markSpent,
            gradePrediction, applyGrade, predLine,
            encodeSave, decodeSave, lessonBag, newsBag,
-           VIEW_DENSITIES, applyViewOrder, bubbleLayout,
+           VIEW_DENSITIES, applyViewOrder, bubbleLayout, guidedLayout,
            gearSections, gearOpen,
            drawLesson, drawNews };
 })();
@@ -4682,8 +4797,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.5";
-  const SHELL = "token-foundry-v1.5.5";
+  const VERSION = "v1.5.6";
+  const SHELL = "token-foundry-v1.5.6";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -6975,8 +7090,8 @@ function drawWaveMarks(ctx, cv) {
   function syncBubble() {
     if (!bubble) return;
     if (guided) {
-      /* v1.5.5: a guided sequence owns the bubble — pinned
-         under the banner with the step's own words and its
+      /* v1.5.5: a guided sequence owns the bubble — standing
+         in its free band with the step's own words and its
          Next / Skip controls; nothing else may write it */
       bubble.classList.remove("off");
       return;
@@ -7668,8 +7783,9 @@ function drawWaveMarks(ctx, cv) {
        advances; Skip Tutorial ends it. It never advances on
        a timer and never gives up: it ends only when the user
        finishes it, skips it, or leaves the page.
-     - His bubble rides pinned under the floating banner for
-       the whole sequence, words and controls together.
+     - His bubble rides in a free band beside the step's
+       box for the whole sequence, words and controls
+       together — never over the box itself (v1.5.6).
      - THE FOCUS RULE (spec Addendum 7): while a sequence
        runs he does not speak, pop, fly or celebrate for
        anything else. The board keeps working — calls still
@@ -7696,8 +7812,96 @@ function drawWaveMarks(ctx, cv) {
     if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
     guided = { kind, steps: guidedSteps(kind), idx: 0 };
     if (tourCtl) tourCtl.hidden = false;
-    pinBubbleTop();
     showGuidedStep();
+  }
+  /* ---------- v1.5.6: guided placement — the pair stands in a free band ----------
+     David's phone re-test (Dec 7, 02:31 EST): the tour /
+     guide bubble pinned to the top of the viewport while
+     the step's box sat centered behind it — he could not
+     see the very thing each step described. Now each step
+     measures its own bubble at its guided width, asks
+     B.guidedLayout for a free band, scrolls the target
+     deliberately to the plan's geometry (just under the
+     banner when the pair docks below, just above the
+     radio bar when it docks above — never block:"center"),
+     and stands the MINI pair in the band. The step's box
+     is lit without highlight()'s center-scroll. */
+  function guidedLight(id) {
+    const t = el(id);
+    if (!t) return;
+    t.classList.add("birg-lit");
+    clearTimeout(litTimer);
+    litTimer = setTimeout(() => t.classList.remove("birg-lit"), 4200);
+  }
+  function applyGuidedPlan(plan, step) {
+    if (bubble) {
+      bubble.style.width = plan.bubble.width + "px";
+      bubble.style.left = plan.bubble.left + "px";
+      bubble.style.top = plan.bubble.top + "px";
+      if (plan.capped) {
+        bubble.style.height = plan.bubble.height + "px";
+        bubble.classList.add("guided-capped");
+      } else {
+        bubble.style.height = "";
+        bubble.classList.remove("guided-capped");
+      }
+      bubble.classList.remove("off");
+      bubblePinned = true;
+      lastBubbleRect = plan.bubble;
+    }
+    if (roamOn()) {
+      if (roamState === "home") liftOut();
+      if (roamState === "out") {
+        stageEl.classList.remove("drifting");
+        stageEl.style.width = plan.avatar.width + "px";
+        stageEl.style.height = plan.avatar.height + "px";
+        animateFly({ sx: plan.avatar.left - homeRect.left,
+                     sy: plan.avatar.top - homeRect.top }, FLY_MS);
+      }
+    } else avatarAct("teach", step.spot);
+    if (step.target) guidedLight(step.target);
+  }
+  function guidedPlace(step) {
+    if (!bubble) return;
+    bubble.classList.add("guided");
+    bubble.classList.remove("pinned", "guided-capped");
+    bubblePinTop = false;
+    bubble.style.height = "";
+    /* the bubble's REAL height: set its guided width
+       first, then measure it with this step's own words
+       and controls inside */
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let bw0 = Math.min(430, Math.max(240, Math.round(vw * 0.92)));
+    bw0 = Math.min(bw0, vw - 16);
+    bubble.style.width = bw0 + "px";
+    const bh = bubble.offsetHeight || 160;
+    const hbEl = document.getElementById("hsBanner");
+    const T = (hbEl ? hbEl.offsetHeight : 0) + 8;
+    const barEl = el("birgBar");
+    const B = vh - (barEl ? barEl.offsetHeight : 96) - 8;
+    const t = step.target ? el(step.target) : null;
+    const rectOf = e => {
+      const r = e.getBoundingClientRect();
+      return { left: r.left, top: r.top, width: r.width, bottom: r.bottom };
+    };
+    let plan = B.guidedLayout(vw, vh, t ? rectOf(t) : null, bh, T, B, null);
+    const settle = () => {
+      /* re-measure after the deliberate scroll and place
+         the pair for the geometry as it truly landed,
+         keeping the chosen dock */
+      plan = B.guidedLayout(window.innerWidth, window.innerHeight,
+                            t ? rectOf(t) : null, bh, T, B,
+                            plan.dock === "top" ? null : plan.dock);
+      applyGuidedPlan(plan, step);
+    };
+    const trNow = t ? t.getBoundingClientRect() : null;
+    if (t && plan.targetTop != null && Math.abs(trNow.top - plan.targetTop) > 2) {
+      /* the deliberate scroll: the target ends just under
+         the banner (pair below) or just above the radio
+         bar (pair above) — never centered behind the pair */
+      try { window.scrollBy({ top: trNow.top - plan.targetTop, behavior: "smooth" }); } catch (e) {}
+      setTimeout(settle, 480);
+    } else settle();
   }
   function showGuidedStep() {
     const g = guided; if (!g) return;
@@ -7711,21 +7915,9 @@ function drawWaveMarks(ctx, cv) {
     guidedSay = true;
     say(step.line);
     guidedSay = false;
-    pinBubbleTop();
-    const t = step.target ? el(step.target) : null;
-    if (t) {
-      if (!roamJob(t, { guided: true })) {
-        avatarAct("teach", step.spot);
-        try { t.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
-        setTimeout(() => highlight(step.target), 550);
-      } else setTimeout(() => highlight(step.target), 1000);
-    } else {
-      if (!roamJob(null, { top: true, guided: true }))
-        avatarAct("teach", step.spot);
-      if (roamState === "home" && stageEl) {
-        try { stageEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
-      }
-    }
+    /* v1.5.6: the pair stands in a free band beside the
+       step's box — never pinned over it (see guidedPlace) */
+    guidedPlace(step);
   }
   function advanceGuided() {
     if (!guided) return;
@@ -7736,6 +7928,13 @@ function drawWaveMarks(ctx, cv) {
   function endGuided(done) {
     const g = guided; if (!g) return;
     guided = null;
+    if (bubble) {
+      /* v1.5.6: hand the bubble back — guided sizing and
+         the capped scroll come off; normal speech resumes
+         (his size comes back on the drift home) */
+      bubble.classList.remove("guided", "guided-capped");
+      bubble.style.height = "";
+    }
     if (tourCtl) tourCtl.hidden = true;
     unpinBubble();
     if (g.kind === "guide" && done) { st.guidesDone++; save(); }
