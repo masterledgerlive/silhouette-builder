@@ -547,6 +547,162 @@
   .birgGearBody { padding-top: 8px; }
   .birgGearBody[hidden] { display: none; }
 </style>
+<style id="stageStyle">
+  /* ===== v1.5.9 THE STAGE — the Foundry's big-screen face =====
+     A fixed full-screen overlay at z-index 1000: above the
+     radio bar (999), below Birgeere's roaming apparatus
+     (1200+) and the site banner (1300), so he and his
+     bubble / wheel / toolbox / projector keep their own
+     sky above it. The original app view underneath is
+     never restyled — the stage is a face, not a rewrite. */
+  body.stage-on { overflow: hidden; }
+  #stageView { position: fixed; inset: 0; z-index: 1000; overflow: hidden;
+    background: #07030f; color: var(--cream, #f3e9d2); }
+  #stageView.off { display: none; }
+  #stageBg { position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; z-index: 0; }
+  #stageHeatLabel { position: absolute; left: 10px; bottom: 108px; z-index: 5;
+    max-width: 400px; font-size: 11px; line-height: 1.5;
+    color: rgba(243,233,210,.78); background: rgba(5,2,14,.55);
+    padding: 5px 9px; border-radius: 8px; pointer-events: none; }
+  #stageTop { position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 10px 16px 4px; pointer-events: none; }
+  #stagePxBox { min-width: 168px; }
+  #stagePx { font-size: clamp(19px, 2.6vw, 30px); font-weight: 800;
+    color: #fff; text-shadow: 0 2px 10px #000; }
+  #stageDials { display: flex; gap: 12px; font-size: clamp(13px, 1.5vw, 17px);
+    font-weight: 700; margin-top: 2px; }
+  #stageUp { color: var(--up, #3ddc84); }
+  #stageDown { color: var(--down, #ff5d73); }
+  #stageCallBox { flex: 1 1 auto; text-align: center; }
+  #stageCall { font-size: clamp(20px, 3.4vw, 36px); font-weight: 800;
+    letter-spacing: .02em; color: #fff; text-shadow: 0 2px 12px #000; }
+  #stageCallSub { font-size: clamp(12px, 1.5vw, 16px);
+    color: rgba(243,233,210,.85); margin-top: 2px; }
+  #stageClock { font-size: clamp(12px, 1.4vw, 15px); margin-top: 3px;
+    color: var(--brass-hi, #f0c268); font-weight: 700; letter-spacing: .08em; }
+  #stageRecBox { min-width: 190px; text-align: right; }
+  #stageRecord { font-size: clamp(14px, 1.7vw, 19px); font-weight: 800;
+    color: #fff; text-shadow: 0 2px 8px #000; }
+  #stageBank { font-size: clamp(12px, 1.4vw, 15px);
+    color: rgba(243,233,210,.85); margin-top: 2px; }
+  #stageVer { font-size: 11px; color: rgba(243,233,210,.5); margin-top: 3px;
+    letter-spacing: .1em; }
+  .stageGlass { background: rgba(9,5,22,.84); border: 1px solid rgba(240,194,104,.35);
+    border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5);
+    backdrop-filter: blur(3px); }
+  .stageCardHead { font-size: 12px; font-weight: 800; letter-spacing: .13em;
+    color: var(--brass-hi, #f0c268); margin-bottom: 6px; }
+  #stageCalls { position: absolute; left: 10px; top: 100px; bottom: 118px;
+    width: 264px; z-index: 15; padding: 10px 11px; overflow: hidden; }
+  #stageRail { overflow: hidden; }
+  .stageEv { font-size: 12.5px; line-height: 1.45; padding: 5px 8px;
+    margin-bottom: 5px; border-left: 3px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.045); border-radius: 0 8px 8px 0;
+    color: rgba(243,233,210,.92); }
+  .stageEv.win { border-left-color: var(--up, #3ddc84); }
+  .stageEv.loss { border-left-color: var(--down, #ff5d73); }
+  .stageEv.sig { border-left-color: var(--brass-hi, #f0c268); }
+  #stageRight { position: absolute; right: 10px; top: 100px; width: 302px;
+    z-index: 15; display: flex; flex-direction: column; gap: 10px; }
+  .stageCard { padding: 10px 12px; }
+  .stageCard p { font-size: 12.5px; line-height: 1.5; margin: 4px 0 8px;
+    color: rgba(243,233,210,.88); }
+  .stageCard a.stageDoor { display: block; text-align: center; margin-top: 6px;
+    padding: 8px 10px; border-radius: 9px; font-weight: 700; font-size: 13.5px;
+    color: #0c2f37; background: linear-gradient(180deg, #f0c268, #c99634);
+    text-decoration: none; }
+  .stageCard a.stageDoor2 { display: block; text-align: center; margin-top: 6px;
+    padding: 7px 10px; border-radius: 9px; font-weight: 700; font-size: 13px;
+    color: var(--cream, #f3e9d2); border: 1px solid rgba(240,194,104,.5);
+    text-decoration: none; }
+  .stageMediaBtns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .stageMediaBtns button, #stageQuick button, #stagePanelsBar button,
+  #stageLevers button, .stagePanelBody button[data-roomlink] {
+    background: rgba(255,255,255,.07); color: var(--cream, #f3e9d2);
+    border: 1px solid rgba(240,194,104,.45); border-radius: 9px;
+    padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .stageMediaBtns input[type="range"] { width: 84px; vertical-align: middle; }
+  #stageRadioStatus { font-size: 12px; color: rgba(243,233,210,.75);
+    margin-top: 6px; }
+  .stageLinks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .stageLinks a { font-size: 12px; color: var(--brass-hi, #f0c268);
+    border: 1px solid rgba(240,194,104,.35); border-radius: 20px;
+    padding: 3px 9px; text-decoration: none; }
+  #stageHost { position: absolute; left: 288px; right: 326px; top: 100px;
+    bottom: 118px; z-index: 10; display: flex; align-items: center;
+    justify-content: center; }
+  #stageHostNote { position: absolute; top: 4px; left: 50%;
+    transform: translateX(-50%); width: max-content; max-width: 92%;
+    font-size: 12px; color: rgba(243,233,210,.75); text-align: center;
+    background: rgba(5,2,14,.5); padding: 4px 10px; border-radius: 8px; }
+  #birgStage.in-stage { position: relative; width: 100%; height: 100%;
+    max-width: 660px; max-height: 540px; min-height: 0; margin: 0; }
+  #stageQuick { position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: 54px; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px;
+    justify-content: center; max-width: 58%; }
+  #stageLevers { position: absolute; left: 10px; bottom: 10px; z-index: 30;
+    display: flex; gap: 8px; align-items: center; max-width: 40%; }
+  #stageGo { background: linear-gradient(180deg, #2f9e63, #1e6b41) !important;
+    border-color: #3ddc84 !important; color: #fff !important;
+    font-size: 15px !important; padding: 9px 16px !important; }
+  #stageStop { background: linear-gradient(180deg, #8e2434, #5f1622) !important;
+    border-color: #ff5d73 !important; color: #fff !important;
+    font-size: 15px !important; padding: 9px 16px !important; }
+  #stageState { font-size: 11.5px; color: rgba(243,233,210,.75);
+    max-width: 210px; line-height: 1.4; }
+  #stagePanelsBar { position: absolute; right: 10px; bottom: 10px; z-index: 30;
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+    max-width: 46%; }
+  #stageExit { background: linear-gradient(180deg, #f0c268, #c99634) !important;
+    color: #0c2f37 !important; border-color: #f0c268 !important; }
+  .stagePanel { position: absolute; z-index: 40; width: min(580px, 94vw);
+    max-height: 76%; display: flex; flex-direction: column;
+    background: rgba(9,5,22,.94); border: 1.5px solid rgba(240,194,104,.55);
+    border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.65); }
+  .stagePanel.off { display: none; }
+  .stagePanelHead { display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 9px 12px; cursor: grab; touch-action: none;
+    border-bottom: 1px solid rgba(240,194,104,.3);
+    font-size: 12.5px; font-weight: 800; letter-spacing: .12em;
+    color: var(--brass-hi, #f0c268); }
+  .stagePanelHead button { background: rgba(255,255,255,.08);
+    color: var(--cream, #f3e9d2); border: 1px solid rgba(240,194,104,.4);
+    border-radius: 7px; padding: 3px 9px; cursor: pointer; font-weight: 700; }
+  .stagePanelBody { overflow-y: auto; padding: 10px 12px; }
+  .stagePanelBody .card { margin: 0 0 10px; }
+  .stagePanelBody button[data-roomlink] { display: block; width: 100%;
+    margin-top: 7px; text-align: left; }
+  #stageRotate { position: absolute; top: 50%; left: 50%; z-index: 50;
+    transform: translate(-50%, -50%); display: none;
+    background: rgba(9,5,22,.92); border: 1.5px solid var(--brass-hi, #f0c268);
+    color: var(--cream, #f3e9d2); border-radius: 12px; padding: 12px 18px;
+    font-size: 15px; font-weight: 700; text-align: center; max-width: 84vw; }
+  @media (orientation: portrait) and (max-width: 760px) {
+    #stageRotate { display: block; }
+  }
+  @media (max-width: 980px) {
+    #stageCalls { width: 196px; }
+    #stageRight { width: 238px; }
+    #stageHost { left: 218px; right: 260px; }
+    #stageQuick { max-width: 50%; }
+    #stageHeatLabel { display: none; }
+  }
+  @media (max-width: 680px) {
+    #stageCalls { width: 148px; top: 118px; }
+    #stageRight { width: 178px; top: 118px; }
+    #stageHost { left: 166px; right: 196px; top: 118px; }
+    #stageRecBox { display: none; }
+    #stagePxBox { min-width: 0; }
+    .stageEv { font-size: 11px; }
+  }
+  .stageToggleBtn { display: block; width: 100%; margin-top: 12px;
+    padding: 11px 14px; border-radius: 11px; cursor: pointer;
+    font-size: 15.5px; font-weight: 800; letter-spacing: .04em;
+    color: #0c2f37; background: linear-gradient(180deg, #f0c268, #c99634);
+    border: 1.5px solid #8a6524; }
+</style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -562,7 +718,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.7</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.9</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -574,6 +730,8 @@
     </div>
     <p class="joinHow">Where the code goes: when the Muse sign-up screen opens, look for the invite / referral code box on that screen and type <strong>BUD12L</strong> there before you finish signing up.</p>
     <p class="sub" style="margin:9px 0 0">Polymarket US is where the machine plays: join there first if you need the account your key will come from.</p>
+    <button id="stageToggle" type="button" class="stageToggleBtn">🎬 THE STAGE — the big-screen view</button>
+    <p class="sub" style="margin:6px 0 0">The Stage is Birgeere's big wide face: him hovering over the live chart and the price-path heat, every call as it fires, the TV and media on the right and the crew's chat corner above it. On a computer it opens by itself; on this phone the button opens it sideways — turn the phone for the full width. The app view you know stays exactly as it is, one tap back.</p>
   </div>
 
   <div class="card" id="fdPanel">
@@ -648,6 +806,9 @@
     <h2 class="fdH">Tickets — Polymarket's own words, verified live</h2>
     <div class="sync-line" id="fdSync">venue sync: no read yet — ticket states stand on the plug's own record until the venue answers</div>
     <div id="fdTickets"><p class="sub">No tickets yet — when the machine places an order, its ticket stands here and moves only on the venue's own reads.</p></div>
+    <h2 class="fdH">My mirror book — every play the mirror made for you</h2>
+    <p class="sub" style="margin:2px 0 6px">Your own track record, kept in the app on this device: every mirrored play with its window, side, stake, price and outcome — the book the lane's record can be audited against, any time.</p>
+    <div id="fdMirrorBook"><p class="sub">No mirrored plays yet — when the mirror runs, every play it makes for you stands here: window, side, stake, price, outcome. Kept on this device, it survives reloads.</p></div>
     <h2 class="fdH">Why the machine moved</h2>
     <p class="sub" style="margin:2px 0 6px">Every move, with the numbers it acted on. Book = the engine's own ledger; venue = Polymarket's own reads — the tickets above move on venue reads only.</p>
     <div class="ticker whyfeed" id="fdWhy"><div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div></div>
@@ -955,7 +1116,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.7 · shell token-foundry-v1.5.7</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.9 · shell token-foundry-v1.5.9</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -2890,6 +3051,20 @@ const MODES = (() => {
   // the solve said. Full: the ladder's rescale of the solve.
   function mainStake(ctx, stakeRec, bankRec) {
     if (ctx.mode === "full" && ctx.ladder) {
+      /* v1.5.8 MIRROR: the full run sizes off the person's
+         ACTUAL venue balance, staged by the wiring's
+         prestage read — the lane's solve, scaled by
+         balance / $35 (the Foundry cap), with NO bucket
+         division and NO hard cap in the way. The ladder
+         rescale below remains only as the fallback for a
+         moment when no balance read is in hand; the record
+         never invents a balance it did not read. */
+      if (ctx.balance != null && isFinite(ctx.balance) &&
+          typeof MIRROR !== "undefined") {
+        const sc = MIRROR.scaleFor(ctx.balance);
+        if (sc != null && sc > 0 && stakeRec > 0)
+          return { stake: MIRROR.scaleStake(stakeRec, sc), scale: sc };
+      }
       const s = LADDER.rescale(stakeRec, bankRec, ctx.ladder.betting);
       return { stake: s.stake, scale: s.scale };
     }
@@ -2898,6 +3073,98 @@ const MODES = (() => {
   return { TEST_STAKE, openingDecision, canEngageFull, mainStake };
 })();
 // === MODES END ===
+// === MIRROR START ===
+/* ---- THE MIRROR (v1.5.8, David's order, Dec 7, 2026
+   ~23:20 EST): the Foundry IS the desk lane, mirrored —
+   same windows, same sides, every leg the lane fires —
+   with stakes scaled to the person's own balance against
+   the lane's $35 model bank. A $35 balance plays at full
+   size; $5 plays every play at 1/7 size; $1 at 1/35. NO
+   play is skipped for smallness by this app: the only
+   floor is the venue's own, and a play under it is
+   surfaced on its ticket and in the mirror book as
+   "below venue minimum" — selected, recorded, never
+   silently dropped. Pure logic: the solve is the sealed
+   ENGINE's own (growthStake + catchPlan + dipAddStake),
+   the wiring supplies balances and obeys the plan. ---- */
+const MIRROR = (() => {
+  const MODEL_BANK = 35.0;
+  // A stake under one cent cannot be expressed in the
+  // venue's own Amount form (the plug prices to 2dp); it
+  // is the surfacing line for "below venue minimum".
+  const VENUE_MIN_STAKE = 0.01;
+  const r4 = x => Math.round((x + Number.EPSILON) * 10000) / 10000;
+  // The Foundry cap, the FOUNDRY block's own rule: the
+  // machine works with any start of $35 or under; an
+  // account holding more plays with $35 of it.
+  function scaleFor(balance) {
+    if (balance == null || !isFinite(balance)) return null;
+    const wb = Math.max(0, Math.min(parseFloat(balance), MODEL_BANK));
+    return r4(wb / MODEL_BANK);
+  }
+  function scaleStake(modelStake, scale) {
+    return r4(parseFloat(modelStake) * scale);
+  }
+  function scaleShares(modelShares, scale) {
+    return r4(parseFloat(modelShares) * scale);
+  }
+  function belowMin(stake) { return !(stake >= VENUE_MIN_STAKE); }
+  // The window's FULL play plan on the $35 model: the main
+  // entry (the sealed growth solve), its automatic exit
+  // tickets (the resting 0.98 mark sell + the exit30
+  // profit-lock), the catch set (every tier, flat model
+  // stake), and the conditional dip leg (the lane's dip
+  // ladder: one add at entry - 0.10, only inside the
+  // 150-second dip gate, its sell ticket premade at the
+  // fill + 0.15). Selection only — prices decide the
+  // conditional legs live, exactly as the lane decides.
+  function planWindow(o) {
+    const s = ENGINE.growthStake({ bank: o.bank, unit: o.unit,
+      ask: o.ask, winStreak: o.winStreak || 0,
+      w: o.w || 0, l: o.l || 0, terryPct: o.pct });
+    const shares = r4(s.stake / o.ask);
+    const plays = [
+      { leg: "main", side: o.side, stake: s.stake, qty: shares,
+        price: o.ask },
+      { leg: "mark-exit", side: o.side, stake: null, qty: shares,
+        price: 0.98,
+        note: "the automatic 0.98 sell ticket — rests on an UP fill; a watched close fires it otherwise" },
+      { leg: "exit30", side: o.side, stake: null, qty: shares,
+        price: null,
+        note: "conditional — the 1.30x profit-lock close (entries at or under 0.70)" }
+    ];
+    for (const c of ENGINE.catchPlan(o.tiers, o.catchStake))
+      plays.push({ leg: "catch", engine: c.engine, tier: c.tier,
+                   side: o.side, stake: c.stake, qty: c.qty,
+                   price: c.tier,
+                   note: "resting limit at the tier; its 0.50 sell ticket follows a fill" });
+    const dipStake = ENGINE.dipAddStake(s.stake, 1);
+    if (dipStake != null)
+      plays.push({ leg: "dip", side: o.side, stake: dipStake,
+                   qty: r4(dipStake / Math.max(0.01, r4(o.ask - 0.10))),
+                   price: r4(o.ask - 0.10),
+                   note: "conditional — one add, only if the live price reaches entry - 0.10 inside the first 150s (the dip gate); its sell ticket is premade at the fill + 0.15" });
+    return { solve: s, plays };
+  }
+  // The same plan at the person's own scale: every play
+  // survives scaling; a play whose scaled stake falls
+  // under the venue's line is flagged, never removed.
+  function scalePlan(plays, scale) {
+    return plays.map(p => {
+      const out = Object.assign({}, p);
+      if (p.stake != null) {
+        out.scaledStake = scaleStake(p.stake, scale);
+        out.belowMin = belowMin(out.scaledStake);
+      }
+      if (p.qty != null) out.scaledQty = scaleShares(p.qty, scale);
+      return out;
+    });
+  }
+  return { MODEL_BANK, VENUE_MIN_STAKE, scaleFor, scaleStake,
+           scaleShares, belowMin, planWindow, scalePlan };
+})();
+// === MIRROR END ===
+
 
 // === ACCT START ===
 /* ---- MY ACCOUNT READS (v7.2): the venue's own presentation of
@@ -3460,7 +3727,12 @@ const FILLGATE = (() => {
    — no DOM, no fetch. ---- */
 const GUARDS = (() => {
   const LS_KEY = "polycrew.guards.v1";
-  const LAYERS = { dips: false, catches: false };
+  /* v1.5.8 MIRROR (David's order, Dec 7, 2026 ~23:20 EST):
+     the layers are ON — the mirror fires every leg the lane
+     fires, dip ladder and catch tiers alike. The v7.4
+     main-bet-only rule in the header above was David's word
+     then; this is his word now, and it supersedes it. */
+  const LAYERS = { dips: true, catches: true };
   const SITOUT_WINDOWS = 3, KEEL_FLOOR = -11.0;
   const r4 = x => Math.round((x + Number.EPSILON) * 10000) / 10000;
   function freshState() {
@@ -3740,6 +4012,14 @@ const WHY = (() => {
         " Stake: " + v.stakeLine + ".",
       mark: { label: "IN " + pc(v.entry), cls: "in" } };
   }
+  function ceilingNote(v) {
+    return { kind: "ceiling-note",
+      text: "Played anyway — the Signal called " + String(v.side).toUpperCase() +
+        pct(v.pct) + " and the ask read " + pc(v.ask) + ", past the " +
+        pc(CEILING) + " line: on the first-call path the lane plays the call " +
+        "(the call carries its own discipline), so the mirror plays it too.",
+      mark: null };
+  }
   function ceilingSkip(v) {
     return { kind: "ceiling-skip",
       text: "Sat out — the Signal called " + String(v.side).toUpperCase() +
@@ -3836,7 +4116,7 @@ const WHY = (() => {
         " floor (" + money(v.cum) + "); the engine disarms and stands down.",
       mark: null };
   }
-  return { CEILING, MARK, pc, money, entry, ceilingSkip, guardStop,
+  return { CEILING, MARK, pc, money, entry, ceilingSkip, ceilingNote, guardStop,
            catchFill, catchSold, dipAdd, markExit, exit30, settled,
            mainFill, mainNoFill, testProof, testNoProof,
            breakerTrip, keelTrip };
@@ -4911,8 +5191,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.7";
-  const SHELL = "token-foundry-v1.5.7";
+  const VERSION = "v1.5.9";
+  const SHELL = "token-foundry-v1.5.9";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -5124,6 +5404,7 @@ function tickDeskFast() {
   if (DESKFEED.fastPollDue(deskFeed, w, Date.now(), deskLastFetchMs, hasRound)) {
     fetchDeskFeed();
   }
+  prestageMirror(); // v1.5.8: the pre-math stage rides the fast tick
 }
 async function pollDeskFeed(wStart) {
   const f = await fetchDeskFeed();
@@ -5490,23 +5771,25 @@ async function tickSignal() {
                                note: "guard " + state.guard + " — no new plays" });
         state.rounds = state.rounds.slice(0, 60);
         whyPush(WHY.guardStop({ guard: state.guard }), w);
-      } else if (!GATEMARK.entryVerdict(entry).ok) {
-        // GATEMARK (v7.6): the lane's 88c trigger ceiling — an
-        // ask past the ceiling is never reached for (nothing
-        // left to win); the round is recorded, not played.
-        state.rounds.unshift({ window: isoOf(w), wStart: w, side: call.side, pct: call.pct,
-                               status: "NO_FILL", result: null, profit: null,
-                               signal_source: src, signal_timing: tm,
-                               note: "ask " + Math.round(entry * 100) + "c above the 88c trigger ceiling \u2014 nothing left to win; the lane does not reach" });
-        state.rounds = state.rounds.slice(0, 60);
-        whyPush(WHY.ceilingSkip({ side: call.side, pct: call.pct, ask: entry, src }), w);
       } else {
+        /* v1.5.8 MIRROR — the ceiling is NOT a veto on the
+           first-call path. The lane's own first-call entry
+           (micro_lane.py, terry_first_call_decide -> _enter
+           with ceiling=False) plays Terry's call at whatever
+           the live ask reads: his call already carries his
+           own 0.88 discipline. The lane proved it on
+           2026-12-08, playing asks of 0.89 (04:20Z) and 0.99
+           (00:20Z) that the old app build sat out. The ask
+           past the line is still recorded and noted in the
+           why-feed — it never refuses the play. */
+        if (!GATEMARK.entryVerdict(entry).ok)
+          whyPush(WHY.ceilingNote({ side: call.side, pct: call.pct, ask: entry, src }), w);
         curRound = newRound(w, call, entry);
         curRound.signal_source = src;
         whyPush(WHY.entry({ side: call.side, pct: call.pct, src,
           entry, lockSide: null, lockPct: null,
           stakeLine: fullEngaged
-            ? "sized by the ladder off the betting token"
+            ? "the mirror — the lane's own play, scaled to your balance off the $35 model"
             : "the $0.25 watched test ticket" }), w);
         curRound.signal_timing = tm;
         if (window.PLUW) window.PLUW.onRoundStart(curRound); // v7 plug (v7.2: live, mode-gated)
@@ -5716,7 +5999,7 @@ function requestWakeLock() {
 }
 function startLoop() {
   for (const id of timers) clearInterval(id);
-  timers = [ setInterval(tickClock, 1000), setInterval(tickSignal, 15000),
+  timers = [ setInterval(tickClock, 1000), setInterval(tickSignal, 5000),
              setInterval(tickPrices, 10000), setInterval(tickSettle, 20000),
              setInterval(tickDoor, 60000), setInterval(tickSpot, 5000),
              setInterval(tickDesk, 15000), setInterval(tickVenue, 30000),
@@ -5818,6 +6101,91 @@ const plugLines = [];
 const plugLedger = FILLGATE.restoreLedger(localStorage);   // wStart -> the plug's own order ledger
 function savePlugLedger() { FILLGATE.saveLedger(localStorage, plugLedger); }
 let plugClaimCache = {}; // window ISO -> { at, ok } verdict cache
+
+/* ---- v1.5.8 PRE-MATH + THE MIRROR BOOK ----
+   PRE-MATH (David, Dec 7, 2026: "maximizing on zero delay —
+   a really fast reaction already knowing the math"): the
+   lane prestages at window open; so does the mirror. The
+   stage below is refreshed on the 5-second desk-fast tick
+   and at engage — the window's slug is precomputed and the
+   person's balance is read and scaled THERE, off the fire
+   path, so when the call lands the only work left is the
+   funnel's own gates and the send. The stage keeps its
+   last good read; a failed read invents nothing.
+   THE MIRROR BOOK: the person's own durable track record
+   of every mirrored play — window, leg, side, model stake,
+   scaled stake, price, fire status, outcome — kept in
+   localStorage under its own key, surviving reloads,
+   rendered under Tickets. It is the audit trail the lane's
+   record can be checked against, play by play. ---- */
+let mirrorStage = { wStart: null, slug: null, balance: null,
+                    scale: null, balAt: 0 };
+async function prestageMirror() {
+  const w = winStartOf(nowS());
+  if (mirrorStage.wStart !== w) {
+    mirrorStage.wStart = w;
+    mirrorStage.slug = PLUG.slugFor(w);
+  }
+  if (!fullEngaged || !KEYSLOT.present(plugSlot) || plugSlot.paused) return;
+  if (mirrorStage.balance != null && Date.now() - mirrorStage.balAt < 20000) return;
+  try {
+    const bal = ACCT.parseBalances(await plugGet(ACCT.BALANCES_PATH));
+    if (bal && bal.currentBalance != null) {
+      mirrorStage.balance = bal.currentBalance;
+      mirrorStage.scale = MIRROR.scaleFor(bal.currentBalance);
+      mirrorStage.balAt = Date.now();
+    }
+  } catch (e) { /* the stage keeps its last good read */ }
+}
+const MIRROR_BOOK_KEY = "polycrew.mirrorbook.v1";
+let mirrorBook = (() => {
+  try { const b = JSON.parse(localStorage.getItem(MIRROR_BOOK_KEY));
+        if (Array.isArray(b)) return b; } catch (e) {}
+  return [];
+})();
+let mirrorBookDropped = 0;
+function mbSave() {
+  try { localStorage.setItem(MIRROR_BOOK_KEY, JSON.stringify(mirrorBook)); }
+  catch (e) {}
+}
+function mbRecord(e) {
+  mirrorBook.push(Object.assign({ at: new Date().toISOString() }, e));
+  if (mirrorBook.length > 400) {
+    mirrorBookDropped += mirrorBook.length - 400;
+    mirrorBook = mirrorBook.slice(-400);
+  }
+  mbSave(); renderMirrorBook();
+}
+function mbSettle(wIso, outcome, profit) {
+  let touched = false;
+  for (const e of mirrorBook)
+    if (e.window === wIso && e.outcome == null) {
+      e.outcome = outcome; e.profit = profit; touched = true;
+    }
+  if (touched) { mbSave(); renderMirrorBook(); }
+}
+function renderMirrorBook() {
+  const el = $("fdMirrorBook");
+  if (!el) return;
+  if (!mirrorBook.length) {
+    el.innerHTML = '<p class="sub">No mirrored plays yet — when the mirror runs, every play it makes for you stands here: window, side, stake, price, outcome. Kept on this device, it survives reloads.</p>';
+    return;
+  }
+  const esc = s => String(s == null ? "" : s).replace(/</g, "&lt;");
+  el.innerHTML = mirrorBook.slice(-30).reverse().map(e =>
+    '<div class="round">' + esc(e.window) + " · " + esc(e.leg) +
+    (e.engine ? " " + esc(e.engine) : "") +
+    (e.tier != null ? " @" + esc(e.tier) : "") +
+    " · " + esc(String(e.side || "").toUpperCase()) +
+    " · stake " + fmt$(e.scaledStake != null ? e.scaledStake : e.modelStake) +
+    (e.price != null ? " @" + Number(e.price).toFixed(2) : "") +
+    " · " + esc(e.status) +
+    (e.outcome ? " · " + esc(e.outcome) +
+       (e.profit != null ? " " + fmt$(e.profit) : "") : "") +
+    "</div>").join("") +
+    (mirrorBookDropped ? '<p class="sub">…and ' + mirrorBookDropped +
+      ' earlier plays rolled off this phone\'s 400-play book.</p>' : "");
+}
 const chartSeries = CHART.newSeries();
 let btcSpot = null;
 const SPOT_URLS = [
@@ -5844,7 +6212,20 @@ async function plugClaim(wIso) {
   const c = plugClaimCache[wIso];
   if (c && (c.ok || Date.now() - c.at < 10000)) return c.ok;
   let ok = false;
-  try { ok = DESKFEED.claimCleared(await fetchDeskFeed(), wIso, Date.now()); }
+  try {
+    /* v1.5.8 PRE-MATH: this window's own signal race already
+       fetched the desk feed a breath ago (the desk road IS
+       one of the racers) — the claim verdict reads THAT
+       snapshot, so the fire path never waits on a fresh
+       fetch while a fresh one is in hand. A stale or absent
+       snapshot still fetches exactly as before, and every
+       doubt stays NO-FIRE. */
+    const snap = (typeof deskFeed !== "undefined") ? deskFeed : null;
+    const snapAt = (typeof deskFeedAt !== "undefined") ? deskFeedAt : 0;
+    if (snap && Date.now() - snapAt < 90000 &&
+        DESKFEED.claimCleared(snap, wIso, Date.now())) ok = true;
+    else ok = DESKFEED.claimCleared(await fetchDeskFeed(), wIso, Date.now());
+  }
   catch (e) { ok = false; }
   plugClaimCache[wIso] = { at: Date.now(), ok };
   return ok;
@@ -5894,7 +6275,9 @@ function plugLedgerFor(r) {
 }
 function liveCtx() {
   return { mode: fullEngaged ? "full" : "test",
-           test: TESTRUN.load(localStorage), ladder: ladderSt };
+           test: TESTRUN.load(localStorage), ladder: ladderSt,
+           balance: (typeof mirrorStage !== "undefined" && mirrorStage)
+                    ? mirrorStage.balance : null };
 }
 async function plugFire(kind, path, body, r, opening) {
   if (opening) {
@@ -5954,15 +6337,39 @@ window.PLUW = {
     L.bankRec = bank() + r.stake + r.catches.reduce((a, c) => a + (c.stake || 0), 0);
     const shape = MODES.mainStake(liveCtx(), r.stake, L.bankRec);
     L.scale = shape.scale;
+    L.mainShares = ENGINE.r4(shape.stake / r.entry);
     if (!L.main) {
-      L.main = "pending";
-      plugFire("MAIN BUY " + r.side.toUpperCase(), PLUG.ORDERS_PATH,
-               PLUG.buyParams(slug, r.side, r.entry, shape.stake), r, true)
-        .then(res => { if (res && res.id) {
-          L.main = res.id;
-          savePlugLedger();
-          watchMainFill(r, L, res.id); // v7.3.6: the venue's fill verdict
-        } });
+      if (L.mode === "full" && MIRROR.belowMin(shape.stake)) {
+        /* v1.5.8: the play is SELECTED and recorded — never
+           silently dropped. The venue's own minimum is the
+           only thing in the way, and the ticket says so. */
+        L.main = "below-min";
+        plugLogLine("MIRROR — the main play was selected but NOT sent: the scaled stake " +
+                    fmt$(shape.stake) + " is below the venue minimum. The play stands in " +
+                    "your mirror book, marked — not dropped.");
+        mbRecord({ window: r.window, leg: "main", side: r.side,
+                   modelStake: L.stakeRec, scaledStake: shape.stake,
+                   price: r.entry, status: "below venue minimum — not sent",
+                   outcome: null });
+      } else {
+        L.main = "pending";
+        plugFire("MAIN BUY " + r.side.toUpperCase(), PLUG.ORDERS_PATH,
+                 PLUG.buyParams(slug, r.side, r.entry, shape.stake), r, true)
+          .then(res => { if (res && res.id) {
+            L.main = res.id;
+            savePlugLedger();
+            mbRecord({ window: r.window, leg: "main", side: r.side,
+                       modelStake: L.stakeRec, scaledStake: shape.stake,
+                       price: r.entry, status: "sent", orderId: res.id,
+                       outcome: null });
+            watchMainFill(r, L, res.id); // v7.3.6: the venue's fill verdict
+          } else if (res && res.held) {
+            mbRecord({ window: r.window, leg: "main", side: r.side,
+                       modelStake: L.stakeRec, scaledStake: shape.stake,
+                       price: r.entry, status: "held at the gate",
+                       outcome: null });
+          } });
+      }
     }
     // GATEMARK MARK EXIT (v7.6): the moment the main entry
     // fires, an UP round's 0.98 sell rests on the venue
@@ -5974,18 +6381,43 @@ window.PLUW = {
         GATEMARK.markExitPlan(r.entry, r.shares).place) {
       L.markExitOrder = "pending";
       plugFire("MARK EXIT SELL @0.98", PLUG.ORDERS_PATH,
-               PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX, r.shares), r)
+               PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX,
+                               L.mainShares != null ? L.mainShares : r.shares), r)
         .then(res => { if (res && res.id) { L.markExitOrder = res.id; savePlugLedger(); } });
     }
-    // MAIN BET ONLY (v7.4): the catch tiers are flagged OFF
-    // (GUARDS.LAYERS) — with the flag off this loop never runs
-    // and zero catch orders are constructed or sent.
+    // THE CATCH SET (v1.5.8 MIRROR: GUARDS.LAYERS.catches is
+    // ON — David's mirror order supersedes the v7.4 main-bet-
+    // only rule): every tier the lane places, at the mirror
+    // scale. The watched test round stays the main ticket
+    // only — the layers belong to the mirror run.
     for (const c of (GUARDS.LAYERS.catches ? r.catches : [])) {
       if (L.catches[c.tier]) continue;
+      if (L.mode !== "full") {
+        if (!L.layerHeld) {
+          L.layerHeld = true;
+          plugLogLine("TEST RUN — the catch tiers wait for the mirror: the watched round is the main play only.");
+        }
+        continue;
+      }
+      const cStake = ENGINE.r4(c.stake * (L.scale || 1));
+      if (MIRROR.belowMin(cStake)) {
+        L.catches[c.tier] = "below-min";
+        mbRecord({ window: r.window, leg: "catch", engine: c.engine,
+                   tier: c.tier, side: r.side, modelStake: c.stake,
+                   scaledStake: cStake, price: c.tier,
+                   status: "below venue minimum — not sent", outcome: null });
+        continue;
+      }
       L.catches[c.tier] = "pending";
       plugFire("CATCH BUY @" + c.tier, PLUG.ORDERS_PATH,
-               PLUG.catchBuyParams(slug, r.side, c.tier, c.stake), r, true)
-        .then(res => { if (res && res.id) L.catches[c.tier] = res.id; });
+               PLUG.catchBuyParams(slug, r.side, c.tier, cStake), r, true)
+        .then(res => { if (res && res.id) {
+          L.catches[c.tier] = res.id;
+          mbRecord({ window: r.window, leg: "catch", engine: c.engine,
+                     tier: c.tier, side: r.side, modelStake: c.stake,
+                     scaledStake: cStake, price: c.tier,
+                     status: "sent", orderId: res.id, outcome: null });
+        } });
     }
     savePlugLedger();
     renderPlug();
@@ -6014,6 +6446,7 @@ window.PLUW = {
         // never filled never spends the test — the venue-proof
         // gate's own law, applied at the source).
         r.noFill = true;
+        mbSettle(r.window, "NO_FILL", 0);
         saveState();
         if (L.mode === "test") {
           const t = TESTRUN.load(localStorage);
@@ -6057,7 +6490,8 @@ window.PLUW = {
       if (!(L.markExitOrder && L.markExitOrder !== "pending")) {
         if (r.side === "up") {
           plugFire("MARK EXIT CLOSE", PLUG.ORDERS_PATH,
-                   PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX, r.shares), r)
+                   PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX,
+                                   L.mainShares != null ? L.mainShares : r.shares), r)
             .then(res => { if (res && res.id) { L.markExitCloseOrder = res.id; savePlugLedger(); } });
         } else {
           plugFire("MARK EXIT CLOSE", PLUG.CLOSE_PATH, PLUG.exitCloseDownBody(slug), r)
@@ -6107,13 +6541,15 @@ window.PLUW = {
           (c.state === "filled" || c.state === "sold" || c.state === "settled")) {
         L.catchTicket[c.tier] = "pending";
         plugFire("CATCH TICKET @" + c.tier + " SELL @0.50", PLUG.ORDERS_PATH,
-                 PLUG.sellParams(slug, "up", dials.sellPx, c.shares || c.qty), r)
+                 PLUG.sellParams(slug, "up", dials.sellPx,
+                                 ENGINE.r4((c.shares || c.qty || 0) * (L.mode === "full" ? (L.scale || 1) : 1))), r)
           .then(res => { if (res && res.id) L.catchTicket[c.tier] = res.id; });
       }
       if (r.side === "down" && c.state === "sold" && !L.catchTicket[c.tier]) {
         L.catchTicket[c.tier] = "pending";
         plugFire("CATCH TICKET @" + c.tier + " SELL @0.50", PLUG.ORDERS_PATH,
-                 PLUG.sellParams(slug, "down", dials.sellPx, c.shares || c.qty), r)
+                 PLUG.sellParams(slug, "down", dials.sellPx,
+                                 ENGINE.r4((c.shares || c.qty || 0) * (L.mode === "full" ? (L.scale || 1) : 1))), r)
           .then(res => { if (res && res.id) L.catchTicket[c.tier] = res.id; });
       }
       if ((c.state === "cancelled_gate" || c.state === "cascade_cancelled") &&
@@ -6129,6 +6565,7 @@ window.PLUW = {
 function renderPlug() {
   const el = $("plugState");
   if (!el) return;
+  renderMirrorBook();
   const gs = state ? state.guard : "…";
   const g = PLUG.gates(plugSlot, state ? state.guard : "RUNNING");
   el.innerHTML = !g.key ? "no key in the slot — watching on paper"
@@ -6501,6 +6938,10 @@ function onPlugRoundSettled(r, L) {
       }
     }
   }
+  mbSettle(r.window, r.result || r.status,
+           L.mode === "full"
+             ? ENGINE.r4((mainPl + catchPl) * (L.scale || 1))
+             : ENGINE.r4(mainPl + catchPl));
   savePlugLedger(); // v7.3.6: the booked mark persists — a reload can never book this round twice
   renderPlug();
   acctRefresh();
@@ -6509,7 +6950,7 @@ function onPlugRoundSettled(r, L) {
 /* ---- FULL ENGINE engage / STOP (v7.2) ---- */
 $("plugFullArm").addEventListener("change", e => {
   fullArmOn = !!e.target.checked;
-  plugLogLine(fullArmOn ? "FULL ARM on — RUN FULL ENGINE can start it once the test round has settled."
+  plugLogLine(fullArmOn ? "FULL ARM on — GO can start the mirror."
                         : "FULL ARM off.");
   renderPlug();
 });
@@ -6520,7 +6961,22 @@ async function engageFull(override) {
   const d = MODES.canEngageFull({ test: TESTRUN.load(localStorage),
     keyPresent: KEYSLOT.present(plugSlot), paused: !!plugSlot.paused, fullArm: fullArmOn,
     override: !!override });
-  if (!d.ok) { plugLogLine("RUN FULL ENGINE refused — " + d.why); renderPlug(); return; }
+  if (!d.ok) {
+    /* v1.5.8 MIRROR GATE (David's order, Dec 7, 2026): GO
+       starts the mirror. The settled-test requirement — and
+       ONLY that requirement — no longer stands in the
+       mirror's way; a missing key, a paused key and the
+       FULL ARM switch refuse exactly as before, and the
+       press is logged for what it is, never dressed up as
+       the test unlock. */
+    const testOnly = d.why.indexOf("watched test round has not settled") === 0 &&
+                     KEYSLOT.present(plugSlot) && !plugSlot.paused && fullArmOn;
+    if (!testOnly) { plugLogLine("RUN FULL ENGINE refused — " + d.why); renderPlug(); return; }
+    const t = TESTRUN.load(localStorage);
+    plugLogLine("MIRROR — started on GO without a settled test round (David's mirror order, Dec 7). Test state at the press: " +
+                t.state + (t.window ? " — test window " + t.window : "") +
+                ". The record shows the mirror gate was used; every other guard still applies: breaker, KEEL floor, fresh split.");
+  }
   if (d.viaOverride) {
     // v7.4.1 OVERRIDE (David, Dec 2): the honest record. The
     // press came off the override button — FULL ARM was on and
@@ -6572,7 +7028,7 @@ async function engageFull(override) {
   }
   fullEngaged = true;
   plugSlot.armed = true; // the deliberate press arms the plug for full mode
-  plugLogLine("FULL ENGINE RUNNING — claim-cleared windows now play for real, sized by the ladder. STOP halts it.");
+  plugLogLine("MIRROR RUNNING — the lane's own plays, all of them, scaled to your balance off the $35 model. STOP halts it.");
   renderPlug();
 }
 function stopFull() {
@@ -10219,6 +10675,533 @@ function animate() {
 fit();
 animate();
 }
+</script>
+
+<div id="stageView" class="off" role="dialog" aria-label="The Stage — the Foundry's big-screen view">
+  <canvas id="stageBg"></canvas>
+  <div id="stageHeatLabel">PRICE-PATH HEAT — the bright bands are where this page's own pulled BTC price has been lingering over the last 15 minutes; the line is the price itself and the pins are the Signal's calls. This page carries no order-book liquidation feed, so the stage doesn't fake one — this heat is the price's own path.</div>
+  <header id="stageTop">
+    <div id="stagePxBox">
+      <div id="stagePx">BTC —</div>
+      <div id="stageDials"><span id="stageUp">UP —</span><span id="stageDown">DOWN —</span></div>
+    </div>
+    <div id="stageCallBox">
+      <div id="stageCall">Waiting for the Signal…</div>
+      <div id="stageCallSub">The lamp lights when the Signal calls</div>
+      <div id="stageClock"><span id="stageWindow">—</span> · <span id="stageCount">–:––</span></div>
+    </div>
+    <div id="stageRecBox">
+      <div id="stageRecord">Record —</div>
+      <div id="stageBank">—</div>
+      <div id="stageVer">TOKEN FOUNDRY v1.5.9 — THE STAGE</div>
+    </div>
+  </header>
+  <aside id="stageCalls" class="stageGlass">
+    <div class="stageCardHead">📡 THE CALLS — LIVE, AS THEY FIRE</div>
+    <div id="stageRail"></div>
+  </aside>
+  <aside id="stageRight">
+    <div id="stageChat" class="stageCard stageGlass">
+      <div class="stageCardHead">💬 BLOB MESSENGER — THE CREW'S CORNER</div>
+      <p>The crew talks in the Blob Messenger on the network page — that's where you sign up and connect, free, and where the radio lives. This corner is the doorway: the Foundry itself doesn't carry a chat box yet, and it won't fake one.</p>
+      <a class="stageDoor" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">💬 Open the Blob Messenger corner — sign up &amp; connect, free</a>
+      <a class="stageDoor2" href="https://muse.ai/join" target="_blank" rel="noopener">🌊 Join Muse — our code: BUD12L</a>
+    </div>
+    <div id="stageMedia" class="stageCard stageGlass">
+      <div class="stageCardHead">📺 MEDIA — KODA KAI RADIO</div>
+      <div class="stageMediaBtns">
+        <button id="stageRadioPlay" type="button">▶ Play the radio</button>
+        <button id="stageRadioNext" type="button">⏭ Next song</button>
+        <label>Volume <input type="range" id="stageRadioVol" min="0" max="100" step="1" value="30"></label>
+      </div>
+      <div id="stageRadioStatus">Radio off — press play and Birgeere starts grooving.</div>
+      <div class="stageLinks">
+        <a href="https://masterledgerlive.github.io/nodal-desk/nodal/telegraph.html" target="_blank" rel="noopener">Telegraph</a>
+        <a href="https://masterledgerlive.github.io/nodal-desk/nodal/models.html" target="_blank" rel="noopener">Models</a>
+        <a href="https://masterledgerlive.github.io/nodal-desk/nodal/liquidity.html" target="_blank" rel="noopener">Liquidity</a>
+        <a href="https://masterledgerlive.github.io/nodal-desk/nodal/dual.html" target="_blank" rel="noopener">Dual board</a>
+        <a href="https://masterledgerlive.github.io/nodal-desk/nodal/start.html" target="_blank" rel="noopener">Start</a>
+      </div>
+    </div>
+  </aside>
+  <div id="stageHost">
+    <div id="stageHostNote">Birgeere's stage — he hovers here. Tap him for his wheel.</div>
+  </div>
+  <div id="stageQuick">
+    <button type="button" data-sq="hello">👋 Hello</button>
+    <button type="button" data-sq="guide">🧭 Guide me</button>
+    <button type="button" data-sq="tour">🗺️ Tour</button>
+    <button type="button" data-sq="toolbox">🧰 Toolbox</button>
+    <button type="button" data-sq="projector">📽️ Projector</button>
+    <button type="button" data-sq="teach">📚 Teach me</button>
+    <button type="button" data-sq="news">📰 News</button>
+    <button type="button" data-sq="dance">💃 Dance</button>
+    <button type="button" data-sq="party">🎉 Celebrate</button>
+  </div>
+  <div id="stageLevers">
+    <button id="stageGo" type="button">▶ GO</button>
+    <button id="stageStop" type="button">■ STOP</button>
+    <span id="stageState"></span>
+  </div>
+  <nav id="stagePanelsBar">
+    <button type="button" data-panel="tickets">🎟️ Tickets &amp; Book</button>
+    <button type="button" data-panel="why">📜 Why-feed</button>
+    <button type="button" data-panel="watch">📺 The Watch</button>
+    <button type="button" data-panel="engine">🗝️ Engine Room</button>
+    <button type="button" data-panel="acct">👤 My account</button>
+    <button type="button" data-panel="room">🎩 His room</button>
+    <button id="stageExit" type="button">✖ App view</button>
+  </nav>
+  <div id="stagePanel-tickets" class="stagePanel off">
+    <div class="stagePanelHead"><span>🎟️ TICKETS &amp; YOUR MIRROR BOOK</span><button type="button" data-close>✖</button></div>
+    <div class="stagePanelBody" id="stagePanelBody-tickets"></div>
+  </div>
+  <div id="stagePanel-why" class="stagePanel off">
+    <div class="stagePanelHead"><span>📜 THE WHY-FEED — THE LANE'S REASONS</span><button type="button" data-close>✖</button></div>
+    <div class="stagePanelBody" id="stagePanelBody-why"></div>
+  </div>
+  <div id="stagePanel-watch" class="stagePanel off">
+    <div class="stagePanelHead"><span>📺 THE WATCH — LIVE BTC</span><button type="button" data-close>✖</button></div>
+    <div class="stagePanelBody" id="stagePanelBody-watch"></div>
+  </div>
+  <div id="stagePanel-engine" class="stagePanel off">
+    <div class="stagePanelHead"><span>🗝️ ENGINE ROOM — YOUR KEY</span><button type="button" data-close>✖</button></div>
+    <div class="stagePanelBody" id="stagePanelBody-engine"></div>
+  </div>
+  <div id="stagePanel-acct" class="stagePanel off">
+    <div class="stagePanelHead"><span>👤 MY ACCOUNT</span><button type="button" data-close>✖</button></div>
+    <div class="stagePanelBody" id="stagePanelBody-acct"></div>
+  </div>
+  <div id="stagePanel-room" class="stagePanel off">
+    <div class="stagePanelHead"><span>🎩 BIRGEERE'S ROOM</span><button type="button" data-close>✖</button></div>
+    <div class="stagePanelBody">
+      <p class="sub">His room lives in the app view — these step off the stage and land on the real shelf, jar and save code there.</p>
+      <button type="button" data-roomlink="birgWardrobe">🎩 Wardrobe &amp; gear shelf</button>
+      <button type="button" data-roomlink="birgTipCode">🫙 The tip jar</button>
+      <button type="button" data-roomlink="birgSaveCode">💾 Save code</button>
+    </div>
+  </div>
+  <div id="stageRotate">↻ Turn your phone sideways — the Stage is a horizontal view.</div>
+</div>
+<script>
+// === STAGE START ===
+/* ---- THE STAGE (v1.5.9, David's order, Dec 7, 2026 ~23:41
+   EST): the Foundry's big-screen face, after the Reaper
+   Crypto live David screenshotted — the host hovering over
+   the live chart and the heat, his calls and his record on
+   screen, media on the right and the chat corner above it.
+   The stage is a VIEW and only a view: it reads what the
+   page itself shows (the same DOM reads Birgeere's own
+   thinking uses) and the CHART series' own pulled prices,
+   and it presses the app's real buttons by id. It fetches
+   nothing, invents nothing, and changes no engine, mirror
+   or plug behavior. The original app view underneath is
+   untouched and stays the default everywhere the person
+   hasn't chosen the stage. ---- */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const LS_STAGE = "token-foundry.stage.v1";
+  const LS_PANELS = "token-foundry.stage.panels.v1";
+  const BOOK_KEY = "polycrew.mirrorbook.v1";
+  let stageOn = false, stageTimer = null, railSig = "", birgHome = null;
+
+  const txt = id => { const n = $(id); return n ? (n.textContent || "").trim() : ""; };
+  const setTxt = (id, v) => { const n = $(id); if (n && n.textContent !== v) n.textContent = v; };
+  const clickId = id => { const n = $(id); if (n) n.click(); };
+  const wheelClick = k => {
+    const b = document.querySelector('#birgWheel [data-wheel="' + k + '"]');
+    if (b) b.click();
+  };
+
+  /* ---------- the record line: the person's own mirror book ---------- */
+  function mirrorRecordLine() {
+    let book = [];
+    try { const b = JSON.parse(localStorage.getItem(BOOK_KEY)); if (Array.isArray(b)) book = b; }
+    catch (e) {}
+    let right = 0, graded = 0, pl = 0, openCt = 0;
+    const seen = {};
+    for (const e of book) {
+      if (!e || e.leg !== "main" || seen[e.window]) continue;
+      seen[e.window] = 1;
+      if (e.outcome == null) { openCt++; continue; }
+      if (/win/i.test(e.outcome)) { right++; graded++; }
+      else if (/loss|lost/i.test(e.outcome)) { graded++; }
+      else continue;
+      if (e.profit != null && isFinite(e.profit)) pl += e.profit;
+    }
+    if (!book.length) return "Your mirror book is empty — your record prints here as the mirror plays.";
+    if (!graded) return "Mirror book: " + openCt + " play" + (openCt === 1 ? "" : "s") + " out, none graded yet.";
+    return "Record so far: " + right + " of " + graded + " right · " +
+           (pl < 0 ? "-$" : "$") + Math.abs(pl).toFixed(2) + " on the book";
+  }
+
+  /* ---------- the background: the price's own path + its heat ---------- */
+  function series() {
+    try {
+      if (typeof chartSeries !== "undefined" && chartSeries && Array.isArray(chartSeries.btc))
+        return chartSeries;
+    } catch (e) {}
+    return null;
+  }
+  function heatColor(v) {
+    // purple -> magenta -> amber: the reference's glow, earned by dwell
+    const stops = [[88, 28, 135], [219, 39, 119], [245, 158, 11]];
+    const f = Math.max(0, Math.min(1, v)) * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(f)), fr = f - i;
+    const c = stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * fr));
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (0.10 + 0.52 * v).toFixed(3) + ")";
+  }
+  function fitBg() {
+    const cv = $("stageBg"); if (!cv) return;
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    cv.width = Math.max(2, Math.round(cv.clientWidth * dpr));
+    cv.height = Math.max(2, Math.round(cv.clientHeight * dpr));
+  }
+  function drawBg() {
+    const cv = $("stageBg"); if (!cv || !cv.getContext) return;
+    const x = cv.getContext("2d"); if (!x) return;
+    const W = cv.width, H = cv.height;
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0a0418"); g.addColorStop(0.55, "#12042b"); g.addColorStop(1, "#07030f");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const s = series();
+    if (!s) return;
+    const all = s.btc.filter(p => p && p.px != null && isFinite(p.px));
+    if (all.length < 2) {
+      x.fillStyle = "rgba(243,233,210,.6)"; x.font = "600 15px system-ui";
+      x.fillText("The stage is lit — waiting for the first pulled BTC price…", 18, 36);
+      return;
+    }
+    const t1 = s.wStart != null ? s.wStart + 300 : all[all.length - 1].t;
+    const t0 = t1 - 900; // the CHART series' own span: the last 3 windows
+    const win = s.btc.filter(p => p && p.t >= t0 && p.t <= t1 + 30);
+    const real = win.filter(p => p.px != null && isFinite(p.px));
+    if (real.length < 2) return;
+    let lo = Infinity, hi = -Infinity;
+    for (const p of real) { if (p.px < lo) lo = p.px; if (p.px > hi) hi = p.px; }
+    const pad = (hi - lo) * 0.12 || 10; lo -= pad; hi += pad;
+    const X = t => (t - t0) / 900 * W;
+    const Y = px => H - (px - lo) / (hi - lo) * H;
+    // the heat: how long the price itself lingered at each level
+    const ROWS = 26, heat = new Array(ROWS).fill(0);
+    for (let i = 0; i < real.length - 1; i++) {
+      const dt = Math.min(30, Math.max(0, real[i + 1].t - real[i].t));
+      const b = Math.max(0, Math.min(ROWS - 1, Math.floor((real[i].px - lo) / (hi - lo) * ROWS)));
+      heat[b] += dt;
+    }
+    let hmax = 0; for (const v of heat) if (v > hmax) hmax = v; hmax = hmax || 1;
+    for (let r = 0; r < ROWS; r++) {
+      const v = Math.pow(heat[r] / hmax, 0.65);
+      if (v <= 0.02) continue;
+      x.fillStyle = heatColor(v);
+      x.fillRect(0, H - (r + 1) / ROWS * H, W, H / ROWS + 1);
+    }
+    // window boundary ticks
+    x.strokeStyle = "rgba(243,233,210,.10)"; x.lineWidth = 1; x.beginPath();
+    for (let wt = Math.ceil(t0 / 300) * 300; wt <= t1; wt += 300) {
+      x.moveTo(X(wt), 0); x.lineTo(X(wt), H);
+    }
+    x.stroke();
+    // the trace — a gap in the pulls breaks the line, as on his TV
+    x.strokeStyle = "#5ff2dd"; x.lineWidth = Math.max(1.4, H / 420); x.beginPath();
+    let pen = false;
+    for (const p of win) {
+      if (p.px == null) { pen = false; continue; }
+      if (!pen) { x.moveTo(X(p.t), Y(p.px)); pen = true; }
+      else x.lineTo(X(p.t), Y(p.px));
+    }
+    x.stroke();
+    // the Signal's own call pins, from the series' call marks
+    for (const c of (s.calls || [])) {
+      if (c.t < t0 || c.t > t1) continue;
+      let near = null, bd = Infinity;
+      for (const p of real) { const d = Math.abs(p.t - c.t); if (d < bd) { bd = d; near = p; } }
+      if (!near) continue;
+      const cx = X(c.t), cy = Y(near.px);
+      x.fillStyle = c.side === "up" ? "#3ddc84" : "#ff5d73";
+      x.beginPath();
+      if (c.side === "up") { x.moveTo(cx, cy - 15); x.lineTo(cx - 6, cy - 5); x.lineTo(cx + 6, cy - 5); }
+      else { x.moveTo(cx, cy + 15); x.lineTo(cx - 6, cy + 5); x.lineTo(cx + 6, cy + 5); }
+      x.closePath(); x.fill();
+      x.font = "600 11px system-ui";
+      x.fillText((c.side === "up" ? "UP " : "DOWN ") + (c.pct != null ? c.pct + "%" : ""), cx + 9, cy - 7);
+    }
+    // the live price line
+    const last = real[real.length - 1];
+    x.strokeStyle = "rgba(240,194,104,.65)"; x.setLineDash([6, 5]); x.beginPath();
+    x.moveTo(0, Y(last.px)); x.lineTo(W, Y(last.px)); x.stroke(); x.setLineDash([]);
+    x.fillStyle = "#f0c268"; x.font = "700 13px system-ui";
+    x.fillText("$" + last.px.toLocaleString("en-US", { maximumFractionDigits: 0 }),
+               Math.max(6, W - 96), Math.max(14, Y(last.px) - 7));
+  }
+
+  /* ---------- the calls rail: the board's own ticker, mirrored ---------- */
+  function drawRail() {
+    const t = $("fdTicker"), rail = $("stageRail");
+    if (!t || !rail) return;
+    const kids = Array.prototype.slice.call(t.children, 0, 9);
+    const sig = kids.map(k => k.textContent).join("|");
+    if (sig === railSig) return;
+    railSig = sig;
+    rail.innerHTML = "";
+    if (!kids.length) {
+      rail.innerHTML = '<div class="stageEv">The floor is quiet — plays print here as they fire.</div>';
+      return;
+    }
+    for (const k of kids) {
+      const d = document.createElement("div");
+      d.className = "stageEv " + (k.className || "").replace(/\bev\b/g, "").trim();
+      d.textContent = k.textContent;
+      rail.appendChild(d);
+    }
+  }
+
+  /* ---------- panels: real sections, hosted and restored ---------- */
+  const PANEL_NODES = {
+    tickets: ["fdTickets", "fdMirrorBook"],
+    why: ["fdWhy"],
+    watch: ["watchCard"],
+    engine: ["plugCard"],
+    acct: ["acctCard"],
+    room: []
+  };
+  const panelHomes = {};
+  function loadPanelState() {
+    try { return JSON.parse(localStorage.getItem(LS_PANELS)) || {}; } catch (e) { return {}; }
+  }
+  function savePanelState(s) {
+    try { localStorage.setItem(LS_PANELS, JSON.stringify(s)); } catch (e) {}
+  }
+  function openPanel(id) {
+    const p = $("stagePanel-" + id), body = $("stagePanelBody-" + id);
+    if (!p) return;
+    for (const nid of (PANEL_NODES[id] || [])) {
+      const n = $(nid);
+      if (n && body && n.parentNode !== body) {
+        panelHomes[nid] = { parent: n.parentNode, next: n.nextSibling };
+        body.appendChild(n);
+      }
+    }
+    const s = loadPanelState(), rec = s[id] || {};
+    if (rec.x != null && rec.y != null) {
+      p.style.left = rec.x + "px"; p.style.top = rec.y + "px";
+    } else {
+      const i = Object.keys(PANEL_NODES).indexOf(id);
+      p.style.left = (56 + i * 38) + "px"; p.style.top = (108 + i * 30) + "px";
+    }
+    p.classList.remove("off");
+    rec.open = true; s[id] = rec; savePanelState(s);
+  }
+  function closePanel(id, keep) {
+    const p = $("stagePanel-" + id);
+    if (!p) return;
+    for (const nid of (PANEL_NODES[id] || [])) {
+      const n = $(nid), h = panelHomes[nid];
+      if (n && h && h.parent) {
+        if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(n, h.next);
+        else h.parent.appendChild(n);
+        delete panelHomes[nid];
+      }
+    }
+    p.classList.add("off");
+    if (!keep) {
+      const s = loadPanelState();
+      if (s[id]) { s[id].open = false; savePanelState(s); }
+    }
+  }
+  function dragPanel(p, head) {
+    head.addEventListener("pointerdown", e => {
+      if (e.target.closest("[data-close]")) return;
+      const sr = $("stageView").getBoundingClientRect();
+      const r = p.getBoundingClientRect();
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      try { head.setPointerCapture(e.pointerId); } catch (err) {}
+      const move = ev => {
+        let nx = ev.clientX - sr.left - dx, ny = ev.clientY - sr.top - dy;
+        nx = Math.max(0, Math.min(nx, sr.width - 90));
+        ny = Math.max(0, Math.min(ny, sr.height - 44));
+        p.style.left = nx + "px"; p.style.top = ny + "px";
+      };
+      const up = () => {
+        head.removeEventListener("pointermove", move);
+        head.removeEventListener("pointerup", up);
+        const id = p.id.replace("stagePanel-", "");
+        const s = loadPanelState(), rec = s[id] || {};
+        rec.x = parseInt(p.style.left, 10); rec.y = parseInt(p.style.top, 10);
+        rec.open = true; s[id] = rec; savePanelState(s);
+      };
+      head.addEventListener("pointermove", move);
+      head.addEventListener("pointerup", up);
+    });
+  }
+
+  /* ---------- Birgeere: hosted, never copied ---------- */
+  function hostBirgeere() {
+    const st = $("birgStage"), host = $("stageHost");
+    if (!st || !host || st.parentNode === host) return;
+    if (st.classList.contains("roaming") || st.classList.contains("drifting")) return;
+    if (!birgHome) birgHome = { parent: st.parentNode, next: st.nextSibling };
+    host.appendChild(st);
+    st.classList.add("in-stage");
+    window.dispatchEvent(new Event("resize"));
+  }
+  function unhostBirgeere() {
+    const st = $("birgStage"), host = $("stageHost");
+    if (!st || !host || !birgHome) return;
+    const spacer = $("birgStageSpacer");
+    for (const n of [spacer, st]) {
+      if (n && n.parentNode === host) {
+        if (birgHome.next && birgHome.next.parentNode === birgHome.parent)
+          birgHome.parent.insertBefore(n, birgHome.next);
+        else birgHome.parent.appendChild(n);
+      }
+    }
+    st.classList.remove("in-stage");
+    birgHome = null;
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  /* ---------- the tick: everything read off the page itself ---------- */
+  function stageTick() {
+    if (!stageOn) return;
+    hostBirgeere(); // self-heals if he came home while the stage was up
+    const note = $("stageHostNote"), st = $("birgStage"), host = $("stageHost");
+    if (note && st && host) {
+      const hosted = st.parentNode === host;
+      note.style.display = hosted ? "none" : "";
+      if (!hosted) note.textContent = "Birgeere is out flying — he crosses over the stage on his own. When he lands at home he takes his place here.";
+    }
+    setTxt("stagePx", "BTC " + (txt("wtBtc") || "—"));
+    setTxt("stageUp", "UP " + (txt("wtUp") || "—"));
+    setTxt("stageDown", "DOWN " + (txt("wtDown") || "—"));
+    setTxt("stageCall", txt("fdCall") || "Waiting for the Signal…");
+    setTxt("stageCallSub", txt("fdCallSub"));
+    setTxt("stageWindow", txt("wtWindow") || "—");
+    setTxt("stageCount", txt("wtCountdown") || "–:––");
+    setTxt("stageRecord", mirrorRecordLine());
+    setTxt("stageBank", (txt("fdBankBig") || "") +
+           (txt("fdRecord") ? " · " + txt("fdRecord") : ""));
+    setTxt("stageState", txt("fdStateNote"));
+    setTxt("stageRadioStatus", txt("birgRadioStatus"));
+    setTxt("stageRadioPlay", txt("birgBarPlay") || "▶ Play the radio");
+    drawRail();
+    drawBg();
+  }
+
+  /* ---------- open / close ---------- */
+  function openStage() {
+    const v = $("stageView");
+    if (!v || stageOn) return;
+    stageOn = true;
+    v.classList.remove("off");
+    document.body.classList.add("stage-on");
+    try { localStorage.setItem(LS_STAGE, JSON.stringify({ off: false })); } catch (e) {}
+    hostBirgeere();
+    const s = loadPanelState();
+    for (const id of Object.keys(PANEL_NODES))
+      if (s[id] && s[id].open) openPanel(id);
+    fitBg();
+    stageTick();
+    stageTimer = setInterval(stageTick, 1000);
+  }
+  function exitStage() {
+    if (!stageOn) return;
+    stageOn = false;
+    if (stageTimer) { clearInterval(stageTimer); stageTimer = null; }
+    for (const id of Object.keys(PANEL_NODES)) closePanel(id, true);
+    unhostBirgeere();
+    const v = $("stageView");
+    if (v) v.classList.add("off");
+    document.body.classList.remove("stage-on");
+    try { localStorage.setItem(LS_STAGE, JSON.stringify({ off: true })); } catch (e) {}
+  }
+
+  /* ---------- wiring ---------- */
+  const tg = $("stageToggle");
+  if (tg) tg.addEventListener("click", openStage);
+  const ex = $("stageExit");
+  if (ex) ex.addEventListener("click", exitStage);
+  document.addEventListener("keydown", e => {
+    if (stageOn && e.key === "Escape") exitStage();
+  });
+  document.querySelectorAll("#stagePanelsBar [data-panel]").forEach(b =>
+    b.addEventListener("click", () => {
+      const id = b.getAttribute("data-panel"), p = $("stagePanel-" + id);
+      if (p && !p.classList.contains("off")) closePanel(id);
+      else openPanel(id);
+    }));
+  document.querySelectorAll(".stagePanel").forEach(p => {
+    const head = p.querySelector(".stagePanelHead");
+    if (head) dragPanel(p, head);
+    const c = p.querySelector("[data-close]");
+    if (c) c.addEventListener("click", () =>
+      closePanel(p.id.replace("stagePanel-", "")));
+  });
+  const SQ = {
+    hello: () => clickId("birgHello"),
+    teach: () => clickId("birgTeach"),
+    news: () => clickId("birgNews"),
+    dance: () => clickId("birgDance"),
+    party: () => clickId("birgParty"),
+    toolbox: () => wheelClick("toolbox"),
+    projector: () => wheelClick("projector"),
+    guide: () => { exitStage(); clickId("birgGuide"); },
+    tour: () => { exitStage(); clickId("birgTour"); }
+  };
+  document.querySelectorAll("#stageQuick [data-sq]").forEach(b =>
+    b.addEventListener("click", () => {
+      const f = SQ[b.getAttribute("data-sq")];
+      if (f) f();
+    }));
+  const go = $("stageGo");
+  if (go) go.addEventListener("click", () => clickId("fdGo"));
+  const stop = $("stageStop");
+  if (stop) stop.addEventListener("click", () => clickId("fdStop"));
+  const rp = $("stageRadioPlay");
+  if (rp) rp.addEventListener("click", () => clickId("birgBarPlay"));
+  const rn = $("stageRadioNext");
+  if (rn) rn.addEventListener("click", () => clickId("birgBarNext"));
+  const rv = $("stageRadioVol");
+  if (rv) rv.addEventListener("input", () => {
+    const bar = $("birgBarVol");
+    if (bar) {
+      bar.value = rv.value;
+      bar.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  document.querySelectorAll("[data-roomlink]").forEach(b =>
+    b.addEventListener("click", () => {
+      const target = $(b.getAttribute("data-roomlink"));
+      exitStage();
+      if (target) setTimeout(() =>
+        target.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    }));
+  /* Guided sequences and toolbox section-jumps live in the app
+     view — choosing one while the stage is up steps off the
+     stage first, so it does its work where it lives. */
+  document.addEventListener("click", e => {
+    if (!stageOn || !e.target || !e.target.closest) return;
+    if (e.target.closest("#birgToolGrid")) { exitStage(); return; }
+    const w = e.target.closest("[data-wheel]");
+    if (w && (w.getAttribute("data-wheel") === "guide" ||
+              w.getAttribute("data-wheel") === "tour")) exitStage();
+  }, true);
+  window.addEventListener("resize", () => {
+    if (stageOn) { fitBg(); drawBg(); }
+  });
+
+  /* Wide screens open on the stage (David's word); the
+     original view is one tap away, and a person's own exit
+     is remembered — the stage never forces itself back. */
+  let rememberedOff = false;
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_STAGE));
+    rememberedOff = !!(s && s.off);
+  } catch (e) {}
+  if (window.innerWidth >= 1024 && !rememberedOff) openStage();
+})();
+// === STAGE END ===
 </script>
 </body>
 </html>
