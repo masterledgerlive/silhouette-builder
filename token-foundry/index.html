@@ -188,6 +188,18 @@
   .fdH { margin: 14px 0 8px; font-size: 12px; letter-spacing: 3px; color: var(--brass-hi);
          text-transform: uppercase; font-weight: normal; }
   .fdH:first-child { margin-top: 0; }
+  .deskBox { border: 1px solid var(--brass-dim, #8a6d3b); border-radius: 8px; margin: 6px 0 10px; background: rgba(0,0,0,.18); }
+  .deskLine { cursor: pointer; padding: 9px 10px; font-family: "Courier New", monospace; font-size: 12px; line-height: 1.5; color: var(--cream); list-style: none; }
+  .deskLine::-webkit-details-marker { display: none; }
+  .deskLine::after { content: " ▸ OPEN"; color: var(--brass-hi); }
+  .deskBox[open ] .deskLine::after { content: " ▾ CLOSE"; }
+  .deskFigs { padding: 2px 10px 8px; font-size: 12px; line-height: 1.55; color: var(--cream); }
+  .deskFigs div { margin: 3px 0; }
+  .deskStack { max-height: 260px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,.08); padding: 6px 10px; font-family: "Courier New", monospace; font-size: 11.5px; line-height: 1.45; }
+  .deskRow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--cream); padding: 1.5px 0; border-bottom: 1px dotted rgba(255,255,255,.05); }
+  .deskRow.win { color: var(--up); } .deskRow.loss { color: var(--down); }
+  .deskRow.sys { color: var(--dim); } .deskRow.sig { color: var(--brass-hi); }
+  .deskNote { padding: 6px 10px 9px; margin: 0; }
   .signal-row { display: flex; align-items: center; gap: 12px; }
   .lamp { width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
     background: radial-gradient(circle at 38% 32%, #5a4a28, #2c2110 70%);
@@ -809,6 +821,162 @@
     <h2 class="fdH">My mirror book — every play the mirror made for you</h2>
     <p class="sub" style="margin:2px 0 6px">Your own track record, kept in the app on this device: every mirrored play with its window, side, stake, price and outcome — the book the lane's record can be audited against, any time.</p>
     <div id="fdMirrorBook"><p class="sub">No mirrored plays yet — when the mirror runs, every play it makes for you stands here: window, side, stake, price, outcome. Kept on this device, it survives reloads.</p></div>
+    <h2 class="fdH">The desk's record — David's own Polymarket lane</h2>
+    <p class="sub" style="margin:2px 0 6px">The HOUSE record: the desk lane David runs himself, each run retired into the books and posted here as the benchmark. This is <strong>not</strong> your record — your own plays stand in your mirror book above. Your Foundry should make the same plays this lane made; if yours isn't showing them, tell David. Tap a run's line to open its full play-by-play.</p>
+    <div id="fdDeskRecords">
+      <details class="deskBox">
+        <summary class="deskLine">RUN #16 · Dec 7, 1:30 PM ET → Dec 8, 10:04 AM ET · 20h 33m · 80W–14L · 85.1% · started $5.01 → ended $17.58 (book) · earned +$11.95 · venue cash at close $10.09</summary>
+        <div class="deskFigs">
+          <div><strong>Started:</strong> $5.0083 — the venue cash at the open (Mon Dec 7, 1:30:55 PM ET).</div>
+          <div><strong>Ended (lane book):</strong> $17.5789 in the book's buckets at the close · growth ledger +$11.9546 · keel ledger +$12.2224 — the two ledgers differ by $0.2678, flagged in the desk's books, not smoothed. Lane net at close (book): +$15.9440.</div>
+          <div><strong>Venue cash at close:</strong> $10.0931 — read live from Polymarket at the retirement (Tue Dec 8, ~10:05 AM ET). Lower than the book because David moved money out himself. The venue governs money; the book is the run record.</div>
+          <div><strong>The run:</strong> 95 played · 20 no-fill · 25 no-play in the book's list · 1 play open at retirement (last row). Status at close: WON — the run crossed its +$11 guard at 5:39 AM ET, Dec 8.</div>
+        </div>
+        <div class="deskStack">
+        <div class="deskRow sys">1:40 PM–1:45 PM · Signal DOWN 78.5% · DOWN — no fill</div>
+        <div class="deskRow win">1:45 PM–1:50 PM · Signal DOWN 76.2% · DOWN @ 0.73 → 0.98 · WIN +$0.0475</div>
+        <div class="deskRow win">1:50 PM–1:55 PM · Signal DOWN 81.3% · DOWN @ 0.8 → 0.99 · WIN +$0.0532</div>
+        <div class="deskRow sys">1:55 PM–2:00 PM · Signal DOWN 89.2% · DOWN — no fill</div>
+        <div class="deskRow sys">2:00 PM–2:05 PM · Signal UP 78.9% · no play</div>
+        <div class="deskRow win">2:05 PM–2:10 PM · Signal UP 82.9% · UP @ 0.98 → settled · WIN +$0.0264</div>
+        <div class="deskRow win">2:10 PM–2:15 PM · Signal DOWN 80.7% · DOWN @ 0.89 → 0.99 · WIN +$0.025</div>
+        <div class="deskRow win">2:15 PM–2:20 PM · Signal UP 89.9% · UP @ 0.89 → 0.98 · WIN +$0.045</div>
+        <div class="deskRow win">2:20 PM–2:25 PM · Signal DOWN 75.1% · DOWN @ 0.6841 → 0.96 · WIN +$0.0469</div>
+        <div class="deskRow loss">2:25 PM–2:30 PM · Signal DOWN 86.3% · DOWN @ 0.67 → settled · LOSS −$0.1407</div>
+        <div class="deskRow win">2:30 PM–2:35 PM · Signal DOWN 95.3% · DOWN @ 0.89 → 0.99 · WIN +$0.039</div>
+        <div class="deskRow win">2:35 PM–2:40 PM · Signal UP 82.6% · UP @ 0.76 → 0.98 · WIN +$0.0352</div>
+        <div class="deskRow win">2:40 PM–2:45 PM · Signal UP 75.2% · UP @ 0.99 → settled · WIN +$0.0111</div>
+        <div class="deskRow win">2:45 PM–2:50 PM · Signal UP 75% · UP @ 0.58 → 0.98 · WIN +$0.056</div>
+        <div class="deskRow win">2:50 PM–2:55 PM · Signal UP 76% · UP @ 0.87 → 0.98 · WIN +$0.0264</div>
+        <div class="deskRow win">2:55 PM–3:00 PM · Signal DOWN 92.2% · DOWN @ 0.98 → settled · WIN +$0.0236</div>
+        <div class="deskRow win">3:00 PM–3:05 PM · Signal UP 76.4% · UP @ 0.8195 → 0.98 · WIN +$0.0305</div>
+        <div class="deskRow win">3:05 PM–3:10 PM · Signal UP 75.3% · UP @ 0.82 → settled · WIN +$0.0288</div>
+        <div class="deskRow sys">3:10 PM–3:15 PM · no play</div>
+        <div class="deskRow win">3:15 PM–3:20 PM · Signal DOWN 91.5% · DOWN @ 0.9 → 0.99 · WIN +$0.081</div>
+        <div class="deskRow win">3:20 PM–3:25 PM · Signal UP 89.8% · UP @ 0.97 → 0.98 · WIN +$0.007</div>
+        <div class="deskRow win">3:25 PM–3:30 PM · Signal UP 77.1% · UP @ 0.7894 → 0.98 · WIN +$0.0343</div>
+        <div class="deskRow win">3:30 PM–3:35 PM · Signal DOWN 84.5% · DOWN @ 0.77 → 0.99 · WIN +$0.0968</div>
+        <div class="deskRow win">3:35 PM–3:40 PM · Signal UP 80.7% · UP @ 0.85 → 0.98 · WIN +$0.0715</div>
+        <div class="deskRow win">3:40 PM–3:45 PM · Signal DOWN 76.3% · DOWN @ 0.97 → 0.99 · WIN +$0.0162</div>
+        <div class="deskRow win">3:45 PM–3:50 PM · Signal DOWN 75.9% · DOWN @ 0.89 → 0.98 · WIN +$0.0342</div>
+        <div class="deskRow win">3:50 PM–3:55 PM · Signal UP 85.5% · UP @ 0.86 → 0.98 · WIN +$0.0768</div>
+        <div class="deskRow loss">3:55 PM–4:00 PM · Signal DOWN 82.8% · DOWN @ 0.66 → settled · LOSS −$0.2178</div>
+        <div class="deskRow sys">4:00 PM–4:05 PM · Signal UP 75.8% · UP — no fill</div>
+        <div class="deskRow win">4:05 PM–4:10 PM · Signal UP 76.2% · UP @ 0.68 → 0.98 · WIN +$0.045</div>
+        <div class="deskRow sys">4:10 PM–4:15 PM · no play</div>
+        <div class="deskRow loss">4:15 PM–4:20 PM · Signal UP 91.2% · UP @ 0.8 → settled · LOSS −$0.376</div>
+        <div class="deskRow sys">4:20 PM–4:25 PM · no play</div>
+        <div class="deskRow sys">4:25 PM–4:30 PM · no play</div>
+        <div class="deskRow win">4:30 PM–4:35 PM · Signal DOWN 75% · DOWN @ 0.66 → 0.99 · WIN +$0.066</div>
+        <div class="deskRow win">4:35 PM–4:40 PM · Signal DOWN 76.4% · DOWN @ 0.85 → 0.94 · WIN +$0.0423</div>
+        <div class="deskRow win">4:40 PM–4:45 PM · Signal DOWN 77.5% · DOWN @ 0.83 → 0.99 · WIN +$0.0512</div>
+        <div class="deskRow win">4:45 PM–4:50 PM · Signal UP 81.3% · UP @ 0.73 → 0.98 · WIN +$0.0625</div>
+        <div class="deskRow sys">4:50 PM–4:55 PM · Signal UP 76.3% · no play</div>
+        <div class="deskRow sys">6:55 PM–7:00 PM · Signal UP 77.2% · no play</div>
+        <div class="deskRow win">7:00 PM–7:05 PM · Signal DOWN 76.2% · DOWN @ 0.51 → 0.69 · WIN +$0.027</div>
+        <div class="deskRow win">7:05 PM–7:10 PM · Signal UP 75.3% · UP @ 0.58 → 0.98 · WIN +$0.064</div>
+        <div class="deskRow win">7:10 PM–7:15 PM · Signal DOWN 76.9% · DOWN @ 0.76 → 0.98 · WIN +$0.0946</div>
+        <div class="deskRow sys">7:15 PM–7:20 PM · Signal DOWN 75.1% · DOWN — no fill</div>
+        <div class="deskRow win">7:20 PM–7:25 PM · Signal DOWN 97.1% · DOWN @ 0.99 → settled · WIN +$0.0303</div>
+        <div class="deskRow win">7:25 PM–7:30 PM · Signal UP 76.3% · UP @ 0.78 → 0.98 · WIN +$0.126</div>
+        <div class="deskRow sys">7:30 PM–7:35 PM · Signal DOWN 79% · DOWN — no fill</div>
+        <div class="deskRow win">7:35 PM–7:40 PM · Signal DOWN 75.2% · DOWN @ 0.83 → 0.99 · WIN +$0.1456</div>
+        <div class="deskRow win">7:40 PM–7:45 PM · Signal DOWN 82% · DOWN @ 0.89 → 0.99 · WIN +$0.089</div>
+        <div class="deskRow win">7:45 PM–7:50 PM · Signal DOWN 76.1% · DOWN @ 0.7 → 0.99 · WIN +$0.1073</div>
+        <div class="deskRow win">7:50 PM–7:55 PM · Signal UP 92% · UP @ 0.96 → 0.98 · WIN +$0.0326</div>
+        <div class="deskRow sys">7:55 PM–8:00 PM · Signal UP 75.8% · no play</div>
+        <div class="deskRow sys">8:00 PM–8:05 PM · Signal DOWN 91.7% · no play</div>
+        <div class="deskRow win">8:05 PM–8:10 PM · Signal UP 91.7% · UP @ 0.99 → settled · WIN +$0.0309</div>
+        <div class="deskRow win">8:10 PM–8:15 PM · Signal UP 76.4% · UP @ 0.72 → 0.98 · WIN +$0.1144</div>
+        <div class="deskRow win">8:15 PM–8:20 PM · Signal DOWN 76.7% · DOWN @ 0.67 → 0.99 · WIN +$0.1472</div>
+        <div class="deskRow win">8:20 PM–8:25 PM · Signal DOWN 90.6% · DOWN @ 0.94 → 0.97 · WIN +$0.0699</div>
+        <div class="deskRow win">8:25 PM–8:30 PM · Signal UP 80% · UP @ 0.87 → 0.98 · WIN +$0.1441</div>
+        <div class="deskRow win">8:30 PM–8:35 PM · Signal DOWN 78% · DOWN @ 0.81 → 0.98 · WIN +$0.1054</div>
+        <div class="deskRow win">8:35 PM–8:40 PM · Signal DOWN 77% · DOWN @ 0.73 → settled · WIN +$0.0999</div>
+        <div class="deskRow loss">8:40 PM–8:45 PM · Signal DOWN 75.6% · DOWN @ 0.4 → settled · LOSS −$0.112</div>
+        <div class="deskRow win">8:45 PM–8:50 PM · Signal DOWN 79% · DOWN @ 0.81 → 0.99 · WIN +$0.1116</div>
+        <div class="deskRow win">8:50 PM–8:55 PM · Signal UP 75.5% · UP @ 0.8 → 0.98 · WIN +$0.2592</div>
+        <div class="deskRow sys">9:15 PM–9:20 PM · Signal UP 80% · UP — no fill</div>
+        <div class="deskRow sys">9:20 PM–9:25 PM · Signal DOWN 86.5% · DOWN — no fill</div>
+        <div class="deskRow sys">9:25 PM–9:30 PM · Signal UP 88.9% · UP — no fill</div>
+        <div class="deskRow sys">9:35 PM–9:40 PM · Signal DOWN 78% · DOWN — no fill</div>
+        <div class="deskRow sys">10:05 PM–10:10 PM · no play</div>
+        <div class="deskRow sys">10:55 PM–11:00 PM · Signal UP 75.9% · UP — no fill</div>
+        <div class="deskRow loss">11:00 PM–11:05 PM · Signal DOWN 75.2% · DOWN @ 0.68 → settled · LOSS −$0.3536</div>
+        <div class="deskRow win">11:05 PM–11:10 PM · Signal DOWN 76.8% · DOWN @ 0.94 → 0.99 · WIN +$0.095</div>
+        <div class="deskRow win">11:10 PM–11:15 PM · Signal UP 76.2% · UP @ 0.64 → 0.97 · WIN +$0.1254</div>
+        <div class="deskRow loss">11:15 PM–11:20 PM · Signal UP 75% · UP @ 0.64 → settled · LOSS −$0.2688</div>
+        <div class="deskRow win">11:20 PM–11:25 PM · Signal UP 91% · UP @ 0.85 → 0.98 · WIN +$0.1599</div>
+        <div class="deskRow loss">11:25 PM–11:30 PM · Signal DOWN 75.8% · DOWN @ 0.69 → settled · LOSS −$0.3312</div>
+        <div class="deskRow sys">12:05 AM–12:10 AM · no play</div>
+        <div class="deskRow sys">12:40 AM–12:45 AM · no play</div>
+        <div class="deskRow sys">2:15 AM–2:20 AM · no play</div>
+        <div class="deskRow sys">3:45 AM–3:50 AM · no play</div>
+        <div class="deskRow win">4:50 AM–4:55 AM · Signal DOWN 75% · DOWN @ 0.98 → settled · WIN +$0.0568</div>
+        <div class="deskRow win">4:55 AM–5:00 AM · Signal DOWN 76.6% · DOWN @ 0.83 → 0.99 · WIN +$0.1008</div>
+        <div class="deskRow win">5:00 AM–5:05 AM · Signal DOWN 75% · DOWN @ 0.6 → 0.99 · WIN +$0.156</div>
+        <div class="deskRow loss">5:05 AM–5:10 AM · Signal DOWN 77.5% · DOWN @ 0.57 → settled · LOSS −$0.1824</div>
+        <div class="deskRow win">5:10 AM–5:15 AM · Signal DOWN 76.4% · DOWN @ 0.76 → 0.99 · WIN +$0.1633</div>
+        <div class="deskRow win">5:20 AM–5:25 AM · Signal DOWN 81.4% · DOWN @ 0.86 → 0.98 · WIN +$0.0732</div>
+        <div class="deskRow win">5:25 AM–5:30 AM · Signal DOWN 79% · DOWN @ 0.49 → 0.99 · WIN +$0.135</div>
+        <div class="deskRow loss">5:30 AM–5:35 AM · Signal UP 76.2% · UP @ 0.46 → settled · LOSS −$0.1058</div>
+        <div class="deskRow win">5:35 AM–5:40 AM · Signal UP 75% · UP @ 0.71 → settled · WIN +$0.1392</div>
+        <div class="deskRow win">5:40 AM–5:45 AM · Signal DOWN 92.2% · DOWN @ 0.9 → 0.96 · WIN +$0.0486</div>
+        <div class="deskRow loss">5:45 AM–5:50 AM · Signal DOWN 75.8% · DOWN @ 0.8 → settled · LOSS −$0.344</div>
+        <div class="deskRow win">5:50 AM–5:55 AM · Signal UP 76.7% · UP @ 0.85 → 0.98 · WIN +$0.0351</div>
+        <div class="deskRow sys">5:55 AM–6:00 AM · Signal DOWN 78.3% · DOWN — no fill</div>
+        <div class="deskRow sys">6:00 AM–6:05 AM · no play</div>
+        <div class="deskRow win">6:05 AM–6:10 AM · Signal UP 78.5% · UP @ 0.94 → 0.98 · WIN +$0.0352</div>
+        <div class="deskRow win">6:10 AM–6:15 AM · Signal UP 76.2% · UP @ 0.78 → 0.98 · WIN +$0.052</div>
+        <div class="deskRow win">6:15 AM–6:20 AM · Signal UP 77.3% · UP @ 0.85 → 0.98 · WIN +$0.0611</div>
+        <div class="deskRow win">6:20 AM–6:25 AM · Signal UP 76.1% · UP @ 0.91 → 0.98 · WIN +$0.0483</div>
+        <div class="deskRow win">6:25 AM–6:30 AM · Signal DOWN 79.1% · DOWN @ 0.68 → 0.93 · WIN +$0.0625</div>
+        <div class="deskRow win">6:30 AM–6:35 AM · Signal DOWN 92.3% · DOWN @ 0.91 → 0.97 · WIN +$0.0312</div>
+        <div class="deskRow sys">6:35 AM–6:40 AM · Signal UP 87.2% · UP — no fill</div>
+        <div class="deskRow win">6:40 AM–6:45 AM · Signal UP 79.4% · UP @ 0.79 → 0.98 · WIN +$0.0741</div>
+        <div class="deskRow win">6:45 AM–6:50 AM · Signal DOWN 89.6% · DOWN @ 0.76 → 0.98 · WIN +$0.0572</div>
+        <div class="deskRow win">6:50 AM–6:55 AM · Signal DOWN 75.2% · DOWN @ 0.59 → 0.92 · WIN +$0.0495</div>
+        <div class="deskRow sys">6:55 AM–7:00 AM · Signal UP 75.8% · UP — no fill</div>
+        <div class="deskRow sys">7:00 AM–7:05 AM · no play</div>
+        <div class="deskRow win">7:05 AM–7:10 AM · Signal UP 89.3% · UP @ 0.94 → 0.98 · WIN +$0.0228</div>
+        <div class="deskRow sys">7:10 AM–7:15 AM · no play</div>
+        <div class="deskRow win">7:15 AM–7:20 AM · Signal UP 76.3% · UP @ 0.89 → 0.98 · WIN +$0.0513</div>
+        <div class="deskRow sys">7:25 AM–7:30 AM · Signal DOWN 85.2% · DOWN — no fill</div>
+        <div class="deskRow sys">7:30 AM–7:35 AM · Signal DOWN 75.4% · no play</div>
+        <div class="deskRow win">7:35 AM–7:40 AM · Signal UP 85.1% · UP @ 0.92 → 0.98 · WIN +$0.0372</div>
+        <div class="deskRow loss">7:40 AM–7:45 AM · Signal DOWN 83.2% · DOWN @ 0.73 → settled · LOSS −$0.1971</div>
+        <div class="deskRow win">7:45 AM–7:50 AM · Signal DOWN 82.6% · DOWN @ 0.91 → 0.99 · WIN +$0.048</div>
+        <div class="deskRow loss">7:50 AM–7:55 AM · Signal UP 75.1% · UP @ 0.73 → settled · LOSS −$0.1241</div>
+        <div class="deskRow sys">7:55 AM–8:00 AM · Signal DOWN 88.5% · DOWN — no fill</div>
+        <div class="deskRow sys">8:00 AM–8:05 AM · Signal DOWN 85.1% · no play</div>
+        <div class="deskRow sys">8:05 AM–8:10 AM · Signal DOWN 76.5% · no play</div>
+        <div class="deskRow sys">8:10 AM–8:15 AM · Signal DOWN 76.4% · DOWN — no fill</div>
+        <div class="deskRow win">8:15 AM–8:20 AM · Signal DOWN 75.7% · DOWN @ 0.8 → 0.99 · WIN +$0.0627</div>
+        <div class="deskRow sys">8:20 AM–8:25 AM · Signal UP 75.5% · UP — no fill</div>
+        <div class="deskRow sys">8:25 AM–8:30 AM · Signal DOWN 81.9% · DOWN — no fill</div>
+        <div class="deskRow sys">8:30 AM–8:35 AM · Signal DOWN 76.5% · no play</div>
+        <div class="deskRow sys">8:35 AM–8:40 AM · Signal DOWN 75.3% · no play</div>
+        <div class="deskRow sys">8:40 AM–8:45 AM · no play</div>
+        <div class="deskRow sys">8:45 AM–8:50 AM · Signal UP 76.6% · UP — no fill</div>
+        <div class="deskRow sys">8:50 AM–8:55 AM · Signal UP 75.6% · no play</div>
+        <div class="deskRow sys">8:55 AM–9:00 AM · Signal DOWN 81.4% · no play</div>
+        <div class="deskRow win">9:00 AM–9:05 AM · Signal UP 76.1% · UP @ 0.99 → settled · WIN +$0.0149</div>
+        <div class="deskRow win">9:05 AM–9:10 AM · Signal DOWN 82.6% · DOWN @ 0.94 → 0.98 · WIN +$0.0184</div>
+        <div class="deskRow loss">9:10 AM–9:15 AM · Signal DOWN 75.7% · DOWN @ 0.71 → settled · LOSS −$0.142</div>
+        <div class="deskRow win">9:15 AM–9:20 AM · Signal DOWN 75.4% · DOWN @ 0.83 → 0.99 · WIN +$0.0384</div>
+        <div class="deskRow win">9:20 AM–9:25 AM · Signal DOWN 84% · DOWN @ 0.69 → 0.9 · WIN +$0.0357</div>
+        <div class="deskRow win">9:25 AM–9:30 AM · Signal UP 79.7% · UP @ 0.83 → 0.98 · WIN +$0.0435</div>
+        <div class="deskRow win">9:30 AM–9:35 AM · Signal DOWN 75.4% · DOWN @ 0.66 → 0.97 · WIN +$0.0651</div>
+        <div class="deskRow loss">9:35 AM–9:40 AM · Signal UP 79.6% · UP @ 0.72 → settled · LOSS −$0.1584</div>
+        <div class="deskRow win">9:40 AM–9:45 AM · Signal DOWN 95.9% · DOWN @ 0.86 → 0.98 · WIN +$0.0456</div>
+        <div class="deskRow win">9:45 AM–9:50 AM · Signal DOWN 94.3% · DOWN @ 0.92 → 0.98 · WIN +$0.0432</div>
+        <div class="deskRow win">9:50 AM–9:55 AM · Signal UP 78.4% · UP @ 0.66 → 0.75 · WIN +$0.0126</div>
+        <div class="deskRow sys">9:55 AM–10:00 AM · Signal UP 86% · UP — no fill</div>
+        <div class="deskRow sig">10:00 AM–10:05 AM · Signal UP 80.6% · UP @ 0.65 · open at retirement — settled WIN +$0.0805 after the stop; booked to Run #17, not counted in the 80W–14L</div>
+        </div>
+        <p class="sub deskNote">Record as kept by the lane book — every window the book holds, in order. 106 windows in this span hold no record in the book (connection-outage stretches and a known book-keeping drop); nothing has been filled in or smoothed over.</p>
+      </details>
+    </div>
     <h2 class="fdH">Why the machine moved</h2>
     <p class="sub" style="margin:2px 0 6px">Every move, with the numbers it acted on. Book = the engine's own ledger; venue = Polymarket's own reads — the tickets above move on venue reads only.</p>
     <div class="ticker whyfeed" id="fdWhy"><div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div></div>
