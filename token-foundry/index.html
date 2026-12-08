@@ -472,6 +472,70 @@
   #birgBubble.guided #birgBubbleText { flex: 1 1 auto; min-height: 0; }
   #birgBubble.guided-capped #birgBubbleText { overflow-y: auto; }
   #birgBubble.guided #birgTourCtl { flex: 0 0 auto; }
+  /* ---- v1.5.7: the step's own link, inside the bubble ---- */
+  #birgStepLink { display: block; margin-top: 9px; padding: 10px 12px;
+    border: 1.5px solid #d9a441; border-radius: 10px; text-align: center;
+    background: rgba(7,24,29,.55); color: #9ff5e6; font-size: 15px;
+    text-decoration: underline; text-underline-offset: 3px; }
+  #birgStepLink[hidden] { display: none; }
+  /* v1.5.7: during guided steps the bubble keeps pace with
+     him — the old .95 s left/top glide lagged a full beat
+     behind every placement and read as a stall */
+  #birgBubble.guided { transition: left .45s cubic-bezier(.25,.8,.25,1),
+                top .45s cubic-bezier(.25,.8,.25,1), opacity .3s ease; }
+  /* ---- v1.5.7: the click-him wheel + the Tap me! hint ---- */
+  #birgWheel { position: fixed; z-index: 1204; box-sizing: border-box;
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    max-width: 94vw; padding: 8px;
+    background: linear-gradient(180deg, rgba(18,60,69,.96), rgba(12,47,55,.96));
+    border: 2px solid #d9a441; border-radius: 14px;
+    box-shadow: inset 0 0 0 2px #06222a, 0 10px 30px rgba(0,0,0,.55);
+    transition: opacity .25s ease; }
+  #birgWheel.off { opacity: 0; visibility: hidden; pointer-events: none; }
+  #birgWheel button { padding: 9px 11px; font-size: 14px; cursor: pointer;
+    white-space: nowrap; }
+  #birgTapHint { position: fixed; z-index: 1204; padding: 6px 13px;
+    border-radius: 999px; background: linear-gradient(180deg,#f0c268,#d9a441);
+    color: #06222a; font-weight: 700; font-size: 14px; letter-spacing: .02em;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5); pointer-events: none;
+    animation: birgHintBob 1.6s ease-in-out infinite; }
+  #birgTapHint.off { display: none; }
+  @keyframes birgHintBob { 0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); } }
+  #birgStage.birg-tap-hint { animation: birgStagePulse 1.8s ease-in-out infinite; }
+  @keyframes birgStagePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(240,194,104,0); }
+    50% { box-shadow: 0 0 26px 5px rgba(240,194,104,.55); } }
+  /* ---- v1.5.7: projector beams + the toolbox / projector panels ---- */
+  #birgBeams { position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 1203; pointer-events: none; }
+  #birgBeams.off { display: none; }
+  #birgToolbox, #birgProjector { position: fixed; z-index: 1206;
+    box-sizing: border-box; left: 50%; width: min(94vw, 520px);
+    max-height: calc(100vh - 168px); overflow-y: auto; padding: 12px 14px;
+    background: linear-gradient(180deg, rgba(18,60,69,.97), rgba(12,47,55,.97));
+    border: 2px solid #d9a441; border-radius: 14px;
+    box-shadow: inset 0 0 0 2px #06222a, 0 14px 40px rgba(0,0,0,.6); }
+  #birgToolbox { top: 50%; transform: translate(-50%, -50%); }
+  #birgProjector { transform: translateX(-50%); }
+  #birgToolbox.off, #birgProjector.off { display: none; }
+  .birgPanelHead { display: flex; justify-content: space-between;
+    align-items: center; gap: 8px; font-size: 12px; letter-spacing: .13em;
+    color: #f0c268; margin-bottom: 6px; }
+  .birgPanelHead button { padding: 7px 10px; font-size: 13px; cursor: pointer;
+    white-space: nowrap; }
+  .birgToolGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .birgToolGrid button { margin: 0; padding: 11px 12px; font-size: 14.5px;
+    text-align: left; cursor: pointer; }
+  .birgProjTabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .birgProjTabs button { padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  .birgProjTabs button.on { background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: var(--ink); }
+  .birgProjText { font-size: 15.5px; line-height: 1.5; color: #f4fffc;
+    white-space: pre-line; overflow-wrap: break-word; margin: 4px 0 10px; }
+  #birgProjCanvas { width: 100%; height: auto; display: block;
+    background: rgba(7,24,29,.55); border: 1px solid rgba(217,164,41,.5);
+    border-radius: 8px; }
+
   /* ---- v1.5.1 tip gear: sections start small, expand on demand ---- */
   .birgGearHead { display: flex; align-items: center; gap: 8px; width: 100%;
     margin: 0; padding: 9px 11px; cursor: pointer; text-align: left;
@@ -498,7 +562,7 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.6</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.7</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
@@ -668,10 +732,56 @@
   <div id="birgBubble" class="off" aria-live="polite">
     <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
     <div id="birgBubbleText">…</div>
+    <a id="birgStepLink" hidden target="_blank" rel="noopener"></a>
     <div id="birgTourCtl" hidden>
       <button id="birgTourNext" type="button">Next ▶</button>
       <span id="birgTourCount"></span>
       <button id="birgTourSkip" type="button">Skip tutorial ✕</button>
+    </div>
+  </div>
+  <div id="birgWheel" class="off" role="menu" aria-label="Birgeere's quick actions">
+    <button type="button" data-wheel="toolbox">🧰 Toolbox</button>
+    <button type="button" data-wheel="projector">📽️ Projector</button>
+    <button type="button" data-wheel="hello">👋 Say hello</button>
+    <button type="button" data-wheel="guide">🧭 Guide me</button>
+    <button type="button" data-wheel="tour">🗺️ Tour</button>
+    <button type="button" data-wheel="dance">💃 Dance</button>
+    <button type="button" data-wheel="radio">📻 Radio</button>
+    <button type="button" data-wheel="close">✖ Close</button>
+  </div>
+  <div id="birgTapHint" class="off">👆 Tap me!</div>
+  <svg id="birgBeams" class="off" aria-hidden="true">
+    <polygon id="birgBeamL" points="" fill="rgba(159,245,230,.13)"></polygon>
+    <polygon id="birgBeamR" points="" fill="rgba(240,194,104,.13)"></polygon>
+  </svg>
+  <div id="birgToolbox" class="off" role="dialog" aria-label="Birgeere's toolbox">
+    <div class="birgPanelHead"><span>🧰 BIRGEERE'S TOOLBOX — THE BAG OF TRICKS</span><button type="button" id="birgToolClose">✖ Close</button></div>
+    <p class="sub" style="margin:2px 0 10px">Everything in the bag is real: the Foundry's own sections and engines, pulled out one at a time. Tap a tool and he takes you straight to it — the special powers are the page's own math, lit up.</p>
+    <div id="birgToolGrid" class="birgToolGrid"></div>
+  </div>
+  <div id="birgProjector" class="off" role="dialog" aria-label="Birgeere's projector">
+    <div class="birgPanelHead"><span>📽️ BIRGEERE'S PROJECTOR — STRAIGHT FROM HIS EYES</span><button type="button" id="birgProjClose">✖ Close</button></div>
+    <div class="birgProjTabs">
+      <button type="button" data-projtab="explain">💡 Explain</button>
+      <button type="button" data-projtab="live">📈 Live</button>
+      <button type="button" data-projtab="news">📰 News</button>
+      <button type="button" data-projtab="fun">🎉 Fun</button>
+    </div>
+    <div data-projpanel="explain">
+      <p id="birgProjExplainText" class="birgProjText"></p>
+      <div class="birgBtns"><button type="button" id="birgProjSayIt">🔊 Say it in his voice</button><button type="button" id="birgProjTeach">📚 Teach me a lesson</button></div>
+    </div>
+    <div data-projpanel="live" hidden>
+      <p id="birgProjLiveText" class="birgProjText"></p>
+      <canvas id="birgProjCanvas" width="520" height="110"></canvas>
+    </div>
+    <div data-projpanel="news" hidden>
+      <p id="birgProjNewsText" class="birgProjText"></p>
+      <div class="birgBtns"><button type="button" id="birgProjNextNews">📰 Next headline</button></div>
+    </div>
+    <div data-projpanel="fun" hidden>
+      <p class="birgProjText">His fun, projected big: the dance show and the party trick, live from the move library.</p>
+      <div class="birgBtns"><button type="button" id="birgProjDance">💃 Dance show</button><button type="button" id="birgProjParty">🎉 Celebrate</button></div>
     </div>
   </div>
   <div id="birgBar">
@@ -845,7 +955,7 @@
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.6 · shell token-foundry-v1.5.6</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.7 · shell token-foundry-v1.5.7</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -3808,7 +3918,9 @@ const BIRGEERE = (() => {
      the whole card around them */
   const GUIDE = [
     { clip: "setup1", target: "plugKeyHelp", spot: "ladder",
-      label: "Step 1 of 5 — make your key" },
+      label: "Step 1 of 5 — make your key",
+      link: "https://polymarket.us/developer",
+      linkLabel: "🔗 Open polymarket.us/developer — where the key is made" },
     { clip: "setup2", target: "plugKeyId", spot: "ladder",
       label: "Step 2 of 5 — paste the key in the one slot" },
     { clip: "setup3", target: "fdGo", spot: "signal",
@@ -3834,7 +3946,9 @@ const BIRGEERE = (() => {
     { el: "fdWhy", spot: "why", clip: "tour-why",
       line: "This is the WHY-FEED — every move the machine made, with the numbers it acted on, in plain words. The reasoning is part of the machine." },
     { el: "plugKeyId", spot: "ladder", clip: "setup2",
-      line: "This is the ENGINE ROOM — where your own key lives, where the test round proves the road, and where the full engine is armed. Your key never leaves this device." },
+      line: "This is the ENGINE ROOM — where your own key lives, where the test round proves the road, and where the full engine is armed. Your key never leaves this device.",
+      link: "https://polymarket.us/developer",
+      linkLabel: "🔗 polymarket.us/developer — where your key is made" },
     { el: "birgStage", spot: "signal", clip: "tour-home",
       line: "And this is my home — the radio, the lessons, the news, my workshop. I think here, I keep my own scoreboard here, and I roam from here when the board calls." },
   ];
@@ -4797,8 +4911,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.6";
-  const SHELL = "token-foundry-v1.5.6";
+  const VERSION = "v1.5.7";
+  const SHELL = "token-foundry-v1.5.7";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -7073,7 +7187,17 @@ function drawWaveMarks(ctx, cv) {
            (s && s !== 1 ? " scale(" + s + ")" : "");
   }
   function animateFly(to, ms) {
-    const from = curFly;
+    /* v1.5.7: start from where he VISIBLY is — the stage's
+       live rect — not from the last commanded spot, so an
+       interrupted flight hands off mid-air instead of
+       jumping to the old destination (a stall in every
+       movement, David, Dec 7) */
+    const from = { sx: curFly.sx, sy: curFly.sy };
+    if (homeRect && stageEl) {
+      const rNow = stageEl.getBoundingClientRect();
+      from.sx = rNow.left - homeRect.left;
+      from.sy = rNow.top - homeRect.top;
+    }
     const mid = { x: (from.sx + to.sx) / 2, y: Math.min(from.sy, to.sy) - 26 };
     try {
       if (flyAnim) flyAnim.cancel();
@@ -7310,6 +7434,7 @@ function drawWaveMarks(ctx, cv) {
   const clipAudio = new Audio();
   clipAudio.preload = "auto";
   let lastClipAt = 0, clipBusy = false, lastActivity = Date.now();
+  let lastClipKey = null;
   function playClip(key, opts) {
     opts = opts || {};
     const c = B.CLIPS[key];
@@ -7325,6 +7450,7 @@ function drawWaveMarks(ctx, cv) {
     }
     lastClipAt = now; lastActivity = now;
     clipBusy = true;
+    lastClipKey = key;
     const gs = guidedSay; if (opts.guided) guidedSay = true;
     say(c.transcript, opts.mood || (key === "warn" || key === "loss" ? "warn"
         : key === "win" || key === "winbig" ? "party" : undefined));
@@ -7796,18 +7922,20 @@ function drawWaveMarks(ctx, cv) {
   function guidedSteps(kind) {
     if (kind === "guide")
       return B.GUIDE.map(s => ({ target: s.target, spot: s.spot || "ladder",
-        clip: s.clip,
+        clip: s.clip, link: s.link || null, linkLabel: s.linkLabel || null,
         line: s.label + " — " + ((B.CLIPS[s.clip] || {}).transcript || "") }));
     const steps = [{ target: null, spot: "signal", clip: "tour-intro",
       line: (B.CLIPS["tour-intro"] || {}).transcript || "" }];
     for (const s of B.TOUR)
-      steps.push({ target: s.el, spot: s.spot, clip: s.clip, line: s.line });
+      steps.push({ target: s.el, spot: s.spot, clip: s.clip, line: s.line,
+                   link: s.link || null, linkLabel: s.linkLabel || null });
     steps.push({ target: "birgStage", spot: "signal", clip: "tour-closing",
       line: (B.CLIPS["tour-closing"] || {}).transcript || "" });
     return steps;
   }
   function startGuided(kind) {
     if (guided) return;
+    closeWheelPanels();
     roamSeq++;
     if (pinTimer) { clearTimeout(pinTimer); pinTimer = null; }
     guided = { kind, steps: guidedSteps(kind), idx: 0 };
@@ -7861,8 +7989,11 @@ function drawWaveMarks(ctx, cv) {
     } else avatarAct("teach", step.spot);
     if (step.target) guidedLight(step.target);
   }
+  let guidedScrollTimer = null, lastGuidedStep = null;
   function guidedPlace(step) {
     if (!bubble) return;
+    if (guidedScrollTimer) { clearInterval(guidedScrollTimer); guidedScrollTimer = null; }
+    lastGuidedStep = step;
     bubble.classList.add("guided");
     bubble.classList.remove("pinned", "guided-capped");
     bubblePinTop = false;
@@ -7875,34 +8006,59 @@ function drawWaveMarks(ctx, cv) {
     bw0 = Math.min(bw0, vw - 16);
     bubble.style.width = bw0 + "px";
     const bh = bubble.offsetHeight || 160;
-    const hbEl = document.getElementById("hsBanner");
-    const T = (hbEl ? hbEl.offsetHeight : 0) + 8;
-    const barEl = el("birgBar");
-    const B = vh - (barEl ? barEl.offsetHeight : 96) - 8;
-    const t = step.target ? el(step.target) : null;
-    const rectOf = e => {
-      const r = e.getBoundingClientRect();
-      return { left: r.left, top: r.top, width: r.width, bottom: r.bottom };
+    const geo = () => {
+      const hbEl = document.getElementById("hsBanner");
+      const T = (hbEl ? hbEl.offsetHeight : 0) + 8;
+      const barEl = el("birgBar");
+      const B = vh - (barEl ? barEl.offsetHeight : 96) - 8;
+      const t = step.target ? el(step.target) : null;
+      const rectOf = e => {
+        const r = e.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width, bottom: r.bottom };
+      };
+      return { T, B, t, rect: t ? rectOf(t) : null };
     };
-    let plan = B.guidedLayout(vw, vh, t ? rectOf(t) : null, bh, T, B, null);
-    const settle = () => {
-      /* re-measure after the deliberate scroll and place
-         the pair for the geometry as it truly landed,
-         keeping the chosen dock */
-      plan = B.guidedLayout(window.innerWidth, window.innerHeight,
-                            t ? rectOf(t) : null, bh, T, B,
-                            plan.dock === "top" ? null : plan.dock);
-      applyGuidedPlan(plan, step);
-    };
-    const trNow = t ? t.getBoundingClientRect() : null;
-    if (t && plan.targetTop != null && Math.abs(trNow.top - plan.targetTop) > 2) {
-      /* the deliberate scroll: the target ends just under
-         the banner (pair below) or just above the radio
-         bar (pair above) — never centered behind the pair */
-      try { window.scrollBy({ top: trNow.top - plan.targetTop, behavior: "smooth" }); } catch (e) {}
-      setTimeout(settle, 480);
-    } else settle();
+    const g0 = geo();
+    let plan = B.guidedLayout(vw, vh, g0.rect, bh, g0.T, g0.B, null);
+    /* v1.5.7: place the pair NOW, for the geometry the step
+       is heading to — guidedLayout's rects are computed at
+       the target's DESIRED viewport top, so they are right
+       for the landed scroll, and the bubble with its Next /
+       Skip controls stands on screen from the step's first
+       frame, while the scroll is still moving */
+    applyGuidedPlan(plan, step);
+    const t = g0.t;
+    if (!t || plan.targetTop == null) return;
+    const dy = t.getBoundingClientRect().top - plan.targetTop;
+    if (Math.abs(dy) <= 2) return;
+    /* the deliberate scroll: the target ends just under
+       the banner (pair below) or just above the radio
+       bar (pair above) — never centered behind the pair */
+    try { window.scrollBy({ top: dy, behavior: "smooth" }); } catch (e) {}
+    /* v1.5.7: then re-place when the scroll TRULY settles —
+       poll for a still scrollY (two quiet polls, 1.5 s cap)
+       instead of v1.5.6's fixed 480 ms guess, which fired
+       mid-flight on long scrolls, re-measured the target
+       halfway down the page, and stranded the pair — him,
+       the bubble and the Next / Skip controls — below the
+       fold (David's stall, Dec 7, 20:26 EST). The poll is
+       guarded, and endGuided kills it: nothing re-places
+       the pair after the sequence ends */
+    let lastY = window.scrollY, still = 0, waited = 0;
+    guidedScrollTimer = setInterval(() => {
+      waited += 60;
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 1) still++; else { still = 0; lastY = y; }
+      if (still < 2 && waited < 1500) return;
+      clearInterval(guidedScrollTimer); guidedScrollTimer = null;
+      if (!guided || lastGuidedStep !== step) return;
+      const g2 = geo();
+      const plan2 = B.guidedLayout(window.innerWidth, vh, g2.rect, bh, g2.T, g2.B,
+                                   plan.dock === "top" ? null : plan.dock);
+      applyGuidedPlan(plan2, step);
+    }, 60);
   }
+
   function showGuidedStep() {
     const g = guided; if (!g) return;
     const step = g.steps[g.idx];
@@ -7911,6 +8067,23 @@ function drawWaveMarks(ctx, cv) {
       tourCount.textContent = "Step " + (g.idx + 1) + " of " + g.steps.length;
     if (tourNext)
       tourNext.textContent = g.idx === g.steps.length - 1 ? "Finish ✓" : "Next ▶";
+    /* v1.5.7: the step's own link rides inside the bubble
+       as a real tappable anchor (guide step 1 and the
+       tour's Engine Room stop carry the developer page) —
+       in v1.5.6 no step carried a link at all, and say()
+       writes textContent, so a URL in the words could
+       never be tapped */
+    const stepLink = el("birgStepLink");
+    if (stepLink) {
+      if (step.link) {
+        stepLink.href = step.link;
+        stepLink.textContent = step.linkLabel || ("🔗 " + step.link);
+        stepLink.hidden = false;
+      } else {
+        stepLink.hidden = true;
+        stepLink.removeAttribute("href");
+      }
+    }
     if (step.clip) playClip(step.clip, { priority: true, guided: true });
     guidedSay = true;
     say(step.line);
@@ -7928,6 +8101,12 @@ function drawWaveMarks(ctx, cv) {
   function endGuided(done) {
     const g = guided; if (!g) return;
     guided = null;
+    /* v1.5.7: a pending scroll-settle re-place dies with
+       the sequence — v1.5.6's settle had no such guard, so
+       a quick Skip could be followed ~480 ms later by the
+       pair re-appearing with no controls on it */
+    if (guidedScrollTimer) { clearInterval(guidedScrollTimer); guidedScrollTimer = null; }
+    lastGuidedStep = null;
     if (bubble) {
       /* v1.5.6: hand the bubble back — guided sizing and
          the capped scroll come off; normal speech resumes
@@ -7946,6 +8125,9 @@ function drawWaveMarks(ctx, cv) {
   }
   if (bubble) bubble.addEventListener("click", e => {
     if (!guided) return;
+    /* v1.5.7: a tap on the step's link opens the link —
+       it never advances the sequence */
+    if (e.target && e.target.closest && e.target.closest("#birgStepLink")) return;
     if (e.target && e.target.id === "birgTourSkip") { endGuided(false); return; }
     advanceGuided();
   });
@@ -8338,6 +8520,403 @@ function drawWaveMarks(ctx, cv) {
     if (clip) announce(clip, {});
   }
   window.BIRGEERE_RT = { onWhy, playClip, say };
+  /* ================= v1.5.7: THE CLICK-HIM WHEEL =================
+     David's commission (Dec 7, 2026): tapping Birgeere
+     himself opens quick-action buttons that FOLLOW him,
+     game-style — a toolbox he pulls things out of like a
+     Mary Poppins bag (the page's real math engines and
+     sections + his effects as special powers), and a
+     projector that throws beams from his eyes to show and
+     explain things. The wheel is the discoverable front
+     door: a pulsing hint + a one-time "Tap me!" pill ride
+     him until the first tap (the flag lives in its own
+     localStorage key — the save code's sanitize() would
+     strip an unknown save field, so it never rides it).
+     Everything here wires ONLY to features this page
+     already has: the guided sequences, the clip voice, the
+     dance library, the celebration, the radio, the lesson
+     and news satchels, the live Watch and Signal. Nothing
+     new is fetched, nothing is faked. */
+  const wheel = el("birgWheel"), tapHint = el("birgTapHint"),
+        beams = el("birgBeams"), toolPanel = el("birgToolbox"),
+        projPanel = el("birgProjector");
+  let wheelOpen = false, toolsOpen = false, projOpen = false,
+      projTab = "explain", projLiveTimer = null, followTimer = null,
+      hintOn = false;
+
+  function stageRect() {
+    if (!stageEl) return null;
+    const r = stageEl.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+             width: r.width, height: r.height };
+  }
+
+  function placeFollowers() {
+    const r = stageRect(); if (!r) return;
+    const vw = window.innerWidth;
+    if (wheelOpen && wheel) {
+      const ww = wheel.offsetWidth || 300, wh = wheel.offsetHeight || 120;
+      let left = r.left + r.width / 2 - ww / 2;
+      left = Math.max(8, Math.min(vw - ww - 8, left));
+      let top = r.top - wh - 10;
+      if (top < 54) top = r.bottom + 10;
+      wheel.style.left = left + "px";
+      wheel.style.top = top + "px";
+    }
+    if (hintOn && !wheelOpen && tapHint) {
+      const hw = tapHint.offsetWidth || 96;
+      let left = r.left + r.width / 2 - hw / 2;
+      left = Math.max(8, Math.min(vw - hw - 8, left));
+      let top = r.top - 42;
+      if (top < 54) top = r.bottom + 8;
+      tapHint.style.left = left + "px";
+      tapHint.style.top = top + "px";
+    }
+    if (projOpen) placeBeams();
+  }
+
+  function placeBeams() {
+    if (!beams || !projPanel) return;
+    const r = stageRect(); if (!r) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    beams.setAttribute("viewBox", "0 0 " + vw + " " + vh);
+    const p = projPanel.getBoundingClientRect();
+    const ey = r.top + r.height * 0.30;
+    const lx = r.left + r.width * 0.40, rx = r.left + r.width * 0.60;
+    const beamL = el("birgBeamL"), beamR = el("birgBeamR");
+    if (beamL) beamL.setAttribute("points",
+      lx + "," + ey + " " + (p.left + 6) + "," + p.top + " " +
+      (p.left + p.width * 0.46) + "," + p.top);
+    if (beamR) beamR.setAttribute("points",
+      rx + "," + ey + " " + (p.left + p.width * 0.54) + "," + p.top + " " +
+      (p.right - 6) + "," + p.top);
+  }
+
+  function startFollow() {
+    if (followTimer) return;
+    let lastKey = "";
+    followTimer = setInterval(() => {
+      if (!wheelOpen && !projOpen && !hintOn) {
+        clearInterval(followTimer); followTimer = null; return;
+      }
+      const r = stageRect(); if (!r) return;
+      const key = [r.left, r.top, r.width, r.height,
+                   window.scrollY].join(",");
+      if (key !== lastKey) { lastKey = key; placeFollowers(); }
+    }, 120);
+  }
+
+  function closeWheel() {
+    wheelOpen = false;
+    if (wheel) wheel.classList.add("off");
+  }
+  function closeToolbox() {
+    toolsOpen = false;
+    if (toolPanel) toolPanel.classList.add("off");
+  }
+  function closeProjector() {
+    projOpen = false;
+    if (projLiveTimer) { clearInterval(projLiveTimer); projLiveTimer = null; }
+    if (projPanel) projPanel.classList.add("off");
+    if (beams) beams.classList.add("off");
+  }
+  function closeWheelPanels() {
+    closeWheel(); closeToolbox(); closeProjector();
+  }
+
+  function markTapped() {
+    if (!hintOn) return;
+    hintOn = false;
+    try { localStorage.setItem("token-foundry.birgeere.tapped.v1", "1"); }
+    catch (e) {}
+    if (stageEl) stageEl.classList.remove("birg-tap-hint");
+    if (tapHint) tapHint.classList.add("off");
+  }
+
+  function toggleWheel() {
+    if (wheelOpen) { closeWheel(); return; }
+    closeToolbox(); closeProjector();
+    wheelOpen = true;
+    if (wheel) wheel.classList.remove("off");
+    placeFollowers();
+    startFollow();
+  }
+
+  /* tapping HIM (the stage canvas) — never during a guided
+     step, and never when the tap lands on a real control
+     sitting over the stage */
+  if (stageEl) stageEl.addEventListener("click", e => {
+    if (guided) return;
+    if (e.target && e.target.closest &&
+        e.target.closest("button, a, input, select, textarea, label")) return;
+    markTapped();
+    lastActivity = Date.now();
+    if (toolsOpen || projOpen) { closeToolbox(); closeProjector(); return; }
+    toggleWheel();
+  });
+
+  if (wheel) wheel.addEventListener("click", e => {
+    const b = e.target && e.target.closest ?
+      e.target.closest("[data-wheel]") : null;
+    if (!b) return;
+    const k = b.getAttribute("data-wheel");
+    lastActivity = Date.now();
+    if (k === "close") { closeWheel(); return; }
+    if (k === "toolbox") { closeWheel(); openToolbox(); return; }
+    if (k === "projector") { closeWheel(); openProjector("explain"); return; }
+    if (k === "hello") {
+      closeWheel(); bringIntoView(); avatarAct("hover");
+      playClip("welcome", { priority: true }); return;
+    }
+    if (k === "guide") { closeWheel(); startGuided("guide"); return; }
+    if (k === "tour") { closeWheel(); startGuided("tour"); return; }
+    if (k === "dance") {
+      closeWheel();
+      const d = randomDance();
+      if (d) { bringIntoView(); avatarDance(d.id);
+               say("💃 " + d.name + " — straight out of the move library."); }
+      return;
+    }
+    if (k === "radio") { toggleRadio(); return; }
+  });
+
+  /* ---------- THE TOOLBOX: the Mary Poppins bag ----------
+     Every tool is real: a section target scrolls to and
+     lights that section with his own line for it; an action
+     fires the existing move. No fake tools. */
+  const TOOLS = [
+    { icon: "📡", name: "The Signal", target: "fdSignalRow",
+      line: "THE SIGNAL — one shared voice for the whole table. Every caller at the table is graded on the record, sealed before its window, and the call follows the grade — never a feeling, never a hunch." },
+    { icon: "📺", name: "The Watch — live BTC", target: "watchCard",
+      line: "THE WATCH — the live BTC chart with the current window's lean. The price path draws itself as the minutes tick; his little TV on the shelf mirrors it." },
+    { icon: "🪜", name: "The Ladder — token math", target: "fdTokens",
+      line: "THE LADDER — the token math, rung by rung: stake, price, shares, and the guard, computed for any start. This is the engine's own arithmetic, not a guess." },
+    { icon: "🎟️", name: "Tickets — venue proof", target: "fdTickets",
+      line: "TICKETS — every ticket the venue itself reports, read back from Polymarket with your own key. The venue's book is the only book that counts." },
+    { icon: "📜", name: "The Why-Feed", target: "fdWhy",
+      line: "THE WHY-FEED — the lane's reasons, in order: why each window was played, passed, or sat out. If it is not written here, it did not happen." },
+    { icon: "🗝️", name: "Engine Room — your key", target: "plugKeyId",
+      line: "The ENGINE ROOM — where your own key lives, where the test round proves the road, and where the full engine is armed. Your key never leaves this device." },
+    { icon: "👤", name: "My account", target: "acctCard",
+      line: "MY ACCOUNT — your balance, tickets and rounds, read from the venue with your own key. Signed reads only: nothing on this card can place or change an order." },
+    { icon: "🫙", name: "The tip jar", target: "birgTipCode",
+      line: "The tip jar — verified tips unlock cosmetics only: outfits, dances, room decor, celebrations. The engine and the lessons are never for sale." },
+    { icon: "🎽", name: "Wardrobe & gear shelf", target: "birgWardrobe",
+      line: "My wardrobe and gear shelf — what I wear, the dances I know, my room decor and my celebrations. Free drops are free for everybody." },
+    { icon: "💾", name: "Save code", target: "birgSaveCode",
+      line: "My save code — me in a box: outfit, room, dances, tips and scoreboard. Paste it into any fresh Foundry and I come back exactly as I was." },
+    { icon: "📻", name: "The radio", target: "birgRadioBox",
+      line: "Koda Kai Radio — the rotation until the live signal answers. Play it from the row right here, or from the bar at the bottom of the screen." },
+    { icon: "💃", name: "Dance — right now", action: "dance" },
+    { icon: "🎉", name: "Celebrate — right now", action: "party" },
+    { icon: "📚", name: "Teach me — right now", action: "teach" },
+    { icon: "📰", name: "News — right now", action: "news" }
+  ];
+
+  function teachNow() {
+    const drawn = B.drawLesson(lessonBag); lessonBag = drawn.bag;
+    lastActivity = Date.now();
+    if (playClip(drawn.key, { priority: true })) {
+      st.lessonsHeard++; save();
+      avatarAct("teach", LESSON_SPOT[drawn.key] || "signal");
+    }
+    return drawn.key;
+  }
+  function newsNow() {
+    const drawn = B.drawNews(newsBag); newsBag = drawn.bag;
+    lastActivity = Date.now();
+    playClip(drawn.key, { priority: true });
+    avatarAct("teach", "signal");
+    return drawn.key;
+  }
+  function useTool(tool) {
+    closeToolbox();
+    lastActivity = Date.now();
+    if (tool.action === "dance") {
+      const d = randomDance();
+      if (d) { bringIntoView(); avatarDance(d.id);
+               say("💃 " + d.name + " — pulled straight out of the toolbox."); }
+      return;
+    }
+    if (tool.action === "party") {
+      bringIntoView(); celebrate("party:cheer");
+      playClip("win", { priority: true }); return;
+    }
+    if (tool.action === "teach") { bringIntoView(); teachNow(); return; }
+    if (tool.action === "news") { bringIntoView(); newsNow(); return; }
+    if (tool.target) { say(tool.line); highlight(tool.target); }
+  }
+  function openToolbox() {
+    if (!toolPanel) return;
+    closeProjector();
+    toolsOpen = true;
+    toolPanel.classList.remove("off");
+  }
+  const toolGrid = el("birgToolGrid");
+  if (toolGrid) for (const tool of TOOLS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = tool.icon + " " + tool.name;
+    b.addEventListener("click", () => useTool(tool));
+    toolGrid.appendChild(b);
+  }
+  const toolClose = el("birgToolClose");
+  if (toolClose) toolClose.addEventListener("click", () => closeToolbox());
+
+  /* ---------- THE PROJECTOR: beams from his eyes ---------- */
+  function placeProjector() {
+    if (!projPanel) return;
+    const r = stageRect();
+    const vh = window.innerHeight;
+    const ph = projPanel.offsetHeight || 320;
+    let top;
+    if (r && r.top > vh * 0.45) top = Math.max(54, r.top - ph - 76);
+    else if (r) top = Math.min(r.bottom + 76, vh - ph - 104);
+    else top = 90;
+    projPanel.style.top = Math.max(54, top) + "px";
+  }
+  function refreshProjExplain() {
+    const t = el("birgProjExplainText"); if (!t) return;
+    const c = lastClipKey ? B.CLIPS[lastClipKey] : null;
+    t.textContent = c ? c.transcript :
+      (says ? says.textContent :
+       "Press Teach me and I will explain a lesson out loud — then it lands here in print too.");
+  }
+  function drawProjTrace() {
+    const cv = el("birgProjCanvas"); if (!cv) return;
+    const ctx = cv.getContext && cv.getContext("2d");
+    if (!ctx) return;
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    if (samples.length < 2) {
+      ctx.fillStyle = "#9ff5e6"; ctx.font = "13px monospace";
+      ctx.fillText("the live trace draws itself as the minutes tick…", 10, H / 2);
+      return;
+    }
+    let mn = Infinity, mx = -Infinity;
+    for (const p of samples) { if (p < mn) mn = p; if (p > mx) mx = p; }
+    const span = (mx - mn) || 1;
+    ctx.strokeStyle = "#9ff5e6"; ctx.lineWidth = 1.6; ctx.beginPath();
+    samples.forEach((p, i) => {
+      const x = i / (samples.length - 1) * (W - 8) + 4;
+      const y = H - 6 - (p - mn) / span * (H - 16);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = "#f0c268"; ctx.font = "12px monospace";
+    ctx.fillText("BTC $" + samples[samples.length - 1].toFixed(0), 8, 15);
+  }
+  function refreshProjLive() {
+    const t = el("birgProjLiveText"); if (!t) return;
+    const btc = pageText("wtBtc"), up = pageText("wtUp"),
+          dn = pageText("wtDown"), win = pageText("wtWindow"),
+          cd = pageText("wtCountdown"), call = pageText("fdCall"),
+          sub = pageText("fdCallSub");
+    t.textContent =
+      "BTC " + (btc || "—") + " · window " + (win || "—") +
+      (cd ? " · " + cd + " left" : "") +
+      "\nUP " + (up || "—") + " · DOWN " + (dn || "—") +
+      "\nThe Signal: " + (call || "waiting…") +
+      (sub ? " — " + sub : "");
+    drawProjTrace();
+  }
+  function setProjTab(tab) {
+    projTab = tab;
+    if (projPanel) {
+      const tabs = projPanel.querySelectorAll("[data-projtab]");
+      tabs.forEach(b => b.classList.toggle("on",
+        b.getAttribute("data-projtab") === tab));
+      const panels = projPanel.querySelectorAll("[data-projpanel]");
+      panels.forEach(p => { p.hidden = p.getAttribute("data-projpanel") !== tab; });
+    }
+    if (projLiveTimer) { clearInterval(projLiveTimer); projLiveTimer = null; }
+    if (!projOpen) return;
+    if (tab === "explain") refreshProjExplain();
+    if (tab === "live") {
+      refreshProjLive();
+      projLiveTimer = setInterval(refreshProjLive, 1000);
+    }
+    if (tab === "news") {
+      const t = el("birgProjNewsText");
+      if (t && !t.textContent) {
+        const key = newsNow();
+        const c = B.CLIPS[key];
+        if (c) t.textContent = c.transcript;
+      }
+    }
+    placeBeams();
+  }
+  function openProjector(tab) {
+    if (!projPanel) return;
+    closeToolbox();
+    projOpen = true;
+    projPanel.classList.remove("off");
+    if (beams) beams.classList.remove("off");
+    placeProjector();
+    setProjTab(tab || "explain");
+    placeFollowers();
+    startFollow();
+  }
+  if (projPanel) projPanel.addEventListener("click", e => {
+    const b = e.target && e.target.closest ?
+      e.target.closest("[data-projtab]") : null;
+    if (b) { lastActivity = Date.now(); setProjTab(b.getAttribute("data-projtab")); }
+  });
+  const projClose = el("birgProjClose");
+  if (projClose) projClose.addEventListener("click", () => closeProjector());
+  const projSayIt = el("birgProjSayIt");
+  if (projSayIt) projSayIt.addEventListener("click", () => {
+    lastActivity = Date.now();
+    if (lastClipKey && playClip(lastClipKey, { priority: true })) {
+      setTimeout(refreshProjExplain, 60);
+    } else {
+      say("That line was print-only — press 📚 Teach me and I will say a lesson out loud, in my own voice.");
+    }
+  });
+  const projTeach = el("birgProjTeach");
+  if (projTeach) projTeach.addEventListener("click", () => {
+    teachNow(); setTimeout(refreshProjExplain, 60);
+  });
+  const projNextNews = el("birgProjNextNews");
+  if (projNextNews) projNextNews.addEventListener("click", () => {
+    const key = newsNow();
+    const c = B.CLIPS[key];
+    const t = el("birgProjNewsText");
+    if (t && c) t.textContent = c.transcript;
+  });
+  const projDance = el("birgProjDance");
+  if (projDance) projDance.addEventListener("click", () => {
+    lastActivity = Date.now();
+    const d = randomDance();
+    if (d) { bringIntoView(); avatarDance(d.id);
+             say("💃 " + d.name + " — the dance show, projected live."); }
+  });
+  const projParty = el("birgProjParty");
+  if (projParty) projParty.addEventListener("click", () => {
+    lastActivity = Date.now();
+    bringIntoView(); celebrate("party:cheer");
+    playClip("win", { priority: true });
+  });
+
+  /* the followers keep up when the page itself moves */
+  window.addEventListener("scroll", () => {
+    if (wheelOpen || projOpen || hintOn) placeFollowers();
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (wheelOpen || projOpen || hintOn) placeFollowers();
+  });
+
+  /* first-visit discoverability: the pulse + the pill ride
+     him until his first tap, whenever that happens */
+  try { hintOn = !localStorage.getItem("token-foundry.birgeere.tapped.v1"); }
+  catch (e) { hintOn = false; }
+  if (hintOn && stageEl) {
+    stageEl.classList.add("birg-tap-hint");
+    if (tapHint) tapHint.classList.remove("off");
+    placeFollowers();
+    startFollow();
+  }
+
 
   /* ---------- boot ---------- */
   const tg = el("birgRoamToggle");
