@@ -732,6 +732,15 @@
   .floatPlaceholder { margin-top: 12px; padding: 10px 12px;
     border: 1.5px dashed var(--brass-lo); border-radius: 10px;
     color: var(--dim); font-size: 13.5px; background: var(--panel); }
+  /* the side rail (requirement 13): floated boxes on the wide
+     arrangement sit along the right side, stacked, scrollable —
+     present, but never over the center data */
+  #floatRail { position: fixed; right: 10px; top: 84px; bottom: 84px;
+    width: min(350px, 36vw); z-index: 980; display: flex;
+    flex-direction: column; gap: 10px; overflow-y: auto; padding: 2px; }
+  #floatRail.off { display: none; }
+  #floatRail .card { position: static; width: auto; max-height: 46vh;
+    margin: 0; flex: 0 0 auto; }
   .secBtns button.on { background: linear-gradient(180deg, var(--brass-hi), var(--brass));
     color: var(--ink); }
   .layoutBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
@@ -747,6 +756,99 @@
   .modelNote { color: var(--dim); font-size: 13px; flex: 1 1 160px; }
   .modelState { color: var(--up, #3ddc84); font-weight: 700; font-size: 13.5px; }
   .modelRun { width: auto; margin: 0; padding: 6px 13px; font-size: 13.5px; border-radius: 999px; }
+</style>
+<style id="frontStyle">
+  /* ===== v1.5.10 FRONT DOOR (David, Dec 9, 2026): his corner
+     dock, the guide's center box, the in-page Messenger room,
+     the stage's corner seat + portrait stacking, the floated
+     radio TV, the depth + suggestion cards. The app view's
+     own styles are untouched; this block only adds the new
+     furniture and re-seats his. ===== */
+  #birgCard { position: fixed; right: 10px; bottom: 78px; width: 226px;
+    max-height: 54vh; overflow-y: auto; z-index: 985; margin: 0;
+    box-shadow: 0 16px 40px rgba(0,0,0,.62); }
+  #birgCard #birgStage { height: 148px; min-height: 148px; }
+  #birgCard #birgTv { width: 98px; top: 6px; right: 4px; }
+  #birgCard h2 { font-size: 15px; padding-right: 30px; }
+  #birgDockBtn { position: absolute; top: 6px; right: 6px; z-index: 6;
+    width: auto; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  #birgCard.shrunk { overflow: visible; }
+  #birgCard.shrunk #birgStage, #birgCard.shrunk #birgPlate,
+  #birgCard.shrunk .birgBtns, #birgCard.shrunk .birgRoamRow,
+  #birgCard.shrunk #birgScoreLine, #birgCard.shrunk > p.sub { display: none; }
+  @media (max-width: 760px) {
+    #birgCard { width: 172px; bottom: 74px; }
+    #birgCard #birgStage { height: 116px; min-height: 116px; }
+    #birgCard #birgTv { display: none; }
+  }
+  #viewFlipBtn { position: fixed; top: 64px; right: 10px; z-index: 2000;
+    width: auto; margin: 0; padding: 9px 15px; border-radius: 999px;
+    font-size: 14px; font-weight: 800; letter-spacing: .2px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.55); }
+  #birgRecallBtn { position: fixed; left: 10px; bottom: 78px; z-index: 1085;
+    width: auto; margin: 0; padding: 8px 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+  #guideCenter { position: fixed; inset: 0; z-index: 1090;
+    background: rgba(4,2,12,.58); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 12px; }
+  #guideCenter.off { display: none; }
+  #guideCenterBar { display: flex; gap: 10px; align-items: center;
+    width: min(640px, 96vw); justify-content: space-between;
+    color: var(--cream, #f3e9d2); font-size: 13.5px; font-weight: 700;
+    margin-bottom: 8px; }
+  #guideCenterBar button { width: auto; margin: 0; padding: 6px 13px;
+    border-radius: 999px; font-size: 13px; }
+  #guideCenterSlot { width: min(640px, 96vw); max-height: 78vh; overflow-y: auto; }
+  #guideCenterSlot .card { margin: 0; }
+  #msgOverlay { position: fixed; inset: 12px; z-index: 1080;
+    display: flex; flex-direction: column; background: #0a0f1e;
+    border: 1.5px solid var(--brass-lo); border-radius: 14px;
+    box-shadow: 0 22px 60px rgba(0,0,0,.7); overflow: hidden; }
+  #msgOverlay.off { display: none; }
+  #msgBar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    justify-content: space-between; padding: 8px 12px;
+    background: var(--panel); color: var(--brass-hi);
+    font-size: 13.5px; font-weight: 700; }
+  #msgBar a { color: var(--brass-hi); font-size: 12.5px; margin-right: 10px; }
+  #msgBar button { width: auto; margin: 0; padding: 6px 13px;
+    border-radius: 999px; font-size: 13px; }
+  #msgFrame { flex: 1 1 auto; width: 100%; border: 0; background: #0a0f1e; }
+  #stageHost { left: auto; right: 12px; top: auto; bottom: 66px;
+    width: 214px; height: 206px; align-items: stretch; justify-content: stretch; }
+  #birgStage.in-stage { max-width: 214px; max-height: 206px; }
+  #stageHostNote { display: none; }
+  @media (orientation: portrait) and (max-width: 760px) {
+    #stageView { overflow-y: auto; display: flex; flex-direction: column; }
+    #stageBg { position: fixed; }
+    #stageTop { position: static; order: 1; }
+    #stageCalls { position: static; order: 2; width: auto; max-height: 30vh; overflow-y: auto; }
+    #stageRight { position: static; order: 3; width: auto; }
+    #stageHost { position: static; order: 4; width: auto; height: 190px; margin: 6px 10px; }
+    #birgStage.in-stage { max-width: none; max-height: 190px; }
+    #stageQuick { position: static; order: 5; transform: none; max-width: none; margin: 6px 10px; }
+    #stageLevers { position: static; order: 6; max-width: none; margin: 6px 10px; }
+    #stagePanelsBar { position: static; order: 7; max-width: none; margin: 6px 10px 14px; }
+    .stagePanel { left: 3vw !important; right: 3vw; width: auto; top: 7vh !important; max-height: 84vh; }
+  }
+  #birgRadioBox.tvFloat { position: fixed; right: 12px; top: 96px;
+    width: min(440px, 94vw); z-index: 1060; margin: 0;
+    box-shadow: 0 18px 44px rgba(0,0,0,.66); }
+  #birgRadioBox.tvFloat #birgRadioFrame iframe { height: 248px; }
+  .depthBar { display: flex; height: 16px; border-radius: 8px; overflow: hidden;
+    background: rgba(255,93,115,.28); flex: 1 1 auto; }
+  #depthBidBar { background: var(--up, #3ddc84); height: 100%; width: 50%; }
+  #depthAskBar { flex: 1 1 auto; height: 100%; }
+  .depthPressRow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; margin: 8px 0 2px; }
+  .depthCols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .depthRow { display: flex; justify-content: space-between; gap: 8px;
+    font-size: 13px; padding: 3px 0; border-bottom: 1px dashed rgba(240,194,104,.18); }
+  #suggestCard textarea, #suggestCard select { width: 100%; margin: 4px 0 10px; }
+  #suggestPreview { white-space: pre-wrap; word-break: break-word;
+    background: rgba(0,0,0,.35); border: 1px solid var(--brass-lo);
+    border-radius: 10px; padding: 10px 12px; font-size: 12px;
+    max-height: 40vh; overflow-y: auto; }
+  .suggestRow { padding: 7px 0; border-bottom: 1px dashed rgba(240,194,104,.2); font-size: 13.5px; }
+  .suggestRow .sub { display: block; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -766,7 +868,35 @@
       <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.10</p>
     </div>
   </div>
-  <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
+  <div class="card" id="watchCard">
+    <div class="kv"><span>📺 Live — BTC 5-minute · <span id="wtWindow">—</span></span><span class="big" id="wtCountdown">–:––</span></div>
+    <div class="wtPrices">
+      <div class="wtSide"><span class="wtLab">UP</span><span class="big" id="wtUp">—</span></div>
+      <div class="wtSide"><span class="wtLab">DOWN</span><span class="big" id="wtDown">—</span></div>
+    </div>
+    <div id="wtStory">waiting for the first price read…</div>
+    <div id="wtPxNote" class="sub"></div>
+    <canvas id="wtChart" width="560" height="120"></canvas>
+    <div class="wtChartRow">
+      <span>BTC spot <strong id="wtBtc">—</strong></span>
+      <label><input type="checkbox" id="wtShowOdds"> show odds lines</label>
+    </div>
+    <div id="wtCross" class="sub">The chart is Bitcoin itself — real pulled prices, last 15 minutes. The Signal's calls are pinned at the moment it called. Tap or drag on the chart to inspect a point.</div>
+    <div id="wtPop" class="hidden">
+      <div id="wtBanner"></div>
+      <div id="wtReaction"></div>
+    </div>
+    <div id="wtWaiting">waiting for the Signal…</div>
+    <div class="chips">
+      <span class="chip">Door: <b id="stDoor">…</b></span>
+      <span class="chip">Signal: <b id="stSignal">…</b></span>
+      <span class="chip" id="venueChip"><b id="stVenue">Polymarket: checking…</b></span>
+      <span class="chip">Model: <b id="stModel">…</b></span>
+      <span class="chip">Guard: <b id="stGuard">…</b></span>
+    </div>
+    <div id="wtBeat" class="sub">no data yet — waiting for the first road to answer</div>
+    <div id="wtLane" class="sub">House lane (desk feed): waiting for the first read…</div>
+  </div>
 
   <div class="card" id="fdPanel">
     <div class="signal-row" id="fdSignalRow">
@@ -1005,34 +1135,19 @@
     <div class="ticker whyfeed" id="fdWhy"><div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div></div>
   </div>
 
-  <div class="card" id="watchCard">
-    <div class="kv"><span>📺 Live — BTC 5-minute · <span id="wtWindow">—</span></span><span class="big" id="wtCountdown">–:––</span></div>
-    <div class="wtPrices">
-      <div class="wtSide"><span class="wtLab">UP</span><span class="big" id="wtUp">—</span></div>
-      <div class="wtSide"><span class="wtLab">DOWN</span><span class="big" id="wtDown">—</span></div>
+  <div class="card" id="depthCard">
+    <h2 style="margin-top:2px">🌊 Market depth — the live book, this window</h2>
+    <p class="sub">The public order book for this window's BTC 5-minute market, pulled from Polymarket's public CLOB while you watch: buying pressure vs selling pressure, the resting bids and asks with their sizes, and the aged levels — the old, big orders sitting in wait, the sell walls above the price included. This is the book the desk's wall-watcher study reads. No numbers are invented here: if the book can't be pulled, this card says so and shows nothing.</p>
+    <div id="depthStatus" class="sub">reading the book…</div>
+    <div class="depthPressRow"><span>Buying pressure</span><div class="depthBar"><div id="depthBidBar"></div><div id="depthAskBar"></div></div><span>Selling pressure</span></div>
+    <div id="depthPressLine" class="sub"></div>
+    <div class="depthCols">
+      <div><h3 style="margin:10px 0 4px">Bids — buying</h3><div id="depthBids"></div></div>
+      <div><h3 style="margin:10px 0 4px">Asks — selling</h3><div id="depthAsks"></div></div>
     </div>
-    <div id="wtStory">waiting for the first price read…</div>
-    <div id="wtPxNote" class="sub"></div>
-    <canvas id="wtChart" width="560" height="120"></canvas>
-    <div class="wtChartRow">
-      <span>BTC spot <strong id="wtBtc">—</strong></span>
-      <label><input type="checkbox" id="wtShowOdds"> show odds lines</label>
-    </div>
-    <div id="wtCross" class="sub">The chart is Bitcoin itself — real pulled prices, last 15 minutes. The Signal's calls are pinned at the moment it called. Tap or drag on the chart to inspect a point.</div>
-    <div id="wtPop" class="hidden">
-      <div id="wtBanner"></div>
-      <div id="wtReaction"></div>
-    </div>
-    <div id="wtWaiting">waiting for the Signal…</div>
-    <div class="chips">
-      <span class="chip">Door: <b id="stDoor">…</b></span>
-      <span class="chip">Signal: <b id="stSignal">…</b></span>
-      <span class="chip" id="venueChip"><b id="stVenue">Polymarket: checking…</b></span>
-      <span class="chip">Model: <b id="stModel">…</b></span>
-      <span class="chip">Guard: <b id="stGuard">…</b></span>
-    </div>
-    <div id="wtBeat" class="sub">no data yet — waiting for the first road to answer</div>
-    <div id="wtLane" class="sub">House lane (desk feed): waiting for the first read…</div>
+    <h3 style="margin:14px 0 4px">⏳ Aged resting levels — oldest &amp; biggest, walls included</h3>
+    <div id="depthAged"></div>
+    <p class="sub">Ages are tracked since this page opened — the desk's wall-watcher keeps the long memory; this card keeps the session's. A level vanishes the moment the book says it's gone.</p>
   </div>
 
   <div class="card" id="statusCard">
@@ -1063,99 +1178,7 @@
     <div id="log"><p class="sub">No rounds yet. The first Signal call of a window starts a round.</p></div>
   </div>
 
-  <div class="card" id="birgCard">
-    <h2 style="margin-top:2px">⚙️ Birgeere Fizzletorque — your Foundry guide</h2>
-    <p class="sub" style="margin-top:0">A master tinkerer of the mechagnomes, keeper of this Foundry. This room is his home: he thinks here, watches the live chart on his little TV, and keeps his own scoreboard here. When the board calls, he <strong>leaves the room and flies to the action</strong> — and <strong>prints every word on his plate</strong>, because voice never carries information alone.</p>
-    <label class="birgRoamRow"><input type="checkbox" id="birgRoamToggle"> <span><strong>Birgeere may roam</strong> — uncheck and he stays home: quiet, no flying, no announcements. The board still works exactly the same.</span></label>
-    <div id="birgStage">
-      <div id="birgDecor"></div>
-      <div id="birgTv"><div class="birgTvLabel">📺 BIRGEERE'S TV — OUR LIVE BTC CHART</div><canvas id="birgTvCanvas" width="220" height="64"></canvas><div id="birgTvPrice" class="birgTvPrice">awaiting signal…</div></div>
-      <div id="birgScore">🔮 W 0 – L 0 · streak 0 · no call out</div>
-      <div id="birgFallback" class="hidden">
-        <div class="birgPorthole" id="birgPorthole"><img id="birgPortrait" src="birgeere.webp" alt="Birgeere Fizzletorque — brass robot guide with goggles, a gear top hat and a glowing quantum core"></div>
-        <p class="sub" style="text-align:center;margin:6px 0 0">The 3D forge could not light in this browser — Birgeere is here in portrait instead, with the same voice, lessons and dances.</p>
-      </div>
-    </div>
-    <div id="birgPlate">
-      <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
-      <div id="birgSays">Warming up the forge…</div>
-    </div>
-    <div id="birgScoreLine" class="sub"></div>
-    <div class="birgBtns">
-      <button id="birgHello" type="button">👋 Say hello</button>
-      <button id="birgGuide" type="button">🧭 Guide me</button>
-      <button id="birgTour" type="button">🗺️ Tour the Foundry</button>
-      <button id="birgFly" type="button">🪽 Fly &amp; Point</button>
-      <button id="birgTeach" type="button">📚 Teach me</button>
-      <button id="birgNews" type="button">📰 News</button>
-      <button id="birgParty" type="button">🎉 Celebrate</button>
-      <button id="birgWarn" type="button" class="warnbtn">⚠️ Warn</button>
-      <button id="birgDance" type="button">💃 Dance</button>
-    </div>
-  </div>
-
-  <div id="birgBubble" class="off" aria-live="polite">
-    <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
-    <div id="birgBubbleText">…</div>
-    <a id="birgStepLink" hidden target="_blank" rel="noopener"></a>
-    <div id="birgTourCtl" hidden>
-      <button id="birgTourNext" type="button">Next ▶</button>
-      <span id="birgTourCount"></span>
-      <button id="birgTourSkip" type="button">Skip tutorial ✕</button>
-    </div>
-  </div>
-  <div id="birgWheel" class="off" role="menu" aria-label="Birgeere's quick actions">
-    <button type="button" data-wheel="toolbox">🧰 Toolbox</button>
-    <button type="button" data-wheel="projector">📽️ Projector</button>
-    <button type="button" data-wheel="hello">👋 Say hello</button>
-    <button type="button" data-wheel="guide">🧭 Guide me</button>
-    <button type="button" data-wheel="tour">🗺️ Tour</button>
-    <button type="button" data-wheel="dance">💃 Dance</button>
-    <button type="button" data-wheel="radio">📻 Radio</button>
-    <button type="button" data-wheel="close">✖ Close</button>
-  </div>
-  <div id="birgTapHint" class="off">👆 Tap me!</div>
-  <svg id="birgBeams" class="off" aria-hidden="true">
-    <polygon id="birgBeamL" points="" fill="rgba(159,245,230,.13)"></polygon>
-    <polygon id="birgBeamR" points="" fill="rgba(240,194,104,.13)"></polygon>
-  </svg>
-  <div id="birgToolbox" class="off" role="dialog" aria-label="Birgeere's toolbox">
-    <div class="birgPanelHead"><span>🧰 BIRGEERE'S TOOLBOX — THE BAG OF TRICKS</span><button type="button" id="birgToolClose">✖ Close</button></div>
-    <p class="sub" style="margin:2px 0 10px">Everything in the bag is real: the Foundry's own sections and engines, pulled out one at a time. Tap a tool and he takes you straight to it — the special powers are the page's own math, lit up.</p>
-    <div id="birgToolGrid" class="birgToolGrid"></div>
-  </div>
-  <div id="birgProjector" class="off" role="dialog" aria-label="Birgeere's projector">
-    <div class="birgPanelHead"><span>📽️ BIRGEERE'S PROJECTOR — STRAIGHT FROM HIS EYES</span><button type="button" id="birgProjClose">✖ Close</button></div>
-    <div class="birgProjTabs">
-      <button type="button" data-projtab="explain">💡 Explain</button>
-      <button type="button" data-projtab="live">📈 Live</button>
-      <button type="button" data-projtab="news">📰 News</button>
-      <button type="button" data-projtab="fun">🎉 Fun</button>
-    </div>
-    <div data-projpanel="explain">
-      <p id="birgProjExplainText" class="birgProjText"></p>
-      <div class="birgBtns"><button type="button" id="birgProjSayIt">🔊 Say it in his voice</button><button type="button" id="birgProjTeach">📚 Teach me a lesson</button></div>
-    </div>
-    <div data-projpanel="live" hidden>
-      <p id="birgProjLiveText" class="birgProjText"></p>
-      <canvas id="birgProjCanvas" width="520" height="110"></canvas>
-    </div>
-    <div data-projpanel="news" hidden>
-      <p id="birgProjNewsText" class="birgProjText"></p>
-      <div class="birgBtns"><button type="button" id="birgProjNextNews">📰 Next headline</button></div>
-    </div>
-    <div data-projpanel="fun" hidden>
-      <p class="birgProjText">His fun, projected big: the dance show and the party trick, live from the move library.</p>
-      <div class="birgBtns"><button type="button" id="birgProjDance">💃 Dance show</button><button type="button" id="birgProjParty">🎉 Celebrate</button></div>
-    </div>
-  </div>
-  <div id="birgBar">
-    <span class="birgBarLabel">📻 Koda Kai Radio</span>
-    <button id="birgBarPlay" type="button">▶ Play</button>
-    <button id="birgBarNext" type="button">⏭ Next song</button>
-    <input type="range" id="birgBarVol" min="0" max="100" step="1" value="30" aria-label="Radio volume">
-    <button id="birgBarJump" type="button">⚙️ Birgeere</button>
-  </div>
+  <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
 
   <div class="card" id="joinCard">
     <div class="joinRow">
@@ -1180,6 +1203,13 @@
         <li>Come back here and paste them in: Key ID in the first box, Secret Key in the second.</li>
       </ol>
       <p style="margin:8px 0 0">Forgot your key, or lost the secret? It can't be shown again — go back to polymarket.us/developer (same link), revoke the old key, create a new one, save it in your notes, and paste the new pair here.</p>
+    </div>
+    <div id="plugKeyHygiene" style="background:#0b111c; border:1px solid #6e5626; border-radius:12px; padding:12px 14px; margin:12px 0 4px">
+      <p style="margin:0 0 6px"><strong>🔒 Key hygiene — read this before you seat a key</strong></p>
+      <p style="margin:0 0 6px"><strong>Your key lives only in your own browser.</strong> This page has no server of ours and holds your key nowhere else: by default it sits in this page's memory only, and the one optional copy — "Keep my key on this phone" — stays in this device's own storage, on this device. The key leaves your browser only inside your own signed requests to Polymarket itself.</p>
+      <p style="margin:0 0 6px"><strong>If you ever think your key is compromised, act at the venue — that is the only place a key can die.</strong> The Foundry cannot revoke or rotate a venue key; it has no such power and won't pretend to. You do it: go to <a href="https://polymarket.us/developer" target="_blank" rel="noopener">polymarket.us/developer</a>, revoke (delete) the old key, create a fresh one, save the new pair in your notes, and seat it here. A minute's work — and the old key is dead everywhere.</p>
+      <p style="margin:0 0 6px"><strong>Make cracking pointless by habit:</strong> when the venue offers an expiring key or a key timer at creation, use it; and rotate to a fresh key on a regular rhythm whether anything looks wrong or not. A crack nobody noticed still gets reset by the habit.</p>
+      <p style="margin:0"><strong>Where we're heading:</strong> automatic key creation-and-rotation — the page asking the venue for a fresh, short-lived key on its own — and beyond that, quantum-generated keys. That's the road; today's habit is the bridge.</p>
     </div>
     <label for="plugKeyId">Key ID</label>
     <input type="text" id="plugKeyId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your Polymarket US key ID">
@@ -1291,6 +1321,27 @@
       <a href="https://masterledgerlive.github.io/nodal-desk/nodal/dual.html" target="_blank" rel="noopener">Dual board</a>
       <a href="https://masterledgerlive.github.io/nodal-desk/nodal/start.html" target="_blank" rel="noopener">Start</a>
     </div>
+    <div class="birgBtns"><button id="linksMsgBtn" type="button">💬 Blob Messenger — open the room right here</button><button id="linksTvBtn" type="button">📺 Watch the radio video — float it here</button></div>
+    <p class="sub">The Messenger room opens IN this page — the Foundry stays underneath. The radio video is the radio card's own player, floated up here by the same 📌 float every box carries.</p>
+  </div>
+
+  <div class="card" id="suggestCard">
+    <h2 style="margin-top:2px">📮 Blob Suggestion Box</h2>
+    <p class="sub">Leave a suggestion, a complaint, or a "this isn't working" note. On send, your words are written as a blob on the Walrus TESTNET — free, public, open — and David and the team read them back together. A suggestion is DATA, never a command: entries are stored and shown as plain text only, and nothing in them is ever acted on automatically.</p>
+    <label class="sub" for="suggestKind">Kind</label>
+    <select id="suggestKind"><option value="suggestion">💡 Suggestion</option><option value="complaint">😕 Complaint</option><option value="bug">🐞 This isn't working</option></select>
+    <label class="sub" for="suggestText">Your note</label>
+    <textarea id="suggestText" rows="4" maxlength="2000" placeholder="Say it plain — what should change, or what's broken?"></textarea>
+    <label class="birgRoamRow"><input type="checkbox" id="suggestSnap" checked> <span><strong>Attach the page snapshot</strong> — what this page was doing just now: its version, the view you're in, which boxes are open, where Birgeere is, and the page's own recent event trail. Page workings only: no keys, no money figures, no account or personal data — money fields don't exist in the snapshot by design. Untick to send your words only.</span></label>
+    <div class="birgBtns"><button id="suggestPreviewBtn" type="button">👁 Preview exactly what will be sent</button></div>
+    <div id="suggestPreviewWrap" hidden>
+      <p class="sub"><strong>Zero proof:</strong> this is the COMPLETE payload — your words and (if ticked) the full snapshot, field by field. Nothing hidden, nothing extra. This is data you GIVE to an open system, and this preview is your receipt of exactly what was given.</p>
+      <pre id="suggestPreview"></pre>
+      <div class="birgBtns"><button id="suggestSendBtn" type="button">📮 Send exactly this</button><button id="suggestBackBtn" type="button">← Back to editing</button></div>
+    </div>
+    <div id="suggestStatus" class="sub"></div>
+    <h3 style="margin:14px 0 4px">📥 Sent from this device</h3>
+    <div id="suggestOutbox"></div>
   </div>
 
   <div class="card" id="saveCard">
@@ -1338,6 +1389,113 @@
   <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.10 · shell token-foundry-v1.5.10</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
+  <div class="card" id="birgCard">
+    <button id="birgDockBtn" type="button" aria-label="Shrink or grow Birgeere's corner dock">▾</button>
+    <h2 style="margin-top:2px">⚙️ Birgeere Fizzletorque — your Foundry guide</h2>
+    <p class="sub" style="margin-top:0">A master tinkerer of the mechagnomes, keeper of this Foundry. This room is his home: he thinks here, watches the live chart on his little TV, and keeps his own scoreboard here. When the board calls, he <strong>leaves the room and flies to the action</strong> — and <strong>prints every word on his plate</strong>, because voice never carries information alone.</p>
+    <label class="birgRoamRow"><input type="checkbox" id="birgRoamToggle"> <span><strong>Birgeere may roam</strong> — uncheck and he stays home: quiet, no flying, no announcements. The board still works exactly the same.</span></label>
+    <div id="birgStage">
+      <div id="birgDecor"></div>
+      <div id="birgTv"><div class="birgTvLabel">📺 BIRGEERE'S TV — OUR LIVE BTC CHART</div><canvas id="birgTvCanvas" width="220" height="64"></canvas><div id="birgTvPrice" class="birgTvPrice">awaiting signal…</div></div>
+      <div id="birgScore">🔮 W 0 – L 0 · streak 0 · no call out</div>
+      <div id="birgFallback" class="hidden">
+        <div class="birgPorthole" id="birgPorthole"><img id="birgPortrait" src="birgeere.webp" alt="Birgeere Fizzletorque — brass robot guide with goggles, a gear top hat and a glowing quantum core"></div>
+        <p class="sub" style="text-align:center;margin:6px 0 0">The 3D forge could not light in this browser — Birgeere is here in portrait instead, with the same voice, lessons and dances.</p>
+      </div>
+    </div>
+    <div id="birgPlate">
+      <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
+      <div id="birgSays">Warming up the forge…</div>
+    </div>
+    <div id="birgScoreLine" class="sub"></div>
+    <div class="birgBtns">
+      <button id="birgHello" type="button">👋 Say hello</button>
+      <button id="birgGuide" type="button">🧭 Guide me</button>
+      <button id="birgTour" type="button">🗺️ Tour the Foundry</button>
+      <button id="birgFly" type="button">🪽 Fly &amp; Point</button>
+      <button id="birgTeach" type="button">📚 Teach me</button>
+      <button id="birgNews" type="button">📰 News</button>
+      <button id="birgParty" type="button">🎉 Celebrate</button>
+      <button id="birgWarn" type="button" class="warnbtn">⚠️ Warn</button>
+      <button id="birgDance" type="button">💃 Dance</button>
+    </div>
+  </div>
+
+  <div id="birgBubble" class="off" aria-live="polite">
+    <div class="birgWho">BIRGEERE SAYS — IN PRINT, ALWAYS</div>
+    <div id="birgBubbleText">…</div>
+    <a id="birgStepLink" hidden target="_blank" rel="noopener"></a>
+    <div id="birgTourCtl" hidden>
+      <button id="birgTourNext" type="button">Next ▶</button>
+      <span id="birgTourCount"></span>
+      <button id="birgTourSkip" type="button">Skip tutorial ✕</button>
+    </div>
+  </div>
+  <div id="birgWheel" class="off" role="menu" aria-label="Birgeere's quick actions">
+    <button type="button" data-wheel="toolbox">🧰 Toolbox</button>
+    <button type="button" data-wheel="projector">📽️ Projector</button>
+    <button type="button" data-wheel="hello">👋 Say hello</button>
+    <button type="button" data-wheel="guide">🧭 Guide me</button>
+    <button type="button" data-wheel="tour">🗺️ Tour</button>
+    <button type="button" data-wheel="dance">💃 Dance</button>
+    <button type="button" data-wheel="radio">📻 Radio</button>
+    <button type="button" data-wheel="close">✖ Close</button>
+  </div>
+  <div id="birgTapHint" class="off">👆 Tap me!</div>
+  <svg id="birgBeams" class="off" aria-hidden="true">
+    <polygon id="birgBeamL" points="" fill="rgba(159,245,230,.13)"></polygon>
+    <polygon id="birgBeamR" points="" fill="rgba(240,194,104,.13)"></polygon>
+  </svg>
+  <div id="birgToolbox" class="off" role="dialog" aria-label="Birgeere's toolbox">
+    <div class="birgPanelHead"><span>🧰 BIRGEERE'S TOOLBOX — THE BAG OF TRICKS</span><button type="button" id="birgToolClose">✖ Close</button></div>
+    <p class="sub" style="margin:2px 0 10px">Everything in the bag is real: the Foundry's own sections and engines, pulled out one at a time. Tap a tool and he takes you straight to it — the special powers are the page's own math, lit up.</p>
+    <div id="birgToolGrid" class="birgToolGrid"></div>
+  </div>
+  <div id="birgProjector" class="off" role="dialog" aria-label="Birgeere's projector">
+    <div class="birgPanelHead"><span>📽️ BIRGEERE'S PROJECTOR — STRAIGHT FROM HIS EYES</span><button type="button" id="birgProjClose">✖ Close</button></div>
+    <div class="birgProjTabs">
+      <button type="button" data-projtab="explain">💡 Explain</button>
+      <button type="button" data-projtab="live">📈 Live</button>
+      <button type="button" data-projtab="news">📰 News</button>
+      <button type="button" data-projtab="fun">🎉 Fun</button>
+    </div>
+    <div data-projpanel="explain">
+      <p id="birgProjExplainText" class="birgProjText"></p>
+      <div class="birgBtns"><button type="button" id="birgProjSayIt">🔊 Say it in his voice</button><button type="button" id="birgProjTeach">📚 Teach me a lesson</button></div>
+    </div>
+    <div data-projpanel="live" hidden>
+      <p id="birgProjLiveText" class="birgProjText"></p>
+      <canvas id="birgProjCanvas" width="520" height="110"></canvas>
+    </div>
+    <div data-projpanel="news" hidden>
+      <p id="birgProjNewsText" class="birgProjText"></p>
+      <div class="birgBtns"><button type="button" id="birgProjNextNews">📰 Next headline</button></div>
+    </div>
+    <div data-projpanel="fun" hidden>
+      <p class="birgProjText">His fun, projected big: the dance show and the party trick, live from the move library.</p>
+      <div class="birgBtns"><button type="button" id="birgProjDance">💃 Dance show</button><button type="button" id="birgProjParty">🎉 Celebrate</button></div>
+    </div>
+  </div>
+  <div id="birgBar">
+    <span class="birgBarLabel">📻 Koda Kai Radio</span>
+    <button id="birgBarPlay" type="button">▶ Play</button>
+    <button id="birgBarNext" type="button">⏭ Next song</button>
+    <input type="range" id="birgBarVol" min="0" max="100" step="1" value="30" aria-label="Radio volume">
+    <button id="birgBarJump" type="button">⚙️ Birgeere</button>
+  </div>
+
+
+  <div id="guideCenter" class="off" role="dialog" aria-label="Guided step — Birgeere is holding this box">
+    <div id="guideCenterBar"><span>🧭 Birgeere is holding this box — work right here, in the box itself</span><button id="guideCenterEnd" type="button">✕ End guide</button></div>
+    <div id="guideCenterSlot"></div>
+  </div>
+  <div id="msgOverlay" class="off" role="dialog" aria-label="Blob Messenger — the universal room, in this page">
+    <div id="msgBar"><span>💬 BLOB MESSENGER — the crew's universal room, live in this page</span><span class="msgBarBtns"><a href="https://arcade.highscores.live/arcade/messenger.html" target="_blank" rel="noopener">open full page ↗</a><button id="msgClose" type="button">✕ Close</button></span></div>
+    <iframe id="msgFrame" title="Blob Messenger — the universal room" allow="camera; microphone; fullscreen; display-capture"></iframe>
+  </div>
+  <button id="birgRecallBtn" type="button">⚙️ Birgeere — bring him home</button>
+  <button id="viewFlipBtn" type="button" title="This Foundry has two views — the HTML view (learning) and the App view (advanced). This button flips between them; your boxes, floats and key come with you.">⇄ Two views — flip to the App view</button>
+
 
 <script>
 "use strict";
@@ -1591,7 +1749,10 @@ const ENGINE = (() => {
    GATEMARK — the changes that take this app's engine from the
    STACK-2 port to the house lane's exact live model,
    BREAKWATER+KEEL+GATEMARK+RUNBASE (lane: micro_lane.py,
-   sha256 7c2f8681...; GATEMARK on David's word, 2026-12-02
+   sha256 0d0266d3... — RE-PINNED 2026-12-09 for the
+   EXIT-90 amendment (David's word ~01:34 EST); this port
+   sealed to sha256 7c2f8681... before it. GATEMARK on
+   David's word, 2026-12-02
    ~19:40 EST: "keep this stack and just enforce the 240 gate"
    and "make sure we at least have our sell-offs to be 98 or 97
    so we're not caught just hanging loose"). Ported in v7.6
@@ -1610,13 +1771,16 @@ const ENGINE = (() => {
       gate, new stamp past it) books and flags; a venue that
       cannot produce a stamp (paper/stub) keeps detection-time
       semantics exactly — the lane's own rule.
-   2) MARK EXIT — the main ticket's resting 0.98 sell
-      (MARK_EXIT_PX), placed the moment a main entry fills:
+   2) MARK EXIT — the main ticket's resting mark sell
+      (EXIT-90: priced max(MARK_EXIT_PX, entry) — David,
+      2026-12-09; the desk amendment in micro_lane.py's
+      GATEMARK note), placed the moment a main entry fills:
       UP a true resting GTC sell (first in line), DOWN a
       watched ticket (a SELL_SHORT limit cannot rest). Fills
       book through the same money path as EXIT-30 under
       status EXITED_MARK; exactly one exit may consume the
-      position. Entries at or above the mark never place.
+      position. The ticket is never priced below the entry,
+      so every filled entry places — no skip.
    Plus the two lane constants the STACK-2 port never carried:
    ASK_CEILING = 0.88 (micro_lane.py line 89 — the main entry
    never reaches past it) and DIP_GATE_SECONDS = 150 (line
@@ -1627,7 +1791,7 @@ const GATEMARK = (() => {
   const WINDOW_S = 300;
   const ASK_CEILING = 0.88;        // micro_lane.py: ASK_CEILING
   const MARK_EXIT_ENABLED = true;  // micro_lane.py: MARK_EXIT_ENABLED
-  const MARK_EXIT_PX = 0.98;       // micro_lane.py: MARK_EXIT_PX
+  const MARK_EXIT_PX = 0.90;       // micro_lane.py: MARK_EXIT_PX (EXIT-90 floor: the ticket is priced max(this, entry))
   const DIP_GATE_SECONDS = 150;    // micro_lane.py: DIP_GATE_SECONDS
   const CATCH_GATE_SECONDS = 60;   // micro_lane.py: CATCH_GATE_SECONDS (seconds REMAINING at the gate)
 
@@ -1663,22 +1827,25 @@ const GATEMARK = (() => {
       return { exclude: false, straddle: true, why: "straddle — books and flags" };
     return { exclude: true, why: "venue stamp past the +240s gate — excluded from the book" };
   }
-  // _mark_exit_place()'s plan: entries at or above the mark
-  // never place (nothing to win by selling below entry).
+  // _mark_exit_place()'s plan (EXIT-90, David 2026-12-09):
+  // the ticket is priced max(0.90, entry) — never below the
+  // entry, so the old at/above-the-mark skip is gone: an
+  // entry at/above 0.90 carries its ticket AT the entry
+  // price (the sim's first touch of the entry level).
   function markExitPlan(entry, shares) {
     if (!MARK_EXIT_ENABLED) return { place: false, why: "mark exit disabled" };
     if (!(parseFloat(shares) > 0)) return { place: false, why: "no shares" };
-    if (parseFloat(entry) >= MARK_EXIT_PX)
-      return { place: false, state: "skipped_entry",
-               why: "entry at/above the 0.98 mark — nothing to win by selling below entry" };
-    return { place: true, price: MARK_EXIT_PX, qty: parseFloat(shares) };
+    return { place: true,
+             price: Math.max(MARK_EXIT_PX, parseFloat(entry)),
+             qty: parseFloat(shares) };
   }
-  // the mark watch: the side price touching the mark fills the
+  // the mark watch: the side price touching the round's
+  // mark — max(0.90, entry) under EXIT-90 — fills the
   // resting sell / fires the watched ticket, at the mark.
   function markExitTouch(entry, live) {
     if (entry == null || live == null) return false;
-    if (parseFloat(entry) >= MARK_EXIT_PX) return false;
-    return parseFloat(live) >= MARK_EXIT_PX;
+    return parseFloat(live) >=
+      Math.max(MARK_EXIT_PX, parseFloat(entry));
   }
   return { MODEL, WINDOW_S, ASK_CEILING, MARK_EXIT_ENABLED, MARK_EXIT_PX,
            DIP_GATE_SECONDS, CATCH_GATE_SECONDS, entryVerdict, dipGateOpen,
@@ -3308,6 +3475,10 @@ const MODES = (() => {
    the wiring supplies balances and obeys the plan. ---- */
 const MIRROR = (() => {
   const MODEL_BANK = 35.0;
+  // EXIT-90 (David 2026-12-09): the mark-exit leg is priced
+  // max(0.90, entry) — GATEMARK.markExitPlan's rule, spelled
+  // locally so this block stands alone exactly as before.
+  const MARK_EXIT_FLOOR = 0.90;
   // A stake under one cent cannot be expressed in the
   // venue's own Amount form (the plug prices to 2dp); it
   // is the surfacing line for "below venue minimum".
@@ -3330,7 +3501,8 @@ const MIRROR = (() => {
   function belowMin(stake) { return !(stake >= VENUE_MIN_STAKE); }
   // The window's FULL play plan on the $35 model: the main
   // entry (the sealed growth solve), its automatic exit
-  // tickets (the resting 0.98 mark sell + the exit30
+  // tickets (the resting mark sell (EXIT-90:
+  // max(0.90, entry)) + the exit30
   // profit-lock), the catch set (every tier, flat model
   // stake), and the conditional dip leg (the lane's dip
   // ladder: one add at entry - 0.10, only inside the
@@ -3346,8 +3518,8 @@ const MIRROR = (() => {
       { leg: "main", side: o.side, stake: s.stake, qty: shares,
         price: o.ask },
       { leg: "mark-exit", side: o.side, stake: null, qty: shares,
-        price: 0.98,
-        note: "the automatic 0.98 sell ticket — rests on an UP fill; a watched close fires it otherwise" },
+        price: Math.max(MARK_EXIT_FLOOR, parseFloat(o.ask)),
+        note: "the automatic sell ticket at max(0.90, entry) (EXIT-90) — rests on an UP fill; a watched close fires it otherwise" },
       { leg: "exit30", side: o.side, stake: null, qty: shares,
         price: null,
         note: "conditional — the 1.30x profit-lock close (entries at or under 0.70)" }
@@ -4213,7 +4385,7 @@ const RAIL = (() => {
    decision moment. "Book" is the engine's own ledger; venue
    facts are named as venue reads. ---- */
 const WHY = (() => {
-  const CEILING = 0.88, MARK = 0.98;
+  const CEILING = 0.88, MARK = 0.90;  // EXIT-90 floor (David 2026-12-09); a round's own mark is max(0.90, entry) and arrives as v.price
   const pc = x => (x == null || !isFinite(x)) ? "—"
     : Math.round(x * 100) + "¢";
   const money = n => (n == null || !isFinite(n)) ? "—"
@@ -4278,13 +4450,14 @@ const WHY = (() => {
       mark: { label: "DIP " + pc(v.fill), cls: "dip" } };
   }
   function markExit(v) {
+    const mk = (v.price != null ? v.price : MARK);
     return { kind: "mark-exit",
-      text: "Mark exit @ " + pc(MARK) + " — the price touched the " + pc(MARK) +
+      text: "Mark exit @ " + pc(mk) + " — the price touched the " + pc(mk) +
         " mark, so the main ticket books out there (" +
         (v.profit >= 0 ? "+" : "") + money(v.profit) + " on the book)" +
-        (v.resting ? "; the venue's resting " + pc(MARK) +
+        (v.resting ? "; the venue's resting " + pc(mk) +
           " sell ticket is the one that fills." : "."),
-      mark: { label: "OUT " + pc(MARK), cls: "out" } };
+      mark: { label: "OUT " + pc(mk), cls: "out" } };
   }
   function exit30(v) {
     return { kind: "exit-30",
@@ -5718,20 +5891,22 @@ function manageRound(r, mkt, t) {
       if (r.result === "WIN") state.counters.w++; else state.counters.l++;
     }
   }
-  // GATEMARK MARK EXIT (v7.6): the main ticket's 0.98 sell —
-  // when the side price touches the mark, the full position
-  // books out at 0.98 through EXIT-30's own money path (status
-  // EXITED_MARK). Exactly one exit consumes the position:
-  // EXIT-30 above runs first in this pass, and a round it
-  // closed is no longer PLAYED here. Entries at/above the
-  // mark never placed (markExitTouch holds for them).
+  // GATEMARK MARK EXIT (v7.6; EXIT-90, David 2026-12-09):
+  // the main ticket's mark sell — when the side price
+  // touches the round's mark (max(0.90, entry)), the full
+  // position books out at the mark through EXIT-30's own
+  // money path (status EXITED_MARK). Exactly one exit
+  // consumes the position: EXIT-30 above runs first in
+  // this pass, and a round it closed is no longer PLAYED
+  // here.
   if (!r.markExit && r.status === "PLAYED" && GATEMARK.markExitTouch(r.entry, live)) {
-    const proceeds = ENGINE.r4(r.shares * GATEMARK.MARK_EXIT_PX);
+    const mxPx = Math.max(GATEMARK.MARK_EXIT_PX, parseFloat(r.entry));
+    const proceeds = ENGINE.r4(r.shares * mxPx);
     const profit = ENGINE.r4(proceeds - r.cost);
     credit(proceeds); bookProfit(profit);
-    r.markExit = { price: GATEMARK.MARK_EXIT_PX, proceeds, profit };
+    r.markExit = { price: mxPx, proceeds, profit };
     r.status = "EXITED_MARK"; r.profit = profit; r.result = profit >= 0 ? "WIN" : "LOSS";
-    whyPush(WHY.markExit({ profit, resting: r.side === "up" }), r.wStart);
+    whyPush(WHY.markExit({ profit, price: mxPx, resting: r.side === "up" }), r.wStart);
     if (r.result === "WIN") state.counters.w++; else state.counters.l++;
   }
   // DIP LADDER: one add at entry - 0.10, premade ticket at fill + 0.15
@@ -6590,17 +6765,18 @@ window.PLUW = {
           } });
       }
     }
-    // GATEMARK MARK EXIT (v7.6): the moment the main entry
-    // fires, an UP round's 0.98 sell rests on the venue
+    // GATEMARK MARK EXIT (v7.6; EXIT-90, David 2026-12-09):
+    // the moment the main entry fires, an UP round's mark
+    // sell — priced max(0.90, entry) — rests on the venue
     // alongside it (first in line — the lane's queue
     // argument). A DOWN round's mark is a watched ticket,
     // fired from syncRound at the touch (a SELL_SHORT limit
-    // cannot rest). Entries at/above the mark never place.
-    if (r.side === "up" && !L.markExitOrder &&
-        GATEMARK.markExitPlan(r.entry, r.shares).place) {
+    // cannot rest).
+    const mxPlan = GATEMARK.markExitPlan(r.entry, r.shares);
+    if (r.side === "up" && !L.markExitOrder && mxPlan.place) {
       L.markExitOrder = "pending";
-      plugFire("MARK EXIT SELL @0.98", PLUG.ORDERS_PATH,
-               PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX,
+      plugFire("MARK EXIT SELL @" + mxPlan.price, PLUG.ORDERS_PATH,
+               PLUG.sellParams(slug, "up", mxPlan.price,
                                L.mainShares != null ? L.mainShares : r.shares), r)
         .then(res => { if (res && res.id) { L.markExitOrder = res.id; savePlugLedger(); } });
     }
@@ -6696,9 +6872,10 @@ window.PLUW = {
           .then(res => { if (res && res.id) { L.exitOrder = res.id; savePlugLedger(); } });
       }
     }
-    // GATEMARK MARK EXIT mirror (v7.6): the book's mark touch
-    // fires the venue close exactly once. An UP round whose
-    // resting 0.98 sell already stands needs no fire — the
+    // GATEMARK MARK EXIT mirror (v7.6; EXIT-90): the book's
+    // mark touch fires the venue close exactly once. An UP
+    // round whose resting mark sell already stands needs no
+    // fire — the
     // venue fills it at the mark; any other UP round closes
     // at the mark, and a DOWN round closes through the close
     // path (its watched ticket). If another exit or the
@@ -6709,7 +6886,7 @@ window.PLUW = {
       if (!(L.markExitOrder && L.markExitOrder !== "pending")) {
         if (r.side === "up") {
           plugFire("MARK EXIT CLOSE", PLUG.ORDERS_PATH,
-                   PLUG.sellParams(slug, "up", GATEMARK.MARK_EXIT_PX,
+                   PLUG.sellParams(slug, "up", r.markExit.price,
                                    L.mainShares != null ? L.mainShares : r.shares), r)
             .then(res => { if (res && res.id) { L.markExitCloseOrder = res.id; savePlugLedger(); } });
         } else {
@@ -7496,12 +7673,17 @@ function railCollect() {
         (side ? side.toUpperCase() + " " : "") + "main buy",
         r ? r.entry : null, r ? r.shares : null, mainStake);
     add("markExitOrder", L.markExitOrder, "sell",
-        "resting sell @ 98¢ (mark exit)", GATEMARK.MARK_EXIT_PX,
+        "resting sell (mark exit)",
+        r ? Math.max(GATEMARK.MARK_EXIT_PX, parseFloat(r.entry) || 0)
+          : GATEMARK.MARK_EXIT_PX,
         r ? r.shares : null, null);
     add("exitOrder", L.exitOrder, "sell", "exit-30 close sell",
         null, r ? r.shares : null, null);
     add("markExitCloseOrder", L.markExitCloseOrder, "sell",
-        "mark-exit close sell @ 98¢", GATEMARK.MARK_EXIT_PX,
+        "mark-exit close sell",
+        (r && r.markExit && r.markExit.price) ||
+          (r ? Math.max(GATEMARK.MARK_EXIT_PX, parseFloat(r.entry) || 0)
+             : GATEMARK.MARK_EXIT_PX),
         r ? r.shares : null, null);
     for (const tier of Object.keys(L.catches || {})) {
       const c = r ? (r.catches || []).find(x => String(x.tier) === String(tier)) : null;
@@ -7872,6 +8054,18 @@ function drawWaveMarks(ctx, cv) {
       const rNow = stageEl.getBoundingClientRect();
       from.sx = rNow.left - homeRect.left;
       from.sy = rNow.top - homeRect.top;
+    }
+    /* v1.5.10 BOUNDARY (David, Dec 9 ~01:12 EST): wherever a
+       flight is headed, the destination is clamped inside the
+       visible viewport with a margin — he can never be plotted
+       off the screen he is performing on. */
+    if (homeRect && stageEl) {
+      const vwB = window.innerWidth || 360, vhB = window.innerHeight || 640;
+      const wB = stageEl.offsetWidth || 150, hB = stageEl.offsetHeight || 150;
+      const maxSx = vwB - 8 - wB - homeRect.left, minSx = 8 - homeRect.left;
+      const maxSy = vhB - 8 - hB - homeRect.top, minSy = 8 - homeRect.top;
+      if (maxSx >= minSx) to.sx = Math.max(minSx, Math.min(maxSx, to.sx));
+      if (maxSy >= minSy) to.sy = Math.max(minSy, Math.min(maxSy, to.sy));
     }
     const mid = { x: (from.sx + to.sx) / 2, y: Math.min(from.sy, to.sy) - 26 };
     try {
@@ -8363,7 +8557,7 @@ function drawWaveMarks(ctx, cv) {
   const samples = [];
   let lastCall = null;
   function samplePage() {
-    const px = pageNum("wtPrice");
+    const px = pageNum("wtBtc");
     if (px) { samples.push({ t: Date.now(), px }); if (samples.length > 240) samples.shift(); }
     drawTv(px);
     const call = pageText("fdCall");
@@ -8667,73 +8861,80 @@ function drawWaveMarks(ctx, cv) {
   let guidedScrollTimer = null, lastGuidedStep = null;
   function guidedPlace(step) {
     if (!bubble) return;
-    if (guidedScrollTimer) { clearInterval(guidedScrollTimer); guidedScrollTimer = null; }
     lastGuidedStep = step;
     bubble.classList.add("guided");
     bubble.classList.remove("pinned", "guided-capped");
     bubblePinTop = false;
     bubble.style.height = "";
-    /* the bubble's REAL height: set its guided width
-       first, then measure it with this step's own words
-       and controls inside */
-    const vw = window.innerWidth, vh = window.innerHeight;
-    let bw0 = Math.min(430, Math.max(240, Math.round(vw * 0.92)));
-    bw0 = Math.min(bw0, vw - 16);
-    bubble.style.width = bw0 + "px";
-    const bh = bubble.offsetHeight || 160;
-    const geo = () => {
-      const hbEl = document.getElementById("hsBanner");
-      const T = (hbEl ? hbEl.offsetHeight : 0) + 8;
-      const barEl = el("birgBar");
-      const B = vh - (barEl ? barEl.offsetHeight : 96) - 8;
-      const t = step.target ? el(step.target) : null;
-      const rectOf = e => {
-        const r = e.getBoundingClientRect();
-        return { left: r.left, top: r.top, width: r.width, bottom: r.bottom };
-      };
-      return { T, B, t, rect: t ? rectOf(t) : null };
-    };
-    const g0 = geo();
-    let plan = B.guidedLayout(vw, vh, g0.rect, bh, g0.T, g0.B, null);
-    /* v1.5.7: place the pair NOW, for the geometry the step
-       is heading to — guidedLayout's rects are computed at
-       the target's DESIRED viewport top, so they are right
-       for the landed scroll, and the bubble with its Next /
-       Skip controls stands on screen from the step's first
-       frame, while the scroll is still moving */
-    applyGuidedPlan(plan, step);
-    const t = g0.t;
-    if (!t || plan.targetTop == null) return;
-    const dy = t.getBoundingClientRect().top - plan.targetTop;
-    if (Math.abs(dy) <= 2) return;
-    /* the deliberate scroll: the target ends just under
-       the banner (pair below) or just above the radio
-       bar (pair above) — never centered behind the pair */
-    try { window.scrollBy({ top: dy, behavior: "smooth" }); } catch (e) {}
-    /* v1.5.7: then re-place when the scroll TRULY settles —
-       poll for a still scrollY (two quiet polls, 1.5 s cap)
-       instead of v1.5.6's fixed 480 ms guess, which fired
-       mid-flight on long scrolls, re-measured the target
-       halfway down the page, and stranded the pair — him,
-       the bubble and the Next / Skip controls — below the
-       fold (David's stall, Dec 7, 20:26 EST). The poll is
-       guarded, and endGuided kills it: nothing re-places
-       the pair after the sequence ends */
-    let lastY = window.scrollY, still = 0, waited = 0;
-    guidedScrollTimer = setInterval(() => {
-      waited += 60;
-      const y = window.scrollY;
-      if (Math.abs(y - lastY) < 1) still++; else { still = 0; lastY = y; }
-      if (still < 2 && waited < 1500) return;
-      clearInterval(guidedScrollTimer); guidedScrollTimer = null;
-      if (!guided || lastGuidedStep !== step) return;
-      const g2 = geo();
-      const plan2 = B.guidedLayout(window.innerWidth, vh, g2.rect, bh, g2.T, g2.B,
-                                   plan.dock === "top" ? null : plan.dock);
-      applyGuidedPlan(plan2, step);
-    }, 60);
+    const box = guideBring(step);
+    /* his words stand at the top of the screen, clear of the
+       box he is holding at center */
+    const hbEl = document.getElementById("hsBanner");
+    const top = (hbEl ? hbEl.offsetHeight : 0) + 8;
+    const vw = window.innerWidth;
+    const bw = Math.min(430, Math.max(240, vw - 16));
+    bubble.style.width = bw + "px";
+    bubble.style.left = Math.max(8, Math.round((vw - bw) / 2)) + "px";
+    bubble.style.top = top + "px";
+    bubble.classList.remove("off");
+    bubblePinned = true;
+    if (step.target) guidedLight(step.target);
+    /* he presents: out beside the box if roaming is on,
+       a teaching gesture at home if it is not */
+    if (roamOn()) {
+      if (roamState === "home") liftOut();
+      if (roamState === "out" && box) {
+        stageEl.classList.remove("drifting");
+        stageEl.style.width = "150px"; stageEl.style.height = "150px";
+        const r = box.getBoundingClientRect();
+        let tx = r.left - 162;
+        if (tx < 8) tx = Math.min(r.right + 12, window.innerWidth - 158);
+        animateFly({ sx: tx - homeRect.left,
+                     sy: Math.max(8, r.top) - homeRect.top }, FLY_MS);
+      }
+    } else avatarAct("teach", step.spot);
   }
-
+  /* ---------- v1.5.10: HE BRINGS THE BOX (David's model,
+     Dec 9, 2026 ~01:05 EST). The two arrangements are the
+     same little boxes; the guide does not scroll off hunting
+     sections and never switches views — for each step he
+     grabs the step's own box, holds it at the center of the
+     screen while the user works inside the real box, then
+     puts it back and brings the next one. The sign-up/key
+     step is one of the boxes, completed inside it, in
+     place. Built on the same hosting move the stage panels
+     already use: record the home slot, move the node, put
+     it back in order. ---------- */
+  let guideBox = null, guideBoxHome = null;
+  function guideRelease() {
+    if (guideBox) {
+      if (guideBoxHome && guideBoxHome.parent) {
+        if (guideBoxHome.next &&
+            guideBoxHome.next.parentNode === guideBoxHome.parent)
+          guideBoxHome.parent.insertBefore(guideBox, guideBoxHome.next);
+        else guideBoxHome.parent.appendChild(guideBox);
+      }
+      guideBox = null; guideBoxHome = null;
+    }
+    const gc = el("guideCenter");
+    if (gc) gc.classList.add("off");
+  }
+  function guideBring(step) {
+    guideRelease();
+    if (!step || !step.target) return null;
+    const t = el(step.target);
+    if (!t) return null;
+    /* his own home step: he presents from home, no box moves */
+    if (step.target === "birgStage") return null;
+    const box = t.closest ? (t.closest(".card") || t) : t;
+    const gc = el("guideCenter"), slot = el("guideCenterSlot");
+    if (!gc || !slot || !box || !box.parentNode) return null;
+    guideBoxHome = { parent: box.parentNode, next: box.nextSibling };
+    guideBox = box;
+    slot.appendChild(box);
+    gc.classList.remove("off");
+    return box;
+  }
   function showGuidedStep() {
     const g = guided; if (!g) return;
     const step = g.steps[g.idx];
@@ -8782,6 +8983,7 @@ function drawWaveMarks(ctx, cv) {
        pair re-appearing with no controls on it */
     if (guidedScrollTimer) { clearInterval(guidedScrollTimer); guidedScrollTimer = null; }
     lastGuidedStep = null;
+    guideRelease();
     if (bubble) {
       /* v1.5.6: hand the bubble back — guided sizing and
          the capped scroll come off; normal speech resumes
@@ -8821,9 +9023,38 @@ function drawWaveMarks(ctx, cv) {
     "lesson-polymarket": "tickets", "lesson-usdc": "ladder",
     "lesson-prime": "ladder", "lesson-pqc": "signal",
     "lesson-quantum": "signal", "lesson-banks": "pressure" };
+  /* ---------- key hygiene, in his own voice (v1.5.10,
+     David Dec 9, 2026 ~01:22 EST, requirement 12b): a text
+     round inside the Teach rotation — every third lesson he
+     speaks a hygiene line instead of playing a clip. Text
+     on purpose: the clip pack's discipline (manifest +
+     budget + a real file per clip) forbids unrendered clip
+     entries; these graduate to clips at the next voice
+     render. Words: director/btc-quantum-chat-lines-
+     2026-12-08.md, Round 3. ---------- */
+  const HYGIENE_LINES = [
+    "Lesson \u2014 key hygiene: your key lives in your browser and nowhere else. This page keeps no copy, runs no server, holds no back door \u2014 the key is yours alone, and it only ever signs your own orders.",
+    "Lesson \u2014 if a key ever smells wrong, don't sweep, re-key: at polymarket.us/developer, revoke the old key, mint a fresh one, and seat the new pair here. A minute's work \u2014 and the old key is dead everywhere.",
+    "Lesson \u2014 make re-keying a habit: a fresh key on a regular rhythm, and an expiring key or a key timer wherever the venue offers one. Any crack, watched or unwatched, gets reset by habit.",
+    "Lesson \u2014 where keys are heading: soon the page itself will ask the venue for a fresh short-lived key and rotate it on its own \u2014 and beyond that, quantum-made keys no classical thief can copy. The road ahead, coming to this very slot."
+  ];
+  let hygieneBag = HYGIENE_LINES.slice(), teachTurns = 0;
+  function drawHygiene() {
+    if (!hygieneBag.length) hygieneBag = HYGIENE_LINES.slice();
+    const i = Math.floor(Math.random() * hygieneBag.length);
+    return hygieneBag.splice(i, 1)[0];
+  }
   el("birgTeach").addEventListener("click", () => {
     if (guided) return;
     bringIntoView();
+    lastActivity = Date.now();
+    teachTurns++;
+    if (teachTurns % 3 === 0) { /* the hygiene round */
+      say(drawHygiene());
+      st.lessonsHeard++; save();
+      avatarAct("teach", "signal");
+      return;
+    }
     const drawn = B.drawLesson(lessonBag);
     lessonBag = drawn.bag;
     lastActivity = Date.now();
@@ -10476,10 +10707,10 @@ if ("mediaSession" in navigator) {
    ===================================================================== */
 // === LAYOUT CORE START ===
 const LAYOUT_KEY = "token-foundry.layout";
-const LAYOUT_DEFAULT_ORDER = ["fdPanel", "watchCard", "statusCard",
-  "winCard", "paperCard", "logCard", "birgCard", "joinCard",
+const LAYOUT_DEFAULT_ORDER = ["watchCard", "fdPanel", "depthCard",
+  "statusCard", "winCard", "paperCard", "logCard", "joinCard",
   "plugCard", "acctCard", "modelCard", "liveFireCard", "radioCard",
-  "kaCard", "linksCard", "saveCard", "tipCard"];
+  "kaCard", "linksCard", "suggestCard", "saveCard", "tipCard"];
 const LAYOUT_LEGACY_IDS = { viewSec0: "joinCard", viewSec6: "winCard",
   viewSec7: "paperCard", viewSec10: "modelCard", viewSec11: "logCard",
   viewSec12: "kaCard", viewSec13: "liveFireCard" };
@@ -10551,7 +10782,7 @@ function layoutSerializeState(state) {
   }
   function currentFloats() {
     const f = {};
-    cards().forEach(c => { if (c.classList.contains("floated")) f[c.id] = true; });
+    for (const id of floatHomes.keys()) f[id] = true;
     return f;
   }
   function writeSaved() {
@@ -10563,39 +10794,84 @@ function layoutSerializeState(state) {
     return state;
   }
 
-  /* ---------- the float ---------- */
-  let placeholder = null, floatedCard = null;
+  /* ---------- the float ----------
+     As first built: one box floats, center-screen. Dec 9,
+     2026 ~01:22 EST (David, requirement 13): on the wide
+     desktop/HTML arrangement up to FOUR boxes ride a side
+     RAIL — popped into the rail along the side, where things
+     are more static, instead of covering the center data.
+     The phone arrangement keeps one-at-a-time (no room for
+     more). Every floated box leaves a dashed placeholder in
+     its flow spot, so docking is exact and the page never
+     jumps. Floats live in the shared layout record and
+     survive arrangement switches and reloads. */
+  const FLOAT_WIDE_MIN = 900, FLOAT_MAX_WIDE = 4;
+  const HOUSE_FLOAT_SET = ["watchCard", "fdPanel", "depthCard"];
+  const floatHomes = new Map(); /* id -> placeholder node */
+  let railEl = null;
+  function floatWide() {
+    return !!(window.matchMedia &&
+      window.matchMedia("(min-width: " + FLOAT_WIDE_MIN + "px)").matches);
+  }
+  function floatCap() { return floatWide() ? FLOAT_MAX_WIDE : 1; }
   function cardLabel(card) {
     const h = card.querySelector("h2, h3");
     return h ? h.textContent.trim().slice(0, 44) : card.id;
   }
+  function rail() {
+    if (!railEl) {
+      railEl = document.createElement("div");
+      railEl.id = "floatRail";
+      railEl.className = "off";
+      document.body.appendChild(railEl);
+    }
+    return railEl;
+  }
   function syncFloatBtns() {
     document.querySelectorAll("button[data-float-btn]").forEach(b => {
-      const on = floatedCard && b.getAttribute("data-float-btn") === floatedCard.id;
-      b.classList.toggle("on", !!on);
+      const on = floatHomes.has(b.getAttribute("data-float-btn"));
+      b.classList.toggle("on", on);
       b.textContent = on ? "📌 Dock" : "📌 Float";
     });
   }
-  function dock() {
-    if (!floatedCard) return;
-    floatedCard.classList.remove("floated");
-    if (placeholder && placeholder.parentNode) {
-      placeholder.parentNode.insertBefore(floatedCard, placeholder);
-      placeholder.remove();
-    }
-    placeholder = null; floatedCard = null;
+  function dockCard(card) {
+    const ph = floatHomes.get(card.id);
+    if (!ph) return;
+    card.classList.remove("floated", "inRail");
+    if (ph.parentNode) ph.parentNode.insertBefore(card, ph);
+    ph.remove();
+    floatHomes.delete(card.id);
+    if (railEl && !railEl.children.length) railEl.classList.add("off");
     syncFloatBtns();
   }
+  function dock() { /* every floated box goes home */
+    for (const id of Array.from(floatHomes.keys())) {
+      const c = byId(id);
+      if (c) dockCard(c);
+    }
+  }
   function floatCard(card) {
-    if (floatedCard === card) { dock(); writeSaved(); return; }
-    dock();
-    placeholder = document.createElement("div");
+    if (!card) return;
+    if (floatHomes.has(card.id)) { dockCard(card); writeSaved(); return; }
+    if (card.parentNode !== main) return;
+    if (!floatWide()) dock(); /* the phone keeps one at a time */
+    else if (floatHomes.size >= FLOAT_MAX_WIDE) {
+      flash("The rail holds four — dock one back before floating another.");
+      return;
+    }
+    const placeholder = document.createElement("div");
     placeholder.className = "floatPlaceholder";
     placeholder.textContent = "📌 “" + cardLabel(card) +
-      "” is floating with your scroll — its 📌 Dock button puts it back.";
+      "” is floated — its 📌 Dock button puts it back.";
     card.parentNode.insertBefore(placeholder, card);
-    card.classList.add("floated");
-    floatedCard = card;
+    floatHomes.set(card.id, placeholder);
+    if (floatWide()) {
+      card.classList.add("floated", "inRail");
+      rail().appendChild(card);
+      railEl.classList.remove("off");
+    } else {
+      card.classList.add("floated");
+    }
     syncFloatBtns();
     writeSaved();
   }
@@ -10610,6 +10886,12 @@ function layoutSerializeState(state) {
     b.addEventListener("click", () => floatCard(card));
     row.appendChild(b);
   });
+  /* other furniture may ask a box to come forward (the links
+     card's radio-video button) — the same float, one door */
+  window.FOUNDRY_FLOAT_SECTION = function (id) {
+    const c = byId(id);
+    if (c && c.parentNode === main) floatCard(c);
+  };
 
   /* ---------- the save bar ---------- */
   const hint = document.createElement("span");
@@ -10619,10 +10901,11 @@ function layoutSerializeState(state) {
   bar.id = "layoutBar";
   bar.innerHTML = "<span class='layoutBarLabel'>🧱 My layout</span>" +
     "<button type='button' id='layoutSaveBtn'>💾 Save my layout</button>" +
+    "<button type='button' id='layoutHouseFloatBtn'>🏠 House float</button>" +
     "<button type='button' id='layoutResetBtn'>↺ House layout</button>";
   hint.className = "layoutBarHint";
   hint.textContent = "Arrange the sections with their ⥂ ↑ ↓ ⥃ buttons, " +
-    "float one with 📌 so it follows your scroll, then save — your arrangement " +
+    "float boxes with 📌 — up to four ride the side rail on a wide screen — then save — your arrangement " +
     "stays on this device, across updates.";
   bar.appendChild(hint);
   const vbar = document.getElementById("viewBar");
@@ -10631,6 +10914,29 @@ function layoutSerializeState(state) {
   document.getElementById("layoutSaveBtn").addEventListener("click", () => {
     writeSaved();
     flash("Layout saved ✓ — this page will open in your arrangement on this device.");
+  });
+  document.getElementById("layoutHouseFloatBtn").addEventListener("click", () => {
+    dock();
+    const set = HOUSE_FLOAT_SET.slice(0, floatCap());
+    for (const id of set) { const c = byId(id); if (c) floatCard(c); }
+    flash(floatWide()
+      ? "House float ✓ — the live trio rides the side rail. Adjust any box, or press House float again to recall the set."
+      : "House float ✓ — the Watch floats (the phone floats one at a time).");
+  });
+  /* crossing the wide/phone line re-seats the floats to the
+     arrangement's cap — the set itself never changes */
+  let wasWide = floatWide();
+  window.addEventListener("resize", () => {
+    const w = floatWide();
+    if (w === wasWide) return;
+    wasWide = w;
+    const ids = Array.from(floatHomes.keys());
+    if (!ids.length) return;
+    dock();
+    for (const id of ids.slice(0, floatCap())) {
+      const c = byId(id);
+      if (c) floatCard(c);
+    }
   });
   document.getElementById("layoutResetBtn").addEventListener("click", () => {
     if (!window.confirm("Put every section back in the house order and unfloat? " +
@@ -10664,8 +10970,8 @@ function layoutSerializeState(state) {
       if (db) db.click();
     }
     const fids = Object.keys(saved.floats || {});
-    if (fids.length) {
-      const c = byId(fids[0]);
+    for (const id of fids.slice(0, floatCap())) {
+      const c = byId(id);
       if (c) floatCard(c);
     }
     writeSaved(); // the migrated / refreshed record, durable from here on
@@ -11175,8 +11481,9 @@ animate();
   <aside id="stageRight">
     <div id="stageChat" class="stageCard stageGlass">
       <div class="stageCardHead">💬 BLOB MESSENGER — THE CREW'S CORNER</div>
-      <p>The crew talks in the Blob Messenger on the network page — that's where you sign up and connect, free, and where the radio lives. This corner is the doorway: the Foundry itself doesn't carry a chat box yet, and it won't fake one.</p>
-      <a class="stageDoor" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">💬 Open the Blob Messenger corner — sign up &amp; connect, free</a>
+      <p>The crew's universal room opens right here, inside this page — the Foundry stays underneath it. The same room lives on the network page too, where you sign up and connect, free.</p>
+      <button class="stageDoor" id="stageMsgOpen" type="button">💬 Open Blob Messenger — right here in this page</button>
+      <a class="stageDoor2" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">🌐 The crew's corner page — sign up &amp; connect, free</a>
       <a class="stageDoor2" href="https://muse.ai/join" target="_blank" rel="noopener">🌊 Join Muse — our code: BUD12L</a>
     </div>
     <div id="stageMedia" class="stageCard stageGlass">
@@ -11187,6 +11494,8 @@ animate();
         <label>Volume <input type="range" id="stageRadioVol" min="0" max="100" step="1" value="30"></label>
       </div>
       <div id="stageRadioStatus">Radio off — press play and Birgeere starts grooving.</div>
+      <div class="stageMediaBtns" style="margin-top:8px"><button id="stageTvBtn" type="button">📺 Show the radio video</button></div>
+      <p>The live video is the radio card's own player, floated over the stage while you watch — the same player, never a copy, never a second stream. It folds away when the stage closes.</p>
       <div class="stageLinks">
         <a href="https://masterledgerlive.github.io/nodal-desk/nodal/telegraph.html" target="_blank" rel="noopener">Telegraph</a>
         <a href="https://masterledgerlive.github.io/nodal-desk/nodal/models.html" target="_blank" rel="noopener">Models</a>
@@ -11448,6 +11757,10 @@ animate();
   function openPanel(id) {
     const p = $("stagePanel-" + id), body = $("stagePanelBody-" + id);
     if (!p) return;
+    /* v1.5.10 portrait law: one clean sheet at a time —
+       no overlapping panels on a tall screen */
+    if (window.matchMedia && window.matchMedia("(orientation: portrait) and (max-width: 760px)").matches)
+      for (const oid of Object.keys(PANEL_NODES)) if (oid !== id) closePanel(oid, true);
     for (const nid of (PANEL_NODES[id] || [])) {
       const n = $(nid);
       if (n && body && n.parentNode !== body) {
@@ -11618,8 +11931,11 @@ animate();
     party: () => clickId("birgParty"),
     toolbox: () => wheelClick("toolbox"),
     projector: () => wheelClick("projector"),
-    guide: () => { exitStage(); clickId("birgGuide"); },
-    tour: () => { exitStage(); clickId("birgTour"); }
+    /* v1.5.10: the guide runs in the arrangement the user
+       is standing in — he brings the box here; nobody is
+       sent off the stage to start a walkthrough */
+    guide: () => { clickId("birgGuide"); },
+    tour: () => { clickId("birgTour"); }
   };
   document.querySelectorAll("#stageQuick [data-sq]").forEach(b =>
     b.addEventListener("click", () => {
@@ -11674,6 +11990,473 @@ animate();
   if (window.innerWidth >= 1024 && !rememberedOff) openStage();
 })();
 // === STAGE END ===
+</script>
+<script>
+"use strict";
+// === DEPTH START ===
+/* ---- MARKET DEPTH (v1.5.10, David Dec 9, 2026 ~01:03 EST):
+   pure logic for the live order-book card. The public CLOB
+   book for the current BTC 5-minute market: pressure sums,
+   the resting ladder, and SESSION age tracking — a level's
+   first-seen is kept while it stands in the book and dropped
+   the moment it leaves. Ages are this page's own session
+   memory and are labelled as such on the card; nothing here
+   invents a number. Pure over injected data + clock. ---- */
+const DEPTH = (() => {
+  function num(x) { const n = parseFloat(x); return isFinite(n) ? n : null; }
+  function parseBook(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const side = a => (Array.isArray(a) ? a : [])
+      .map(l => ({ p: num(l && l.price), s: num(l && l.size) }))
+      .filter(l => l.p != null && l.s != null && l.s > 0);
+    const bids = side(raw.bids).sort((a, b) => b.p - a.p);
+    const asks = side(raw.asks).sort((a, b) => a.p - b.p);
+    if (!bids.length && !asks.length) return null;
+    return { bids, asks };
+  }
+  function depthSums(book, n) {
+    const take = (a, k) => a.slice(0, k).reduce((t, l) => t + l.s, 0);
+    const bid = take(book.bids, n), ask = take(book.asks, n);
+    const tot = bid + ask;
+    return { bid, ask, bidPct: tot ? Math.round(bid / tot * 100) : null };
+  }
+  function midOf(book) {
+    const b = book.bids[0], a = book.asks[0];
+    if (b && a) return (b.p + a.p) / 2;
+    return b ? b.p : a ? a.p : null;
+  }
+  function trackLevels(prev, book, nowMs) {
+    const next = {};
+    const put = (sideName, arr) => {
+      for (const l of arr) {
+        const k = sideName + "|" + l.p;
+        const old = prev && prev[k];
+        next[k] = { side: sideName, p: l.p, s: l.s,
+                    first: old ? old.first : nowMs, last: nowMs };
+      }
+    };
+    put("bid", book.bids); put("ask", book.asks);
+    return next;
+  }
+  function agedLevels(levels, nowMs, minAgeMs, cap) {
+    return Object.values(levels || {})
+      .filter(l => nowMs - l.first >= minAgeMs)
+      .sort((a, b) => (b.s - a.s) || ((nowMs - b.first) - (nowMs - a.first)))
+      .slice(0, cap)
+      .map(l => ({ side: l.side, p: l.p, s: l.s, ageMs: nowMs - l.first }));
+  }
+  function wallsAbove(levels, mid, cap) {
+    if (mid == null) return [];
+    return Object.values(levels || {})
+      .filter(l => l.side === "ask" && l.p > mid)
+      .sort((a, b) => b.s - a.s).slice(0, cap);
+  }
+  function fmtAge(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return s + "s";
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + "m " + (s % 60) + "s";
+    return Math.floor(m / 60) + "h " + (m % 60) + "m";
+  }
+  return { parseBook, depthSums, midOf, trackLevels, agedLevels, wallsAbove, fmtAge };
+})();
+// === DEPTH END ===
+</script>
+<script>
+"use strict";
+// === SUGGEST START ===
+/* ---- BLOB SUGGESTION BOX (v1.5.10, David Dec 9, 2026
+   ~01:09-01:14 EST): pure logic for the suggestion entries.
+   An entry is untrusted DATA, never an instruction: it is
+   built here as plain JSON, blobbed to the Walrus TESTNET
+   publisher (the house road), and read back as text only.
+   The snapshot is an ALLOWLIST — buildSnapshot copies only
+   the named fields, so a money figure, a key, or an account
+   identifier cannot ride along even if the caller hands one
+   in: a field that is not on the list does not exist for
+   this feature. This block never reads the key slot, the
+   key inputs, or any account figure (requirement 11). ---- */
+const SUGGEST = (() => {
+  const PUBLISHER = "https://publisher.walrus-testnet.walrus.space/v1/blobs?epochs=30";
+  const SNAPSHOT_FIELDS = ["version", "view", "density", "openBoxes", "floated",
+    "birgeere", "events"];
+  function buildSnapshot(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object") return out;
+    for (const k of SNAPSHOT_FIELDS) if (raw[k] !== undefined) out[k] = raw[k];
+    if (Array.isArray(out.events)) out.events = out.events.slice(-20);
+    return out;
+  }
+  function buildEntry(kind, text, snapshot, atIso) {
+    const e = { v: 1, app: "token-foundry", kind: String(kind || "suggestion"),
+      text: String(text == null ? "" : text).slice(0, 2000), at: atIso };
+    if (snapshot) e.snapshot = buildSnapshot(snapshot);
+    return e;
+  }
+  function payloadOf(entry) { return JSON.stringify(entry, null, 1); }
+  function blobIdOf(resp) {
+    if (!resp || typeof resp !== "object") return null;
+    if (resp.newlyCreated && resp.newlyCreated.blobObject)
+      return resp.newlyCreated.blobObject.blobId || null;
+    if (resp.alreadyCertified) return resp.alreadyCertified.blobId || null;
+    return null;
+  }
+  function mergeOutbox(list, entry, cap) {
+    const arr = Array.isArray(list) ? list.slice() : [];
+    arr.unshift(entry);
+    return arr.slice(0, cap || 30);
+  }
+  return { PUBLISHER, SNAPSHOT_FIELDS, buildSnapshot, buildEntry, payloadOf, blobIdOf, mergeOutbox };
+})();
+// === SUGGEST END ===
+</script>
+<script>
+"use strict";
+/* MARKET DEPTH WIRING (v1.5.10) — gamma resolves the current
+   window's market by its slug; the book is the public CLOB
+   read for the UP token. Renders only what the book says;
+   on any failure it shows nothing and says so. */
+(function depthWire() {
+  const $id = id => document.getElementById(id);
+  if (!$id("depthCard")) return;
+  let levels = {}, busy = false, marketCache = null, marketWin = -1;
+  const say = (id, t) => { const n = $id(id); if (n) n.textContent = t; };
+  function fillRows(id, items, fmt) {
+    const host = $id(id); if (!host) return;
+    host.textContent = "";
+    if (!items.length) {
+      const d = document.createElement("div");
+      d.className = "sub"; d.textContent = "\u2014 none \u2014";
+      host.appendChild(d); return;
+    }
+    for (const it of items) {
+      const d = document.createElement("div");
+      d.className = "depthRow"; d.textContent = fmt(it);
+      host.appendChild(d);
+    }
+  }
+  async function marketFor(w) {
+    if (marketCache && marketWin === w) return marketCache;
+    const data = await fetchJSON("https://gamma-api.polymarket.com/markets?slug=btc-updown-5m-" + w, 7000);
+    const m = Array.isArray(data) ? data[0] : null;
+    let ids = [];
+    if (m) { try { ids = JSON.parse(m.clobTokenIds || "[]"); } catch (e) {} }
+    marketCache = ids[0] ? { up: ids[0] } : null;
+    marketWin = w;
+    return marketCache;
+  }
+  function render(book) {
+    const sums = DEPTH.depthSums(book, 10);
+    const bb = $id("depthBidBar");
+    if (bb && sums.bidPct != null) bb.style.width = sums.bidPct + "%";
+    say("depthPressLine", sums.bidPct == null ? "" :
+      "top-10 depth: bids " + sums.bid.toLocaleString() + " shares (" + sums.bidPct +
+      "%) \u00b7 asks " + sums.ask.toLocaleString() + " shares (" + (100 - sums.bidPct) + "%)");
+    fillRows("depthBids", book.bids.slice(0, 8),
+      l => l.p.toFixed(2) + "  \u00b7  " + l.s.toLocaleString() + " sh");
+    fillRows("depthAsks", book.asks.slice(0, 8),
+      l => l.p.toFixed(2) + "  \u00b7  " + l.s.toLocaleString() + " sh");
+    const now = Date.now();
+    const aged = DEPTH.agedLevels(levels, now, 30000, 6);
+    fillRows("depthAged", aged, l =>
+      (l.side === "ask" ? "SELL" : "BUY ") + " " + l.p.toFixed(2) + "  \u00b7  " +
+      l.s.toLocaleString() + " sh  \u00b7  resting " + DEPTH.fmtAge(l.ageMs));
+    const walls = DEPTH.wallsAbove(levels, DEPTH.midOf(book), 3);
+    if (walls.length) {
+      const host = $id("depthAged");
+      const d = document.createElement("div");
+      d.className = "sub";
+      d.textContent = "biggest sell walls above the price: " + walls.map(w =>
+        w.p.toFixed(2) + " (" + w.s.toLocaleString() + " sh)").join(" \u00b7 ");
+      host.appendChild(d);
+    }
+  }
+  async function tick() {
+    if (busy) return; busy = true;
+    try {
+      const w = Math.floor(Date.now() / 300000) * 300;
+      const mk = await marketFor(w);
+      if (!mk) throw new Error("no market");
+      const raw = await fetchJSON("https://clob.polymarket.com/book?token_id=" + encodeURIComponent(mk.up), 7000);
+      const book = DEPTH.parseBook(raw);
+      if (!book) throw new Error("empty book");
+      levels = DEPTH.trackLevels(levels, book, Date.now());
+      render(book);
+      say("depthStatus", "live \u2014 pulled just now from the public CLOB book for this window's UP market.");
+    } catch (e) {
+      say("depthStatus", "the book can't be pulled right now \u2014 showing nothing rather than inventing numbers.");
+      fillRows("depthBids", [], () => ""); fillRows("depthAsks", [], () => "");
+      fillRows("depthAged", [], () => "");
+      say("depthPressLine", "");
+    } finally { busy = false; }
+  }
+  setInterval(tick, 5000);
+  tick();
+})();
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   FRONT DOOR LAYER (v1.5.10, David Dec 9, 2026 ~01:00-01:20 EST) —
+   his corner dock + the recall, the boundary watchdog, the
+   ambient conductor, the in-page Messenger room, the stage
+   TV float, the page's own event trail, and the Blob
+   Suggestion Box.
+   KEY SAFETY (requirement 11): this layer NEVER reads the
+   key slot, the key inputs, or any account figure. The
+   suggestion snapshot is assembled from an allowlist of the
+   page's own workings only — version, arrangement, open
+   boxes, his position, the event trail. Money fields do
+   not exist for this layer, by design.
+   ===================================================================== */
+(function frontDoor() {
+  const $id = id => document.getElementById(id);
+  const log = [];
+  function logEvent(msg) {
+    log.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 140) });
+    if (log.length > 40) log.shift();
+  }
+  window.addEventListener("error", e => logEvent("page error: " + (e.message || "unknown")));
+  logEvent("page opened");
+
+  /* ---------- his dock: shrink / grow, remembered ---------- */
+  const dock = $id("birgCard"), dockBtn = $id("birgDockBtn");
+  function setDock(shrunk, silent) {
+    if (!dock) return;
+    dock.classList.toggle("shrunk", !!shrunk);
+    if (dockBtn) dockBtn.textContent = shrunk ? "\u25b8" : "\u25be";
+    try { localStorage.setItem("token-foundry.dock.v1", shrunk ? "shrunk" : "open"); } catch (e) {}
+    if (!silent) logEvent(shrunk ? "his dock shrunk" : "his dock opened");
+  }
+  if (dockBtn) dockBtn.addEventListener("click", () =>
+    setDock(!dock.classList.contains("shrunk")));
+  try { if (localStorage.getItem("token-foundry.dock.v1") === "shrunk") setDock(true, true); } catch (e) {}
+
+  /* ---------- the recall + the boundary watchdog (10b) ---- */
+  const stageEl = $id("birgStage"), roamToggle = $id("birgRoamToggle");
+  function heIsOut() {
+    return !!(stageEl && (stageEl.classList.contains("roaming") ||
+                          stageEl.classList.contains("drifting")));
+  }
+  function offScreen(r) {
+    return !!r && (r.bottom < 0 || r.top > window.innerHeight ||
+                   r.right < 0 || r.left > window.innerWidth);
+  }
+  function recallHim(why) {
+    if (dock && dock.classList.contains("shrunk")) setDock(false, true);
+    if (heIsOut() && roamToggle && roamToggle.checked) {
+      roamToggle.click();           /* off: his own drift-home runs */
+      setTimeout(() => { if (!roamToggle.checked) roamToggle.click(); }, 2800);
+      logEvent("Birgeere recalled home (" + why + ")");
+    }
+  }
+  const recallBtn = $id("birgRecallBtn");
+  if (recallBtn) recallBtn.addEventListener("click", () => recallHim("button"));
+  setInterval(() => {
+    if (!heIsOut()) return;
+    if (offScreen(stageEl.getBoundingClientRect())) recallHim("off-screen");
+  }, 5000);
+
+  /* ---------- more life (10c): the ambient conductor -------
+     On a slow cadence he dances, or flies & points — by
+     pressing his OWN buttons, so every guard he already has
+     (guided focus, roam-off, his own pacing) still rules.
+     Only while the page is visible and the user is idle. */
+  let lastTouch = Date.now();
+  ["pointerdown", "keydown"].forEach(ev =>
+    window.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true }));
+  function guidedRunning() {
+    const ctl = $id("birgTourCtl");
+    return !!(ctl && !ctl.hidden);
+  }
+  let ambientFlip = false;
+  function ambientTick() {
+    const delay = 120000 + Math.random() * 120000;
+    setTimeout(ambientTick, delay);
+    if (document.visibilityState !== "visible") return;
+    if (guidedRunning()) return;
+    if (Date.now() - lastTouch < 25000) return;
+    ambientFlip = !ambientFlip;
+    const btn = $id(ambientFlip ? "birgDance" : "birgFly");
+    if (btn) { btn.click(); logEvent(ambientFlip ? "ambient: he danced" : "ambient: he flew & pointed"); }
+  }
+  setTimeout(ambientTick, 75000);
+
+  /* ---------- the Messenger room, in the page (5) ---------- */
+  const MSG_URL = "https://arcade.highscores.live/arcade/messenger.html";
+  const msgOverlay = $id("msgOverlay"), msgFrame = $id("msgFrame");
+  let msgLoaded = false;
+  function openMsg() {
+    if (!msgOverlay) return;
+    if (!msgLoaded && msgFrame) { msgFrame.src = MSG_URL; msgLoaded = true; }
+    msgOverlay.classList.remove("off");
+    logEvent("Blob Messenger opened in the page");
+  }
+  function closeMsg() {
+    if (msgOverlay) msgOverlay.classList.add("off");
+    logEvent("Blob Messenger closed");
+  }
+  for (const id of ["stageMsgOpen", "linksMsgBtn"]) {
+    const b = $id(id); if (b) b.addEventListener("click", openMsg);
+  }
+  const msgClose = $id("msgClose");
+  if (msgClose) msgClose.addEventListener("click", closeMsg);
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && msgOverlay && !msgOverlay.classList.contains("off")) {
+      e.stopPropagation(); closeMsg();
+    }
+  }, true);
+
+  /* ---------- the radio video over the stage (4) ---------- */
+  const radioBox = $id("birgRadioBox"), tvBtn = $id("stageTvBtn");
+  function setTv(on) {
+    if (!radioBox) return;
+    radioBox.classList.toggle("tvFloat", !!on);
+    if (tvBtn) tvBtn.textContent = on ? "\uD83D\uDCFA Hide the radio video" : "\uD83D\uDCFA Show the radio video";
+    logEvent(on ? "radio video floated over the stage" : "radio video back in its card");
+  }
+  if (tvBtn) tvBtn.addEventListener("click", () =>
+    setTv(!radioBox.classList.contains("tvFloat")));
+  const stageView = $id("stageView");
+  if (stageView && window.MutationObserver) {
+    new MutationObserver(() => {
+      const off = stageView.classList.contains("off");
+      if (off) setTv(false);
+      logEvent(off ? "arrangement: app view" : "arrangement: stage view");
+    }).observe(stageView, { attributes: true, attributeFilter: ["class"] });
+  }
+  const linksTv = $id("linksTvBtn");
+  if (linksTv) linksTv.addEventListener("click", () => {
+    if (window.FOUNDRY_FLOAT_SECTION) window.FOUNDRY_FLOAT_SECTION("radioCard");
+  });
+
+  /* ---------- the guide's center: the End button ---------- */
+  const gcEnd = $id("guideCenterEnd");
+  if (gcEnd) gcEnd.addEventListener("click", () => {
+    const skip = $id("birgTourSkip");
+    if (skip) skip.click();
+  });
+
+  /* ---------- the two-views flip (8, sharpened) ------------
+     A prominent, permanent button in a fixed spot — the
+     SAME button, same spot, same label style, lives on the
+     App-view pages too (injected there by the legacy build),
+     so flipping back and forth is one tap each way, no
+     menus, no hunting. Boxes, floats, order, density and a
+     kept key all ride the shared origin store; the flip is
+     an arrangement change, not a trip to a stranger. */
+  const flipBtn = $id("viewFlipBtn");
+  if (flipBtn) flipBtn.addEventListener("click", () => {
+    let app = "model-v1.5.9.html";
+    try {
+      const f = JSON.parse(localStorage.getItem("token-foundry.flip.v1") || "{}");
+      if (f && f.appPage) app = f.appPage;
+    } catch (e) {}
+    logEvent("flipping to the app view: " + app);
+    window.location.href = app;
+  });
+
+  /* ---------- view + float changes join the trail --------- */
+  document.addEventListener("birg-view-change", () => logEvent("view arrangement changed"));
+  document.addEventListener("click", e => {
+    const fb = e.target && e.target.closest ? e.target.closest("[data-float-btn]") : null;
+    if (fb) logEvent("section floated/docked: " + fb.getAttribute("data-float-btn"));
+  });
+
+  /* ---------- the Blob Suggestion Box (9 + 10a) ----------- */
+  const OUTBOX_KEY = "token-foundry.suggest.v1";
+  function outbox() {
+    try { const l = JSON.parse(localStorage.getItem(OUTBOX_KEY)); return Array.isArray(l) ? l : []; }
+    catch (e) { return []; }
+  }
+  function renderOutbox() {
+    const box = $id("suggestOutbox"); if (!box) return;
+    box.textContent = "";
+    const items = outbox();
+    if (!items.length) {
+      const d = document.createElement("div");
+      d.className = "sub"; d.textContent = "Nothing sent from this device yet.";
+      box.appendChild(d); return;
+    }
+    for (const it of items) {
+      const row = document.createElement("div"); row.className = "suggestRow";
+      const head = document.createElement("strong");
+      head.textContent = (it.kind || "suggestion") + " \u00b7 " + (it.at || "");
+      const body = document.createElement("span"); body.textContent = it.text || "";
+      const meta = document.createElement("span"); meta.className = "sub";
+      meta.textContent = it.blobId ? "blob: " + it.blobId
+        : "kept on this device only \u2014 the blob network did not answer";
+      row.appendChild(head); row.appendChild(body); row.appendChild(meta);
+      box.appendChild(row);
+    }
+  }
+  function snapshotRaw() {
+    const stageOpen = !!(stageView && !stageView.classList.contains("off"));
+    const openBoxes = [];
+    document.querySelectorAll(".stagePanel:not(.off)").forEach(p => openBoxes.push(p.id));
+    if (msgOverlay && !msgOverlay.classList.contains("off")) openBoxes.push("msgOverlay");
+    const gc = $id("guideCenter");
+    if (gc && !gc.classList.contains("off")) openBoxes.push("guideCenter");
+    const floatedIds = Array.from(document.querySelectorAll(".card.floated")).map(c => c.id);
+    let him = "home \u2014 his corner dock";
+    if (stageOpen) him = "the stage's corner";
+    else if (heIsOut()) him = "out flying over the page";
+    return {
+      version: ($id("buildStamp") || {}).textContent || "unknown",
+      view: stageOpen ? "stage" : "app",
+      density: document.body.classList.contains("density-mini") ? "mini"
+        : document.body.classList.contains("density-compact") ? "compact" : "cozy",
+      openBoxes, floated: floatedIds.length ? floatedIds.join(",") : null,
+      birgeere: him + (dock && dock.classList.contains("shrunk") ? " (dock shrunk)" : ""),
+      events: log.slice(-20)
+    };
+  }
+  let pendingPayload = null, pendingEntry = null;
+  const sText = $id("suggestText"), sKind = $id("suggestKind"), sSnap = $id("suggestSnap"),
+        sPrev = $id("suggestPreviewBtn"), sWrap = $id("suggestPreviewWrap"),
+        sPre = $id("suggestPreview"), sSend = $id("suggestSendBtn"),
+        sBack = $id("suggestBackBtn"), sStatus = $id("suggestStatus");
+  function invalidate() {
+    pendingPayload = null; pendingEntry = null;
+    if (sWrap) sWrap.hidden = true;
+  }
+  for (const n of [sText, sKind, sSnap]) if (n) n.addEventListener("input", invalidate);
+  if (sPrev) sPrev.addEventListener("click", () => {
+    const text = (sText.value || "").trim();
+    if (!text) { sStatus.textContent = "Write the note first \u2014 then preview exactly what will be sent."; return; }
+    pendingEntry = SUGGEST.buildEntry(sKind.value, text,
+      sSnap.checked ? snapshotRaw() : null, new Date().toISOString());
+    pendingPayload = SUGGEST.payloadOf(pendingEntry);
+    sPre.textContent = pendingPayload;
+    sWrap.hidden = false;
+    sStatus.textContent = "This is the whole payload. Check it, then send exactly this \u2014 or go back and edit.";
+    logEvent("suggestion previewed");
+  });
+  if (sBack) sBack.addEventListener("click", invalidate);
+  if (sSend) sSend.addEventListener("click", async () => {
+    if (!pendingPayload) return;
+    sSend.disabled = true;
+    sStatus.textContent = "writing your blob on the Walrus testnet\u2026";
+    let blobId = null;
+    try {
+      const r = await fetch(SUGGEST.PUBLISHER, { method: "PUT", body: pendingPayload });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      blobId = SUGGEST.blobIdOf(await r.json());
+      if (!blobId) throw new Error("no blob id in the answer");
+    } catch (e) { blobId = null; }
+    const rec = { at: pendingEntry.at, kind: pendingEntry.kind,
+                  text: pendingEntry.text, blobId };
+    try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(SUGGEST.mergeOutbox(outbox(), rec, 30))); } catch (e) {}
+    renderOutbox();
+    sStatus.textContent = blobId
+      ? "Sent \u2713 \u2014 your note is a testnet blob: " + blobId + ". David and the team read these back together. Nothing in it is acted on automatically."
+      : "The blob network didn't answer, so nothing left this device. Your note is kept in the list below on this device only \u2014 try again when the connection is better.";
+    logEvent(blobId ? "suggestion blobbed: " + blobId : "suggestion kept on-device (blob PUT failed)");
+    invalidate();
+    sSend.disabled = false;
+  });
+  renderOutbox();
+})();
 </script>
 </body>
 </html>

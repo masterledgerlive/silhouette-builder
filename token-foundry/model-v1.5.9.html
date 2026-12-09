@@ -727,6 +727,12 @@
   .modelNote { color: var(--dim); font-size: 13px; flex: 1 1 160px; }
   .modelState { color: var(--up, #3ddc84); font-weight: 700; font-size: 13.5px; }
   .modelRun { width: auto; margin: 0; padding: 6px 13px; font-size: 13.5px; border-radius: 999px; }
+  /* the two-views flip: the SAME button, spot and style as
+     the HTML view carries (requirement 8, sharpened) */
+  #viewFlipBtn { position: fixed; top: 64px; right: 10px; z-index: 2000;
+    width: auto; margin: 0; padding: 9px 15px; border-radius: 999px;
+    font-size: 14px; font-weight: 800; letter-spacing: .2px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.55); }
 </style>
 </head>
 <body>
@@ -11418,6 +11424,51 @@ animate();
   document.querySelectorAll("button[data-model-run]").forEach(b =>
     b.addEventListener("click", () =>
       window.FOUNDRY_SWITCH_MODEL(b.getAttribute("data-model-run"))));
+})();
+</script>
+<button id="viewFlipBtn" type="button" title="This Foundry has two views — the App view (advanced, this one) and the HTML view (learning). This button flips between them; your boxes, floats and key come with you.">⇄ Two views — flip to the HTML view</button>
+<script>
+"use strict";
+/* TWO-VIEWS FLIP + SHARED LAYOUT BRIDGE (injected by the v1.5.10
+   legacy build, Dec 9, 2026 ~01:23 EST) — see the header of
+   build_foundry_v1510_legacy.py. The merge core is pure and
+   node-tested: it sets order/density on the existing record
+   and touches nothing else, floats above all. */
+// === FLIP BRIDGE CORE START ===
+function flipMergeRecord(existingJson, order, density) {
+  let rec = {};
+  try { rec = JSON.parse(existingJson || "{}") || {}; } catch (e) { rec = {}; }
+  if (Array.isArray(order) && order.length) rec.order = order;
+  if (density) rec.density = density;
+  return rec;
+}
+// === FLIP BRIDGE CORE END ===
+(function flipBridge() {
+  const KEY = "token-foundry.layout";
+  try {
+    localStorage.setItem("token-foundry.flip.v1",
+      JSON.stringify({ appPage: "model-v1.5.9.html" }));
+  } catch (e) {}
+  function applyShared() {
+    try {
+      const rec = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (rec && window.BIRG_VIEW && window.BIRG_VIEW.apply)
+        window.BIRG_VIEW.apply({ order: rec.order || [],
+                                 density: rec.density || undefined });
+    } catch (e) {}
+  }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", applyShared);
+  else applyShared();
+  document.addEventListener("birg-view-change", e => {
+    try {
+      const d = (e && e.detail) || {};
+      const rec = flipMergeRecord(localStorage.getItem(KEY), d.order, d.density);
+      localStorage.setItem(KEY, JSON.stringify(rec));
+    } catch (err) {}
+  });
+  const btn = document.getElementById("viewFlipBtn");
+  if (btn) btn.addEventListener("click", () => { window.location.href = "./"; });
 })();
 </script>
 </body>
