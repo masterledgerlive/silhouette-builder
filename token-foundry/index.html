@@ -715,6 +715,39 @@
     color: #0c2f37; background: linear-gradient(180deg, #f0c268, #c99634);
     border: 1.5px solid #8a6524; }
 </style>
+<style id="layoutStyle">
+  /* ===== v1.5.10 LAYOUT — David's order, the float, the save bar,
+     the model chooser. The app view's own styles are untouched;
+     this block only adds the new furniture. A floated section is
+     position:fixed at z-index 990: above the page, below the
+     radio bar (999), the stage (1000) and Birgeere's sky (1200+),
+     and it leaves a dashed placeholder in its flow spot so the
+     page never jumps and docking is exact. */
+  .card.floated { position: fixed; left: 8px; right: 8px; bottom: 74px;
+    z-index: 990; max-height: 48vh; overflow-y: auto; margin-top: 0;
+    box-shadow: 0 18px 44px rgba(0,0,0,.62); }
+  @media (min-width: 700px) {
+    .card.floated { left: auto; width: min(440px, 94vw); }
+  }
+  .floatPlaceholder { margin-top: 12px; padding: 10px 12px;
+    border: 1.5px dashed var(--brass-lo); border-radius: 10px;
+    color: var(--dim); font-size: 13.5px; background: var(--panel); }
+  .secBtns button.on { background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: var(--ink); }
+  .layoutBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    margin-top: 12px; background: var(--panel); border: 1.5px solid var(--brass-lo);
+    border-radius: 10px; padding: 8px 10px; }
+  .layoutBar .layoutBarLabel { font-size: 14px; color: var(--brass-hi); letter-spacing: 1px; }
+  .layoutBar button { width: auto; margin: 0; padding: 7px 14px; font-size: 14px; border-radius: 999px; }
+  .layoutBar .layoutBarHint { font-size: 12.5px; color: var(--dim); flex: 1 1 200px; }
+  .modelRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 7px 0; border-bottom: 1px dashed rgba(240,194,104,.25); }
+  .modelRow:last-child { border-bottom: none; }
+  .modelName { font-weight: 800; font-size: 16px; min-width: 74px; }
+  .modelNote { color: var(--dim); font-size: 13px; flex: 1 1 160px; }
+  .modelState { color: var(--up, #3ddc84); font-weight: 700; font-size: 13.5px; }
+  .modelRun { width: auto; margin: 0; padding: 6px 13px; font-size: 13.5px; border-radius: 999px; }
+</style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -730,21 +763,10 @@
       <div class="gears"><span class="g1">&#9881;</span><span class="g2">&#9881;</span></div>
       <h1>Token Foundry</h1>
       <div class="sub">The Machine Plays &middot; You Watch</div>
-      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.9</p>
+      <p class="sub" id="buildStamp" style="margin-top:4px">Token Foundry v1.5.10</p>
     </div>
   </div>
   <p class="intro">Seat your own Polymarket US key in the Engine Room below, pull the <strong>GO</strong> lever, and watch the machine work your account like a game — the Signal calls, the press fires, your real numbers fly past. The Foundry plays with <strong>any starting amount up to $35</strong>: if your account holds more, it works with $35 of it and the rest is never touched. Three $11 tokens are the play's chances — the betting token plays, the parked tokens stand behind it — and when the bank can no longer field a minimum play, the screen says <strong>GAME OVER</strong>. Every pull of GO after that is a fresh play, 0:0. Free forever.</p>
-
-  <div class="card">
-    <div class="joinRow">
-      <a class="joinBtn" href="https://muse.ai/join" target="_blank" rel="noopener">🌊 Join Muse<span class="joinBtnCode">our code: BUD12L</span></a>
-      <a class="joinBtn" href="https://polymarket.us/join/nintendokid" target="_blank" rel="noopener">🎟️ Join Polymarket US</a>
-    </div>
-    <p class="joinHow">Where the code goes: when the Muse sign-up screen opens, look for the invite / referral code box on that screen and type <strong>BUD12L</strong> there before you finish signing up.</p>
-    <p class="sub" style="margin:9px 0 0">Polymarket US is where the machine plays: join there first if you need the account your key will come from.</p>
-    <button id="stageToggle" type="button" class="stageToggleBtn">🎬 THE STAGE — the big-screen view</button>
-    <p class="sub" style="margin:6px 0 0">The Stage is Birgeere's big wide face: him hovering over the live chart and the price-path heat, every call as it fires, the TV and media on the right and the crew's chat corner above it. On a computer it opens by itself; on this phone the button opens it sideways — turn the phone for the full width. The app view you know stays exactly as it is, one tap back.</p>
-  </div>
 
   <div class="card" id="fdPanel">
     <div class="signal-row" id="fdSignalRow">
@@ -983,6 +1005,64 @@
     <div class="ticker whyfeed" id="fdWhy"><div class="ev sys">No moves yet — when the machine acts, its reason lands here with the numbers it acted on.</div></div>
   </div>
 
+  <div class="card" id="watchCard">
+    <div class="kv"><span>📺 Live — BTC 5-minute · <span id="wtWindow">—</span></span><span class="big" id="wtCountdown">–:––</span></div>
+    <div class="wtPrices">
+      <div class="wtSide"><span class="wtLab">UP</span><span class="big" id="wtUp">—</span></div>
+      <div class="wtSide"><span class="wtLab">DOWN</span><span class="big" id="wtDown">—</span></div>
+    </div>
+    <div id="wtStory">waiting for the first price read…</div>
+    <div id="wtPxNote" class="sub"></div>
+    <canvas id="wtChart" width="560" height="120"></canvas>
+    <div class="wtChartRow">
+      <span>BTC spot <strong id="wtBtc">—</strong></span>
+      <label><input type="checkbox" id="wtShowOdds"> show odds lines</label>
+    </div>
+    <div id="wtCross" class="sub">The chart is Bitcoin itself — real pulled prices, last 15 minutes. The Signal's calls are pinned at the moment it called. Tap or drag on the chart to inspect a point.</div>
+    <div id="wtPop" class="hidden">
+      <div id="wtBanner"></div>
+      <div id="wtReaction"></div>
+    </div>
+    <div id="wtWaiting">waiting for the Signal…</div>
+    <div class="chips">
+      <span class="chip">Door: <b id="stDoor">…</b></span>
+      <span class="chip">Signal: <b id="stSignal">…</b></span>
+      <span class="chip" id="venueChip"><b id="stVenue">Polymarket: checking…</b></span>
+      <span class="chip">Model: <b id="stModel">…</b></span>
+      <span class="chip">Guard: <b id="stGuard">…</b></span>
+    </div>
+    <div id="wtBeat" class="sub">no data yet — waiting for the first road to answer</div>
+    <div id="wtLane" class="sub">House lane (desk feed): waiting for the first read…</div>
+  </div>
+
+  <div class="card" id="statusCard">
+    <div id="statusLine">Starting the engine…</div>
+  </div>
+
+  <div class="card" id="winCard">
+    <div class="kv"><span>Next window in</span><span class="big" id="countdown">–:––</span></div>
+    <div class="kv"><span>Current window (UTC)</span><span id="curWindow">—</span></div>
+    <div class="kv"><span>The Signal's first call</span><span id="curCall">waiting…</span></div>
+    <div class="kv"><span>Our paper decision</span><span id="curDecision">—</span></div>
+    <div class="kv"><span>Live price (our side)</span><span id="curPrice">—</span></div>
+  </div>
+
+  <div class="card" id="paperCard">
+    <h2 style="margin-top:2px">Paper bank — PAPER money, not real</h2>
+    <div class="kv"><span>Bank (PAPER)</span><span><strong id="bankVal">$35.00</strong></span></div>
+    <div class="kv"><span>Run P/L (PAPER)</span><span id="cumVal">$0.00</span></div>
+    <div class="kv"><span>Record</span><span id="recordVal">0W – 0L</span></div>
+    <div class="kv"><span>Guard (±$11)</span><span id="guardVal">RUNNING</span></div>
+    <button id="restartBtn" type="button">⟳ RESTART ENGINE</button>
+    <p class="sub">The restart button starts the loop clean. It never changes your settings, your model, your bank record, or your vault.</p>
+  </div>
+
+  <div class="card" id="logCard">
+    <h2 style="margin-top:2px">Round log</h2>
+    <div id="roadTiming" class="sub">Road timing so far — no rounds timed yet</div>
+    <div id="log"><p class="sub">No rounds yet. The first Signal call of a window starts a round.</p></div>
+  </div>
+
   <div class="card" id="birgCard">
     <h2 style="margin-top:2px">⚙️ Birgeere Fizzletorque — your Foundry guide</h2>
     <p class="sub" style="margin-top:0">A master tinkerer of the mechagnomes, keeper of this Foundry. This room is his home: he thinks here, watches the live chart on his little TV, and keeps his own scoreboard here. When the board calls, he <strong>leaves the room and flies to the action</strong> — and <strong>prints every word on his plate</strong>, because voice never carries information alone.</p>
@@ -1012,51 +1092,6 @@
       <button id="birgWarn" type="button" class="warnbtn">⚠️ Warn</button>
       <button id="birgDance" type="button">💃 Dance</button>
     </div>
-    <h3 style="margin:14px 0 4px">📻 Koda Kai Radio — in the Foundry</h3>
-    <p class="sub">The same station as the Koda Kai Network page: the YouTube rotation until the live signal answers, checked every 45 seconds, switching on its own when it does. The radio sits at groove volume — when Birgeere speaks, the music dips under his voice and comes back when he finishes. His dancing follows the beat: on the live signal a real analyser listens; on the rotation (whose audio an iframe keeps to itself) an honest groove clock keeps the tempo, and the plate says which.</p>
-    <div id="birgRadioBox"><div id="birgRadioFrame"></div></div>
-    <audio id="birgLiveAudio" class="hidden" preload="none"></audio>
-    <div class="birgRadioRow">
-      <button id="birgRadioBtn" type="button">▶ Play the radio</button>
-      <button id="birgNext" type="button">⏭ Next song</button>
-      <span>Groove volume <input type="range" id="birgRadioVol" min="0" max="100" step="1" value="30"></span>
-    </div>
-    <div id="birgRadioStatus" class="sub">Radio off — press play and Birgeere starts grooving.</div>
-    <h3 style="margin:14px 0 4px">🫙 The tip jar — verified tips, dress-up, dances, room decor &amp; celebrations</h3>
-    <p class="sub">Tips are voluntary "keep the lights on" extras for cool little things — and all they ever unlock is <strong>cosmetics</strong>: outfits, dances, decorations for his room, extra celebrations. The engine, the lessons and his core celebrations stay free forever; no tip buys any advantage. The house also gives things away — watch for <strong>free drops</strong>, free for everybody. <strong>How claiming works:</strong> tip through the network page's jar, and you get a proof — a house tip code, or a Sui transaction digest. Paste it below and the page verifies it before anything unlocks: a house code is checked character by character, a digest is read live on the public Sui chain. A verified code is then <strong>burned</strong> — it can never unlock twice. A code can also be gifted: hand it to a friend and they redeem it in their own Foundry.</p>
-    <div class="birgBtns">
-      <a class="birgTipLink" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">🫙 Open the tip jar (network page)</a>
-    </div>
-    <label for="birgTipCode">Your proof — house tip code (TIP-…) or Sui transaction digest</label>
-    <textarea id="birgTipCode" rows="2" placeholder="Paste the code or digest here"></textarea>
-    <label for="birgTipDest">Spend it on</label>
-    <select id="birgTipDest">
-      <option value="self">Unlock the next item for me</option>
-      <option value="pot:steamparade">Chip into the potluck pot — Steam Parade celebration</option>
-      <option value="pot:discocog">Chip into the potluck pot — Disco Cog for his room</option>
-    </select>
-    <div class="birgBtns">
-      <button id="birgVerifyTip" type="button">✔ Verify &amp; claim</button>
-    </div>
-    <div id="birgPots" class="sub"></div>
-    <div id="birgNextUnlock" class="sub"></div>
-    <div id="birgWardrobe"></div>
-    <h3 style="margin:14px 0 4px">💾 Birgeere is yours — save code &amp; save document</h3>
-    <p class="sub">Your guide, his outfit, his room, his dances, his celebrations, his tip record and his pre-prediction scoreboard pack into this code. Keep it somewhere safe: type it into any fresh copy of the Foundry and he comes back exactly as he was. No account needed. The downloadable document is the same save as a file. (A copy also sits on this device for convenience — the code and the document are the durable home.)</p>
-    <label for="birgSaveCode">Your save code</label>
-    <textarea id="birgSaveCode" rows="3" readonly></textarea>
-    <div class="birgBtns">
-      <button id="birgCopyCode" type="button">📋 Copy the code</button>
-      <button id="birgDownload" type="button">⬇ Download save document</button>
-    </div>
-    <label for="birgLoadCode">Load a save code</label>
-    <textarea id="birgLoadCode" rows="3" placeholder="Paste a BIRG1.… code here"></textarea>
-    <div class="birgBtns">
-      <button id="birgLoadBtn" type="button">📥 Load this code</button>
-      <label class="filebtn" for="birgLoadFile">📂 Load a save document</label>
-      <input type="file" id="birgLoadFile" accept=".json,application/json" class="hidden">
-    </div>
-    <p class="sub" style="margin-bottom:0">Birgeere Fizzletorque — a hat tip to the mechagnomes.</p>
   </div>
 
   <div id="birgBubble" class="off" aria-live="polite">
@@ -1122,68 +1157,15 @@
     <button id="birgBarJump" type="button">⚙️ Birgeere</button>
   </div>
 
-  <div class="card" id="watchCard">
-    <div class="kv"><span>📺 Live — BTC 5-minute · <span id="wtWindow">—</span></span><span class="big" id="wtCountdown">–:––</span></div>
-    <div class="wtPrices">
-      <div class="wtSide"><span class="wtLab">UP</span><span class="big" id="wtUp">—</span></div>
-      <div class="wtSide"><span class="wtLab">DOWN</span><span class="big" id="wtDown">—</span></div>
+  <div class="card" id="joinCard">
+    <div class="joinRow">
+      <a class="joinBtn" href="https://muse.ai/join" target="_blank" rel="noopener">🌊 Join Muse<span class="joinBtnCode">our code: BUD12L</span></a>
+      <a class="joinBtn" href="https://polymarket.us/join/nintendokid" target="_blank" rel="noopener">🎟️ Join Polymarket US</a>
     </div>
-    <div id="wtStory">waiting for the first price read…</div>
-    <div id="wtPxNote" class="sub"></div>
-    <canvas id="wtChart" width="560" height="120"></canvas>
-    <div class="wtChartRow">
-      <span>BTC spot <strong id="wtBtc">—</strong></span>
-      <label><input type="checkbox" id="wtShowOdds"> show odds lines</label>
-    </div>
-    <div id="wtCross" class="sub">The chart is Bitcoin itself — real pulled prices, last 15 minutes. The Signal's calls are pinned at the moment it called. Tap or drag on the chart to inspect a point.</div>
-    <div id="wtPop" class="hidden">
-      <div id="wtBanner"></div>
-      <div id="wtReaction"></div>
-    </div>
-    <div id="wtWaiting">waiting for the Signal…</div>
-    <div class="chips">
-      <span class="chip">Door: <b id="stDoor">…</b></span>
-      <span class="chip">Signal: <b id="stSignal">…</b></span>
-      <span class="chip" id="venueChip"><b id="stVenue">Polymarket: checking…</b></span>
-      <span class="chip">Model: <b id="stModel">…</b></span>
-      <span class="chip">Guard: <b id="stGuard">…</b></span>
-    </div>
-    <div id="wtBeat" class="sub">no data yet — waiting for the first road to answer</div>
-    <div id="wtLane" class="sub">House lane (desk feed): waiting for the first read…</div>
-  </div>
-
-  <div class="card" id="linksCard">
-    <h2 style="margin-top:2px">📺 Watch live elsewhere</h2>
-    <p class="sub">The same live data on the house pages. Each opens in a new tab — this app keeps running right here.</p>
-    <div class="linksRow">
-      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/telegraph.html" target="_blank" rel="noopener">Telegraph</a>
-      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/models.html" target="_blank" rel="noopener">Models</a>
-      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/liquidity.html" target="_blank" rel="noopener">Liquidity</a>
-      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/dual.html" target="_blank" rel="noopener">Dual board</a>
-      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/start.html" target="_blank" rel="noopener">Start</a>
-    </div>
-  </div>
-
-  <div class="card" id="statusCard">
-    <div id="statusLine">Starting the engine…</div>
-  </div>
-
-  <div class="card">
-    <div class="kv"><span>Next window in</span><span class="big" id="countdown">–:––</span></div>
-    <div class="kv"><span>Current window (UTC)</span><span id="curWindow">—</span></div>
-    <div class="kv"><span>The Signal's first call</span><span id="curCall">waiting…</span></div>
-    <div class="kv"><span>Our paper decision</span><span id="curDecision">—</span></div>
-    <div class="kv"><span>Live price (our side)</span><span id="curPrice">—</span></div>
-  </div>
-
-  <div class="card">
-    <h2 style="margin-top:2px">Paper bank — PAPER money, not real</h2>
-    <div class="kv"><span>Bank (PAPER)</span><span><strong id="bankVal">$35.00</strong></span></div>
-    <div class="kv"><span>Run P/L (PAPER)</span><span id="cumVal">$0.00</span></div>
-    <div class="kv"><span>Record</span><span id="recordVal">0W – 0L</span></div>
-    <div class="kv"><span>Guard (±$11)</span><span id="guardVal">RUNNING</span></div>
-    <button id="restartBtn" type="button">⟳ RESTART ENGINE</button>
-    <p class="sub">The restart button starts the loop clean. It never changes your settings, your model, your bank record, or your vault.</p>
+    <p class="joinHow">Where the code goes: when the Muse sign-up screen opens, look for the invite / referral code box on that screen and type <strong>BUD12L</strong> there before you finish signing up.</p>
+    <p class="sub" style="margin:9px 0 0">Polymarket US is where the machine plays: join there first if you need the account your key will come from.</p>
+    <button id="stageToggle" type="button" class="stageToggleBtn">🎬 THE STAGE — the big-screen view</button>
+    <p class="sub" style="margin:6px 0 0">The Stage is Birgeere's big wide face: him hovering over the live chart and the price-path heat, every call as it fires, the TV and media on the right and the crew's chat corner above it. On a computer it opens by itself; on this phone the button opens it sideways — turn the phone for the full width. The app view you know stays exactly as it is, one tap back.</p>
   </div>
 
   <div class="card" id="plugCard">
@@ -1245,7 +1227,7 @@
     <div id="acctHistory"><p class="sub">No rounds yet.</p></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="modelCard">
     <h2 style="margin-top:2px">Model</h2>
     <div class="kv"><span>Running</span><span><strong id="modelName">BREAKWATER+KEEL+GATEMARK+RUNBASE</strong></span></div>
     <div class="kv"><span>Manifest hash</span><span class="mono" id="modelHash">—</span></div>
@@ -1256,15 +1238,36 @@
       <button id="replaceModelBtn" type="button">Replace model (one tap)</button>
     </div>
     <div id="modelStatus"></div>
+    <h3 style="margin:14px 0 4px">🔀 Model chooser — run the model you want</h3>
+    <p class="sub">Every model is its own self-contained Foundry, exactly as it shipped — its own engine build, its own face. Switching reloads the page into that model's own page; your key slot, your mirror book and your saved layout live on this device and ride along, and every model's page carries this same chooser, so you can always switch back. No one-way doors.</p>
+    <div id="modelList">
+      <div class="modelRow"><span class="modelName">v1.5.10</span><span class="modelNote">Layout, float &amp; save · the model chooser</span><span class="modelState">● RUNNING NOW</span></div>
+      <div class="modelRow"><span class="modelName">v1.5.9</span><span class="modelNote">The Stage view · the desk's record boxes · Run #16's mirror</span><button type="button" class="modelRun" data-model-run="v1.5.9">Run this model</button></div>
+      <div class="modelRow"><span class="modelName">v1.5.8</span><span class="modelNote">The complete mirror</span><button type="button" class="modelRun" data-model-run="v1.5.8">Run this model</button></div>
+      <div class="modelRow"><span class="modelName">v1.5.7</span><span class="modelNote">The tour &amp; Birgeere's click-wheel</span><button type="button" class="modelRun" data-model-run="v1.5.7">Run this model</button></div>
+    </div>
+    <p class="sub">David's desk runs the newest model — v1.5.10. His latest retired box (Run #16, in the desk's record at the top of this page) names the lane's engine model, BREAKWATER+KEEL+GATEMARK+RUNBASE, mirrored by Foundry v1.5.9 — the app version live when that run was retired. Same engine in every model in this list; the models are the Foundry's faces and builds over it.</p>
   </div>
 
-  <div class="card">
-    <h2 style="margin-top:2px">Round log</h2>
-    <div id="roadTiming" class="sub">Road timing so far — no rounds timed yet</div>
-    <div id="log"><p class="sub">No rounds yet. The first Signal call of a window starts a round.</p></div>
+  <div class="card" id="liveFireCard">
+    <h2 style="margin-top:2px">Live fire</h2>
+    <p><strong>The order plug is LIVE in this build.</strong> The live-send switch is on in the code: when a key is in the slot, the ARM switch is on and the ±$11 guard is green, the orders the engine decides really go to the venue, and the real ticket prints in the plug log. When any gate is down, nothing is sent — an order that cannot fire is built, signed and printed as WOULD FIRE, and that is all. The engine starts in TEST RUN — one watched round at $0.25 that stops itself — and RUN FULL ENGINE unlocks only after that round settles; STOP halts it at any time. Same Signal, same math — and because real money can move from this page, every gate has to stand first.</p>
   </div>
 
-  <div class="card">
+  <div class="card" id="radioCard">
+    <h3 style="margin:14px 0 4px">📻 Koda Kai Radio — in the Foundry</h3>
+    <p class="sub">The same station as the Koda Kai Network page: the YouTube rotation until the live signal answers, checked every 45 seconds, switching on its own when it does. The radio sits at groove volume — when Birgeere speaks, the music dips under his voice and comes back when he finishes. His dancing follows the beat: on the live signal a real analyser listens; on the rotation (whose audio an iframe keeps to itself) an honest groove clock keeps the tempo, and the plate says which.</p>
+    <div id="birgRadioBox"><div id="birgRadioFrame"></div></div>
+    <audio id="birgLiveAudio" class="hidden" preload="none"></audio>
+    <div class="birgRadioRow">
+      <button id="birgRadioBtn" type="button">▶ Play the radio</button>
+      <button id="birgNext" type="button">⏭ Next song</button>
+      <span>Groove volume <input type="range" id="birgRadioVol" min="0" max="100" step="1" value="30"></span>
+    </div>
+    <div id="birgRadioStatus" class="sub">Radio off — press play and Birgeere starts grooving.</div>
+  </div>
+
+  <div class="card" id="kaCard">
     <h2 style="margin-top:2px">🎵 Keep-alive music</h2>
     <button id="keepAliveBtn" type="button">🎵 Keep-alive music: OFF</button>
     <p class="sub">Music keeps the phone treating the app as awake and playing — the engine keeps washing data underneath.</p>
@@ -1278,14 +1281,61 @@
     <p class="sub">The network page's own player songs are the keep-alive default — they play straight from the site, in its order; your picked songs are next; the built-in loop is last. If a source can't be reached, the player falls back to the next one — and says so, never sits silent claiming to play.</p>
   </div>
 
-  <div class="card">
-    <h2 style="margin-top:2px">Live fire</h2>
-    <p><strong>The order plug is LIVE in this build.</strong> The live-send switch is on in the code: when a key is in the slot, the ARM switch is on and the ±$11 guard is green, the orders the engine decides really go to the venue, and the real ticket prints in the plug log. When any gate is down, nothing is sent — an order that cannot fire is built, signed and printed as WOULD FIRE, and that is all. The engine starts in TEST RUN — one watched round at $0.25 that stops itself — and RUN FULL ENGINE unlocks only after that round settles; STOP halts it at any time. Same Signal, same math — and because real money can move from this page, every gate has to stand first.</p>
+  <div class="card" id="linksCard">
+    <h2 style="margin-top:2px">📺 Watch live elsewhere</h2>
+    <p class="sub">The same live data on the house pages. Each opens in a new tab — this app keeps running right here.</p>
+    <div class="linksRow">
+      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/telegraph.html" target="_blank" rel="noopener">Telegraph</a>
+      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/models.html" target="_blank" rel="noopener">Models</a>
+      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/liquidity.html" target="_blank" rel="noopener">Liquidity</a>
+      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/dual.html" target="_blank" rel="noopener">Dual board</a>
+      <a href="https://masterledgerlive.github.io/nodal-desk/nodal/start.html" target="_blank" rel="noopener">Start</a>
+    </div>
+  </div>
+
+  <div class="card" id="saveCard">
+    <h3 style="margin:14px 0 4px">💾 Birgeere is yours — save code &amp; save document</h3>
+    <p class="sub">Your guide, his outfit, his room, his dances, his celebrations, his tip record and his pre-prediction scoreboard pack into this code. Keep it somewhere safe: type it into any fresh copy of the Foundry and he comes back exactly as he was. No account needed. The downloadable document is the same save as a file. (A copy also sits on this device for convenience — the code and the document are the durable home.)</p>
+    <label for="birgSaveCode">Your save code</label>
+    <textarea id="birgSaveCode" rows="3" readonly></textarea>
+    <div class="birgBtns">
+      <button id="birgCopyCode" type="button">📋 Copy the code</button>
+      <button id="birgDownload" type="button">⬇ Download save document</button>
+    </div>
+    <label for="birgLoadCode">Load a save code</label>
+    <textarea id="birgLoadCode" rows="3" placeholder="Paste a BIRG1.… code here"></textarea>
+    <div class="birgBtns">
+      <button id="birgLoadBtn" type="button">📥 Load this code</button>
+      <label class="filebtn" for="birgLoadFile">📂 Load a save document</label>
+      <input type="file" id="birgLoadFile" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="sub" style="margin-bottom:0">Birgeere Fizzletorque — a hat tip to the mechagnomes.</p>
+  </div>
+  <div class="card" id="tipCard">
+    <h3 style="margin:14px 0 4px">🫙 The tip jar — verified tips, dress-up, dances, room decor &amp; celebrations</h3>
+    <p class="sub">Tips are voluntary "keep the lights on" extras for cool little things — and all they ever unlock is <strong>cosmetics</strong>: outfits, dances, decorations for his room, extra celebrations. The engine, the lessons and his core celebrations stay free forever; no tip buys any advantage. The house also gives things away — watch for <strong>free drops</strong>, free for everybody. <strong>How claiming works:</strong> tip through the network page's jar, and you get a proof — a house tip code, or a Sui transaction digest. Paste it below and the page verifies it before anything unlocks: a house code is checked character by character, a digest is read live on the public Sui chain. A verified code is then <strong>burned</strong> — it can never unlock twice. A code can also be gifted: hand it to a friend and they redeem it in their own Foundry.</p>
+    <div class="birgBtns">
+      <a class="birgTipLink" href="https://arcade.highscores.live/network/" target="_blank" rel="noopener">🫙 Open the tip jar (network page)</a>
+    </div>
+    <label for="birgTipCode">Your proof — house tip code (TIP-…) or Sui transaction digest</label>
+    <textarea id="birgTipCode" rows="2" placeholder="Paste the code or digest here"></textarea>
+    <label for="birgTipDest">Spend it on</label>
+    <select id="birgTipDest">
+      <option value="self">Unlock the next item for me</option>
+      <option value="pot:steamparade">Chip into the potluck pot — Steam Parade celebration</option>
+      <option value="pot:discocog">Chip into the potluck pot — Disco Cog for his room</option>
+    </select>
+    <div class="birgBtns">
+      <button id="birgVerifyTip" type="button">✔ Verify &amp; claim</button>
+    </div>
+    <div id="birgPots" class="sub"></div>
+    <div id="birgNextUnlock" class="sub"></div>
+    <div id="birgWardrobe"></div>
   </div>
 
   <p class="sub">Honesty rules, same as the crew prompt: losses print at full size, no round is called won or lost before settlement data says so, and if the signal or the price cannot be reached from this browser the page says so plainly — it never invents a call or a price.</p>
 
-  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.9 · shell token-foundry-v1.5.9</p>
+  <p class="sub" id="buildFoot" style="text-align:center; margin-top:14px">Token Foundry build v1.5.10 · shell token-foundry-v1.5.10</p>
   <div class="machineBase"><span class="rivet r-bl"></span><span class="rivet r-br"></span></div>
 </main>
 
@@ -5360,8 +5410,8 @@ const HEARTBEAT = (() => {
    build — the name on the screen IS the build that is running.
    Pure: tests pin the strings to the constant. ---- */
 const APPVER = (() => {
-  const VERSION = "v1.5.9";
-  const SHELL = "token-foundry-v1.5.9";
+  const VERSION = "v1.5.10";
+  const SHELL = "token-foundry-v1.5.10";
   function stamp() { return "Token Foundry " + VERSION; }
   function foot() { return "Token Foundry build " + VERSION + " · shell " + SHELL; }
   return { VERSION, SHELL, stamp, foot };
@@ -10390,6 +10440,259 @@ if ("mediaSession" in navigator) {
   if (initial) apply(initial); else setDensity("cozy", true);
 })();
 </script>
+<script>
+"use strict";
+/* =====================================================================
+   LAYOUT LAYER (v1.5.10) — David's orders, Dec 8, 2026:
+   the explicit SAVE for the page layout, the float, and the
+   model chooser's wiring.
+
+   WHY THE ARRANGEMENT NEVER STUCK (found in the v1.5.9 code,
+   named plainly): the section order rode ONLY inside
+   Birgeere's save blob (localStorage token-foundry.birgeere
+   .v1) — the same blob a loaded save code replaces wholesale,
+   so loading an old code silently took the arrangement back
+   with it; and every section WITHOUT an id of its own was
+   keyed by its POSITION (viewSec<i>), so any version that
+   added or removed a section shifted the indices and the
+   saved order landed on the wrong sections. There was no
+   dedicated layout record and no explicit save.
+
+   THE FIX: every section now carries a stable id in the
+   HTML, and the layout lives in its own durable key —
+   "token-foundry.layout", deliberately NOT namespaced by
+   app version — holding { order, density, floats }. The
+   view layer's own moves keep working exactly as before;
+   this layer mirrors every birg-view-change into the
+   dedicated key, the 💾 Save button writes it in one press,
+   ↺ House layout clears it, and a saved arrangement found
+   at load is applied HERE — in the same parse pass as the
+   view layer, before the heavy module and stage scripts —
+   then floats are re-pinned. An arrangement saved by the
+   old blob is migrated once: its viewSec<i> ids translate
+   to the stable ids below and the result is written into
+   the dedicated key, so it survives every version from
+   here on.
+   ===================================================================== */
+// === LAYOUT CORE START ===
+const LAYOUT_KEY = "token-foundry.layout";
+const LAYOUT_DEFAULT_ORDER = ["fdPanel", "watchCard", "statusCard",
+  "winCard", "paperCard", "logCard", "birgCard", "joinCard",
+  "plugCard", "acctCard", "modelCard", "liveFireCard", "radioCard",
+  "kaCard", "linksCard", "saveCard", "tipCard"];
+const LAYOUT_LEGACY_IDS = { viewSec0: "joinCard", viewSec6: "winCard",
+  viewSec7: "paperCard", viewSec10: "modelCard", viewSec11: "logCard",
+  viewSec12: "kaCard", viewSec13: "liveFireCard" };
+function layoutTranslateId(id) { return LAYOUT_LEGACY_IDS[id] || id; }
+function layoutMergeOrder(current, saved) {
+  const seen = new Set(), out = [];
+  if (Array.isArray(saved))
+    for (const raw of saved) {
+      const id = layoutTranslateId(raw);
+      if (current.indexOf(id) >= 0 && !seen.has(id)) { seen.add(id); out.push(id); }
+    }
+  for (const id of current) if (!seen.has(id)) { seen.add(id); out.push(id); }
+  return out;
+}
+function layoutParseState(json) {
+  if (typeof json !== "string" || !json) return null;
+  let s = null;
+  try { s = JSON.parse(json); } catch (e) { return null; }
+  if (!s || typeof s !== "object") return null;
+  const order = Array.isArray(s.order)
+    ? s.order.filter(x => typeof x === "string").map(layoutTranslateId).slice(0, 40)
+    : [];
+  const floats = {};
+  if (s.floats && typeof s.floats === "object")
+    for (const k of Object.keys(s.floats))
+      if (s.floats[k] === true) floats[layoutTranslateId(k)] = true;
+  return { order,
+           density: ["cozy", "compact", "mini"].indexOf(s.density) >= 0
+             ? s.density : "cozy",
+           floats };
+}
+function layoutSerializeState(state) {
+  return JSON.stringify({ v: 1, order: state.order || [],
+    density: state.density || "cozy", floats: state.floats || {},
+    savedAt: state.savedAt || null });
+}
+// === LAYOUT CORE END ===
+
+(function layoutLayer() {
+  const main = document.querySelector("main");
+  if (!main) return;
+  const cards = () => Array.from(main.querySelectorAll(":scope > .card"));
+  const byId = id => document.getElementById(id);
+  const anchor = (() => {
+    const cs = cards();
+    return cs.length ? cs[cs.length - 1].nextSibling : null;
+  })();
+
+  /* ---------- the record: read (with one-time migration) ---------- */
+  function readSaved() {
+    try {
+      const s = layoutParseState(localStorage.getItem(LAYOUT_KEY));
+      if (s && (s.order.length || Object.keys(s.floats).length)) return s;
+    } catch (e) {}
+    try {
+      const raw = localStorage.getItem("token-foundry.birgeere.v1");
+      if (raw) {
+        const st = JSON.parse(raw);
+        if (st && st.view && Array.isArray(st.view.order) && st.view.order.length)
+          return { order: st.view.order.map(layoutTranslateId),
+                   density: st.view.density || "cozy", floats: {} };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function currentDensity() {
+    return document.body.classList.contains("density-mini") ? "mini"
+      : document.body.classList.contains("density-compact") ? "compact" : "cozy";
+  }
+  function currentFloats() {
+    const f = {};
+    cards().forEach(c => { if (c.classList.contains("floated")) f[c.id] = true; });
+    return f;
+  }
+  function writeSaved() {
+    const state = { order: cards().map(c => c.id),
+                    density: currentDensity(), floats: currentFloats(),
+                    savedAt: new Date().toISOString() };
+    try { localStorage.setItem(LAYOUT_KEY, layoutSerializeState(state)); }
+    catch (e) {}
+    return state;
+  }
+
+  /* ---------- the float ---------- */
+  let placeholder = null, floatedCard = null;
+  function cardLabel(card) {
+    const h = card.querySelector("h2, h3");
+    return h ? h.textContent.trim().slice(0, 44) : card.id;
+  }
+  function syncFloatBtns() {
+    document.querySelectorAll("button[data-float-btn]").forEach(b => {
+      const on = floatedCard && b.getAttribute("data-float-btn") === floatedCard.id;
+      b.classList.toggle("on", !!on);
+      b.textContent = on ? "📌 Dock" : "📌 Float";
+    });
+  }
+  function dock() {
+    if (!floatedCard) return;
+    floatedCard.classList.remove("floated");
+    if (placeholder && placeholder.parentNode) {
+      placeholder.parentNode.insertBefore(floatedCard, placeholder);
+      placeholder.remove();
+    }
+    placeholder = null; floatedCard = null;
+    syncFloatBtns();
+  }
+  function floatCard(card) {
+    if (floatedCard === card) { dock(); writeSaved(); return; }
+    dock();
+    placeholder = document.createElement("div");
+    placeholder.className = "floatPlaceholder";
+    placeholder.textContent = "📌 “" + cardLabel(card) +
+      "” is floating with your scroll — its 📌 Dock button puts it back.";
+    card.parentNode.insertBefore(placeholder, card);
+    card.classList.add("floated");
+    floatedCard = card;
+    syncFloatBtns();
+    writeSaved();
+  }
+  cards().forEach(card => {
+    const row = card.querySelector(":scope > .secBtns");
+    if (!row) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("data-float-btn", card.id);
+    b.setAttribute("aria-label", "Float this section so it follows your scroll");
+    b.textContent = "📌 Float";
+    b.addEventListener("click", () => floatCard(card));
+    row.appendChild(b);
+  });
+
+  /* ---------- the save bar ---------- */
+  const hint = document.createElement("span");
+  function flash(msg) { hint.textContent = msg; }
+  const bar = document.createElement("div");
+  bar.className = "layoutBar";
+  bar.id = "layoutBar";
+  bar.innerHTML = "<span class='layoutBarLabel'>🧱 My layout</span>" +
+    "<button type='button' id='layoutSaveBtn'>💾 Save my layout</button>" +
+    "<button type='button' id='layoutResetBtn'>↺ House layout</button>";
+  hint.className = "layoutBarHint";
+  hint.textContent = "Arrange the sections with their ⥂ ↑ ↓ ⥃ buttons, " +
+    "float one with 📌 so it follows your scroll, then save — your arrangement " +
+    "stays on this device, across updates.";
+  bar.appendChild(hint);
+  const vbar = document.getElementById("viewBar");
+  if (vbar && vbar.parentNode) vbar.parentNode.insertBefore(bar, vbar.nextSibling);
+  else if (main.firstChild) main.insertBefore(bar, main.firstChild);
+  document.getElementById("layoutSaveBtn").addEventListener("click", () => {
+    writeSaved();
+    flash("Layout saved ✓ — this page will open in your arrangement on this device.");
+  });
+  document.getElementById("layoutResetBtn").addEventListener("click", () => {
+    if (!window.confirm("Put every section back in the house order and unfloat? " +
+        "Your saved layout on this device is cleared.")) return;
+    try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
+    dock();
+    const order = layoutMergeOrder(cards().map(c => c.id), LAYOUT_DEFAULT_ORDER);
+    const byMap = {};
+    cards().forEach(c => { byMap[c.id] = c; });
+    for (const id of order) if (byMap[id]) main.insertBefore(byMap[id], anchor);
+    document.dispatchEvent(new CustomEvent("birg-view-change",
+      { detail: { order: LAYOUT_DEFAULT_ORDER.slice(), density: currentDensity() } }));
+    flash("House layout restored — the Foundry's own order, top to bottom.");
+  });
+
+  /* ---------- moves keep the record (the old buttons included) ---------- */
+  document.addEventListener("birg-view-change", () => { writeSaved(); });
+
+  /* ---------- restore: the saved arrangement, before the heavy scripts ---------- */
+  const saved = readSaved();
+  if (saved) {
+    if (saved.order && saved.order.length) {
+      const order = layoutMergeOrder(cards().map(c => c.id), saved.order);
+      const byMap = {};
+      cards().forEach(c => { byMap[c.id] = c; });
+      for (const id of order) if (byMap[id]) main.insertBefore(byMap[id], anchor);
+    }
+    if (saved.density && saved.density !== currentDensity()) {
+      const db = document.querySelector(
+        "#viewBar button[data-density='" + saved.density + "']");
+      if (db) db.click();
+    }
+    const fids = Object.keys(saved.floats || {});
+    if (fids.length) {
+      const c = byId(fids[0]);
+      if (c) floatCard(c);
+    }
+    writeSaved(); // the migrated / refreshed record, durable from here on
+  }
+
+  /* ---------- the model chooser ---------- */
+  const MODEL_PAGES = { "v1.5.7": "model-v1.5.7.html",
+                        "v1.5.8": "model-v1.5.8.html",
+                        "v1.5.9": "model-v1.5.9.html",
+                        "v1.5.10": "./" };
+  window.FOUNDRY_SWITCH_MODEL = function (v) {
+    const page = MODEL_PAGES[v];
+    if (!page) return false;
+    if (!window.confirm("Do you want to run model " + v + " now?\n\n" +
+        "The Foundry will reload into that model's own page — its engine, " +
+        "exactly as it shipped. Your key slot, your mirror book and your " +
+        "saved layout live on this device and ride along. You can switch " +
+        "back any time from that page's model chooser.")) return false;
+    window.location.href = page;
+    return true;
+  };
+  document.querySelectorAll("button[data-model-run]").forEach(b =>
+    b.addEventListener("click", () =>
+      window.FOUNDRY_SWITCH_MODEL(b.getAttribute("data-model-run"))));
+})();
+</script>
+
 <script type="module">
 /* ================================================================
    BIRGEERE 3D — the guide's body, inside the Foundry (v1.4.1).
