@@ -561,10 +561,19 @@
   .modelRun { width: auto; margin: 0; padding: 6px 13px; font-size: 13.5px; border-radius: 999px; }
   /* the two-views flip: the SAME button, spot and style as
      the HTML view carries (requirement 8, sharpened) */
-  #viewFlipBtn { position: fixed; top: 64px; right: 10px; z-index: 2000;
-    width: auto; margin: 0; padding: 9px 15px; border-radius: 999px;
-    font-size: 14px; font-weight: 800; letter-spacing: .2px;
+  /* the two-views flip: the SAME anchor, spot and style as
+     the PC view carries (requirement 8 sharpened; repaired
+     Dec 9, 2026 ~02:15 EST — a real href, its own brass,
+     parked below the banner at every width) */
+  #viewFlipBtn { position: fixed; top: 56px; right: 10px; z-index: 9999;
+    display: inline-block; width: auto; margin: 0; padding: 11px 18px;
+    border-radius: 999px; font-size: 15px; font-weight: 800;
+    letter-spacing: .2px; text-decoration: none; text-align: center;
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: var(--ink); border: 1.5px solid var(--brass-lo);
+    pointer-events: auto; touch-action: manipulation;
     box-shadow: 0 10px 26px rgba(0,0,0,.55); }
+  @media (max-width: 680px) { #viewFlipBtn { top: 84px; } }
 </style>
 </head>
 <body>
@@ -10572,7 +10581,7 @@ animate();
       window.FOUNDRY_SWITCH_MODEL(b.getAttribute("data-model-run"))));
 })();
 </script>
-<button id="viewFlipBtn" type="button" title="This Foundry has two views — the App view (advanced, this one) and the HTML view (learning). This button flips between them; your boxes, floats and key come with you.">⇄ Two views — flip to the HTML view</button>
+<a id="viewFlipBtn" href="./" title="This Foundry has two views — the App view (these phone app pages, this one) and the PC view (the big-screen HTML desk). This button flips between them; your boxes, floats and key come with you.">⇄ PC view</a>
 <script>
 "use strict";
 /* TWO-VIEWS FLIP + SHARED LAYOUT BRIDGE (injected by the v1.5.10

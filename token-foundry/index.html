@@ -781,10 +781,21 @@
     #birgCard #birgStage { height: 116px; min-height: 116px; }
     #birgCard #birgTv { display: none; }
   }
-  #viewFlipBtn { position: fixed; top: 64px; right: 10px; z-index: 2000;
-    width: auto; margin: 0; padding: 9px 15px; border-radius: 999px;
-    font-size: 14px; font-weight: 800; letter-spacing: .2px;
+  /* the two-views flip (repaired Dec 9, 2026 ~02:15 EST):
+     an ANCHOR with a real href — it navigates even if every
+     script on the page dies — in its own brass, big enough
+     to hit, parked BELOW the banner at every width (the
+     banner is 46px tall, 74px under 680px; the old top:64px
+     pill sat half under it on phones), above everything */
+  #viewFlipBtn { position: fixed; top: 56px; right: 10px; z-index: 9999;
+    display: inline-block; width: auto; margin: 0; padding: 11px 18px;
+    border-radius: 999px; font-size: 15px; font-weight: 800;
+    letter-spacing: .2px; text-decoration: none; text-align: center;
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: var(--ink); border: 1.5px solid var(--brass-lo);
+    pointer-events: auto; touch-action: manipulation;
     box-shadow: 0 10px 26px rgba(0,0,0,.55); }
+  @media (max-width: 680px) { #viewFlipBtn { top: 84px; } }
   #birgRecallBtn { position: fixed; left: 10px; bottom: 78px; z-index: 1085;
     width: auto; margin: 0; padding: 8px 13px; border-radius: 999px;
     font-size: 13px; font-weight: 700; box-shadow: 0 8px 22px rgba(0,0,0,.5); }
@@ -849,6 +860,87 @@
     max-height: 40vh; overflow-y: auto; }
   .suggestRow { padding: 7px 0; border-bottom: 1px dashed rgba(240,194,104,.2); font-size: 13.5px; }
   .suggestRow .sub { display: block; }
+</style>
+<style id="dashStyle">
+  /* ===== v1.5.10 REPAIR (Dec 9, 2026 ~02:15 EST): the fold
+     and the PC desk. A folded card shows only its title bar
+     (its section row); the floated TV escapes a folded radio
+     card (its id outranks the fold rule). On the phone the
+     layout bar compacts and the intro folds away behind its
+     📖 button. body.pc-dash (house order, >=900px) lays
+     main out as ONE screen: fixed height, no page scroll —
+     the wave dominant at the top-left, the desk board
+     beside it, depth / window / paper / log across the
+     middle row, the rest as title bars in the strips
+     below, every box present. A person who rearranges the
+     boxes leaves the desk (their order wins); the footer
+     strip and rivets rest while the desk is up — the build
+     line also lives in the nameplate. ===== */
+  .card .foldTitle { display: none; flex: 0 1 auto; min-width: 0;
+    margin-right: auto; font-weight: 800; font-size: 14.5px;
+    color: var(--brass-hi); letter-spacing: .3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.folded .foldTitle { display: inline; }
+  .card.folded > *:not(.secBtns) { display: none; }
+  #birgRadioBox.tvFloat { display: block; }
+  @media (max-width: 760px) {
+    .layoutBar { padding: 6px 8px; gap: 6px; margin-top: 8px; }
+    .layoutBar button { padding: 5px 10px; font-size: 13px; }
+    .layoutBar .layoutBarHint, .viewBar .viewBarHint { display: none; }
+    .viewBar { padding: 6px 8px; margin-top: 8px; }
+  }
+  @media (max-width: 899px) {
+    main > .intro { display: none; }
+    main > .intro.open { display: block; }
+  }
+  @media (min-width: 900px) {
+    body.pc-dash { overflow: hidden; }
+    body.pc-dash main { max-width: none; margin: 0 10px;
+      /* 140, not 126: the page carries a constant ~72px of
+         chrome tax under main (measured in Chromium at
+         1440x900 — at -126 the desk scrolled exactly 4px;
+         at -140 scrollY stays 0 and scrollHeight == the
+         viewport at every height tried) */
+      height: calc(100dvh - 140px); display: grid; gap: 8px;
+      grid-template-columns: 1.5fr 1.5fr 1.05fr 1.05fr;
+      grid-template-rows: auto auto minmax(0, 1.5fr) minmax(0, 0.9fr) auto auto auto;
+      padding: 10px 12px 12px; }
+    body.pc-dash.has-rail main { margin-right: min(362px, 37vw); }
+    body.pc-dash main > * { margin-top: 0; min-height: 0; }
+    body.pc-dash main > .machineTop { grid-column: 1 / -1; }
+    body.pc-dash .machineTop h1 { font-size: 22px; }
+    body.pc-dash .machineTop .gears { display: none; }
+    body.pc-dash main > .viewBar { grid-column: 1 / span 2; }
+    body.pc-dash main > .layoutBar { grid-column: 3 / span 2; }
+    body.pc-dash main > .card { overflow-y: auto; padding: 9px 11px; }
+    body.pc-dash #watchCard { grid-column: 1 / span 2; grid-row: 3; }
+    body.pc-dash #fdPanel { grid-column: 3 / span 2; grid-row: 3; }
+    body.pc-dash #depthCard { grid-column: 1; grid-row: 4; }
+    body.pc-dash #winCard { grid-column: 2; grid-row: 4; }
+    body.pc-dash #paperCard { grid-column: 3; grid-row: 4; }
+    body.pc-dash #logCard { grid-column: 4; grid-row: 4; }
+    body.pc-dash #statusCard { grid-column: 4; grid-row: 5; }
+    body.pc-dash #joinCard { grid-column: 1; grid-row: 5; }
+    body.pc-dash #plugCard { grid-column: 2; grid-row: 5; }
+    body.pc-dash #acctCard { grid-column: 3; grid-row: 5; }
+    body.pc-dash #modelCard { grid-column: 1; grid-row: 6; }
+    body.pc-dash #liveFireCard { grid-column: 2; grid-row: 6; }
+    body.pc-dash #radioCard { grid-column: 3; grid-row: 6; }
+    body.pc-dash #kaCard { grid-column: 4; grid-row: 6; }
+    body.pc-dash #linksCard { grid-column: 1; grid-row: 7; }
+    body.pc-dash #suggestCard { grid-column: 2; grid-row: 7; }
+    body.pc-dash #saveCard { grid-column: 3; grid-row: 7; }
+    body.pc-dash #tipCard { grid-column: 4; grid-row: 7; }
+    body.pc-dash main > p.sub, body.pc-dash main > .machineBase { display: none; }
+    body.pc-dash main > .intro { display: none; }
+    body.pc-dash main > .intro.open { display: block; position: fixed;
+      left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(680px, 94vw); max-height: 80vh; overflow-y: auto;
+      z-index: 1050; background: var(--panel);
+      border: 1.5px solid var(--brass-lo); border-radius: 12px;
+      padding: 18px; box-shadow: 0 22px 60px rgba(0,0,0,.7); }
+    body.pc-dash .card.folded { overflow: hidden; padding: 5px 11px; }
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -1494,7 +1586,7 @@
     <iframe id="msgFrame" title="Blob Messenger — the universal room" allow="camera; microphone; fullscreen; display-capture"></iframe>
   </div>
   <button id="birgRecallBtn" type="button">⚙️ Birgeere — bring him home</button>
-  <button id="viewFlipBtn" type="button" title="This Foundry has two views — the HTML view (learning) and the App view (advanced). This button flips between them; your boxes, floats and key come with you.">⇄ Two views — flip to the App view</button>
+  <a id="viewFlipBtn" href="model-v1.5.9.html" title="This Foundry has two views — the PC view (this page: the big-screen HTML desk) and the App view (the phone app pages). This button flips between them; your boxes, floats and key come with you.">⇄ App view</a>
 
 
 <script>
@@ -10737,14 +10829,54 @@ function layoutParseState(json) {
   if (s.floats && typeof s.floats === "object")
     for (const k of Object.keys(s.floats))
       if (s.floats[k] === true) floats[layoutTranslateId(k)] = true;
+  const folds = {};
+  if (s.folds && typeof s.folds === "object")
+    for (const k of Object.keys(s.folds))
+      if (typeof s.folds[k] === "boolean")
+        folds[layoutTranslateId(k)] = s.folds[k];
   return { order,
            density: ["cozy", "compact", "mini"].indexOf(s.density) >= 0
              ? s.density : "cozy",
-           floats };
+           floats, folds };
+}
+/* The fold (Dec 9, 2026 ~02:15 EST repair): every box can
+   fold to its title bar. The record's "folds" holds ONLY a
+   person's own explicit choices (true = folded, false =
+   open) — they always win. A box they never touched follows
+   the house set for the arrangement they are standing in:
+   the phone opens only the Watch and the desk board; the
+   PC desk opens the data cluster and stands the rest as
+   bars. The labels are the bars' titles (several boxes
+   carry no heading of their own). */
+const LAYOUT_FOLD_LABELS = { watchCard: "📺 The Watch — live BTC",
+  fdPanel: "🎰 The desk board — Signal, bank, levers",
+  depthCard: "🌊 Market depth — the live book",
+  statusCard: "Engine status", winCard: "The current window",
+  paperCard: "Paper bank", logCard: "Round log",
+  joinCard: "Join — Muse + Polymarket US",
+  plugCard: "🗝️ The Engine Room — your key, your switch",
+  acctCard: "👤 My account", modelCard: "🔀 Model chooser",
+  liveFireCard: "Live fire — how a real play works",
+  radioCard: "📻 Koda Kai Radio", kaCard: "🎵 Keep-alive music",
+  linksCard: "📺 Watch live elsewhere",
+  suggestCard: "📮 Blob Suggestion Box",
+  saveCard: "💾 Save code & save document", tipCard: "🫙 The tip jar" };
+const LAYOUT_FOLD_PHONE = ["depthCard", "statusCard", "winCard",
+  "paperCard", "logCard", "joinCard", "plugCard", "acctCard",
+  "modelCard", "liveFireCard", "radioCard", "kaCard", "linksCard",
+  "suggestCard", "saveCard", "tipCard"];
+const LAYOUT_FOLD_PC = ["statusCard", "joinCard", "plugCard",
+  "acctCard", "modelCard", "liveFireCard", "radioCard", "kaCard",
+  "linksCard", "suggestCard", "saveCard", "tipCard"];
+function layoutFoldFor(id, folds, wide) {
+  if (folds && Object.prototype.hasOwnProperty.call(folds, id))
+    return !!folds[id];
+  return (wide ? LAYOUT_FOLD_PC : LAYOUT_FOLD_PHONE).indexOf(id) >= 0;
 }
 function layoutSerializeState(state) {
   return JSON.stringify({ v: 1, order: state.order || [],
     density: state.density || "cozy", floats: state.floats || {},
+    folds: state.folds || {},
     savedAt: state.savedAt || null });
 }
 // === LAYOUT CORE END ===
@@ -10771,7 +10903,7 @@ function layoutSerializeState(state) {
         const st = JSON.parse(raw);
         if (st && st.view && Array.isArray(st.view.order) && st.view.order.length)
           return { order: st.view.order.map(layoutTranslateId),
-                   density: st.view.density || "cozy", floats: {} };
+                   density: st.view.density || "cozy", floats: {}, folds: {} };
       }
     } catch (e) {}
     return null;
@@ -10788,6 +10920,7 @@ function layoutSerializeState(state) {
   function writeSaved() {
     const state = { order: cards().map(c => c.id),
                     density: currentDensity(), floats: currentFloats(),
+                    folds: explicitFolds,
                     savedAt: new Date().toISOString() };
     try { localStorage.setItem(LAYOUT_KEY, layoutSerializeState(state)); }
     catch (e) {}
@@ -10843,6 +10976,7 @@ function layoutSerializeState(state) {
     floatHomes.delete(card.id);
     if (railEl && !railEl.children.length) railEl.classList.add("off");
     syncFloatBtns();
+    dashSync();
   }
   function dock() { /* every floated box goes home */
     for (const id of Array.from(floatHomes.keys())) {
@@ -10874,6 +11008,7 @@ function layoutSerializeState(state) {
     }
     syncFloatBtns();
     writeSaved();
+    dashSync();
   }
   cards().forEach(card => {
     const row = card.querySelector(":scope > .secBtns");
@@ -10893,6 +11028,86 @@ function layoutSerializeState(state) {
     if (c && c.parentNode === main) floatCard(c);
   };
 
+  /* ---------- the fold (Dec 9, 2026 ~02:15 EST repair) ----
+     David's phone proof: the page opened as a wall of open
+     boxes — "way congested, not clean at all" — because
+     nothing could fold. Now every box carries a fold button
+     in its section row and folds to its title bar; the
+     house sets (LAYOUT CORE) fold most boxes by default,
+     and a person's own choices ride the shared record and
+     always win. A box the guide or the stage borrows is
+     unfolded while borrowed and re-folds when it comes
+     home (the watcher below). */
+  let explicitFolds = {};
+  function isWide() {
+    return !!(window.matchMedia &&
+      window.matchMedia("(min-width: 900px)").matches);
+  }
+  function foldNow(card) {
+    return layoutFoldFor(card.id, explicitFolds, isWide());
+  }
+  function syncFoldBtns() {
+    document.querySelectorAll("button[data-fold-btn]").forEach(b => {
+      const card = byId(b.getAttribute("data-fold-btn"));
+      const on = !!(card && card.classList.contains("folded"));
+      b.textContent = on ? "▸ Open" : "▾ Fold";
+      b.classList.toggle("on", on);
+    });
+  }
+  function applyFolds() {
+    cards().forEach(card =>
+      card.classList.toggle("folded", foldNow(card)));
+    syncFoldBtns();
+  }
+  cards().forEach(card => {
+    const row = card.querySelector(":scope > .secBtns");
+    if (!row) return;
+    const t = document.createElement("span");
+    t.className = "foldTitle";
+    t.textContent = LAYOUT_FOLD_LABELS[card.id] || cardLabel(card);
+    row.insertBefore(t, row.firstChild);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("data-fold-btn", card.id);
+    b.setAttribute("aria-label", "Fold this section to its title bar, or open it");
+    b.textContent = "▾ Fold";
+    b.addEventListener("click", () => {
+      explicitFolds[card.id] = !card.classList.contains("folded");
+      applyFolds();
+      writeSaved();
+    });
+    row.appendChild(b);
+  });
+  /* borrowed boxes unfold; boxes coming home re-fold */
+  const foldWatch = new MutationObserver(() => {
+    document.querySelectorAll(
+      "#guideCenterSlot .card.folded, .stagePanel .card.folded")
+      .forEach(c => c.classList.remove("folded"));
+    for (const c of cards())
+      if (c.classList.contains("folded") !== foldNow(c)) { applyFolds(); break; }
+  });
+  foldWatch.observe(document.body, { childList: true, subtree: true });
+
+  /* ---------- the PC desk (Dec 9, 2026 ~02:17 EST) -------
+     David's correction: the wide arrangement is the PC
+     view — a one-screen desk in the Reaper's shape, the
+     wave AND everything around it, no scrolling wall.
+     When the boxes stand in the house order on a wide
+     screen, body.pc-dash lays main out as that desk (the
+     dashStyle grid). The moment a person rearranges the
+     boxes, their arrangement wins and the desk steps
+     back; ↺ House layout brings the desk back. */
+  function dashSync() {
+    const order = cards().map(c => c.id);
+    const house = order.length === LAYOUT_DEFAULT_ORDER.length &&
+      order.every((id, i) => id === LAYOUT_DEFAULT_ORDER[i]);
+    document.body.classList.toggle("pc-dash", house && isWide());
+    document.body.classList.toggle("has-rail",
+      !!(railEl && railEl.children.length));
+  }
+  document.addEventListener("birg-view-change", dashSync);
+  window.addEventListener("resize", () => { applyFolds(); dashSync(); });
+
   /* ---------- the save bar ---------- */
   const hint = document.createElement("span");
   function flash(msg) { hint.textContent = msg; }
@@ -10902,6 +11117,7 @@ function layoutSerializeState(state) {
   bar.innerHTML = "<span class='layoutBarLabel'>🧱 My layout</span>" +
     "<button type='button' id='layoutSaveBtn'>💾 Save my layout</button>" +
     "<button type='button' id='layoutHouseFloatBtn'>🏠 House float</button>" +
+    "<button type='button' id='introToggleBtn'>📖 About this machine</button>" +
     "<button type='button' id='layoutResetBtn'>↺ House layout</button>";
   hint.className = "layoutBarHint";
   hint.textContent = "Arrange the sections with their ⥂ ↑ ↓ ⥃ buttons, " +
@@ -10911,6 +11127,12 @@ function layoutSerializeState(state) {
   const vbar = document.getElementById("viewBar");
   if (vbar && vbar.parentNode) vbar.parentNode.insertBefore(bar, vbar.nextSibling);
   else if (main.firstChild) main.insertBefore(bar, main.firstChild);
+  const introEl = document.querySelector("main > .intro");
+  const introBtn = document.getElementById("introToggleBtn");
+  if (introBtn && introEl) introBtn.addEventListener("click", () => {
+    const open = introEl.classList.toggle("open");
+    introBtn.textContent = open ? "📖 Hide the intro" : "📖 About this machine";
+  });
   document.getElementById("layoutSaveBtn").addEventListener("click", () => {
     writeSaved();
     flash("Layout saved ✓ — this page will open in your arrangement on this device.");
@@ -10942,7 +11164,9 @@ function layoutSerializeState(state) {
     if (!window.confirm("Put every section back in the house order and unfloat? " +
         "Your saved layout on this device is cleared.")) return;
     try { localStorage.removeItem(LAYOUT_KEY); } catch (e) {}
+    explicitFolds = {};
     dock();
+    applyFolds();
     const order = layoutMergeOrder(cards().map(c => c.id), LAYOUT_DEFAULT_ORDER);
     const byMap = {};
     cards().forEach(c => { byMap[c.id] = c; });
@@ -10957,6 +11181,7 @@ function layoutSerializeState(state) {
 
   /* ---------- restore: the saved arrangement, before the heavy scripts ---------- */
   const saved = readSaved();
+  if (saved && saved.folds) explicitFolds = saved.folds;
   if (saved) {
     if (saved.order && saved.order.length) {
       const order = layoutMergeOrder(cards().map(c => c.id), saved.order);
@@ -10996,6 +11221,8 @@ function layoutSerializeState(state) {
   document.querySelectorAll("button[data-model-run]").forEach(b =>
     b.addEventListener("click", () =>
       window.FOUNDRY_SWITCH_MODEL(b.getAttribute("data-model-run"))));
+  applyFolds();
+  dashSync();
 })();
 </script>
 
@@ -11531,7 +11758,7 @@ animate();
     <button type="button" data-panel="engine">🗝️ Engine Room</button>
     <button type="button" data-panel="acct">👤 My account</button>
     <button type="button" data-panel="room">🎩 His room</button>
-    <button id="stageExit" type="button">✖ App view</button>
+    <button id="stageExit" type="button">✖ PC view</button>
   </nav>
   <div id="stagePanel-tickets" class="stagePanel off">
     <div class="stagePanelHead"><span>🎟️ TICKETS &amp; YOUR MIRROR BOOK</span><button type="button" data-close>✖</button></div>
@@ -12330,6 +12557,37 @@ const SUGGEST = (() => {
     if (window.FOUNDRY_FLOAT_SECTION) window.FOUNDRY_FLOAT_SECTION("radioCard");
   });
 
+  /* ---------- the video, on the first screen (Fix 3) -----
+     Dec 9, 2026 ~02:15 EST: wave 2 left the video as a
+     button inside the links card, deep in the stack —
+     David: "the video is not there." The layout bar — the
+     top of the page in BOTH arrangements — now carries a
+     plainly labeled 📺 Video button that floats the radio
+     card's OWN player over the page (the same tvFloat the
+     stage uses; the frame is the rotation's own YouTube
+     player, never a copy, and it escapes even a folded
+     radio card — see dashStyle). */
+  const tvMainBtn = document.createElement("button");
+  tvMainBtn.type = "button";
+  tvMainBtn.id = "tvBtnMain";
+  tvMainBtn.textContent = "📺 Video — the radio video";
+  const layoutBarEl = $id("layoutBar");
+  if (layoutBarEl && radioBox) {
+    const hintEl = layoutBarEl.querySelector(".layoutBarHint");
+    if (hintEl) layoutBarEl.insertBefore(tvMainBtn, hintEl);
+    else layoutBarEl.appendChild(tvMainBtn);
+    tvMainBtn.addEventListener("click", () => {
+      const on = !radioBox.classList.contains("tvFloat");
+      radioBox.classList.toggle("tvFloat", on);
+      tvMainBtn.textContent = on ? "📺 Hide the video"
+                                 : "📺 Video — the radio video";
+      if (tvBtn) tvBtn.textContent = on ? "📺 Hide the radio video"
+                                        : "📺 Show the radio video";
+      logEvent(on ? "radio video floated from the layout bar"
+                  : "radio video back in its card");
+    });
+  }
+
   /* ---------- the guide's center: the End button ---------- */
   const gcEnd = $id("guideCenterEnd");
   if (gcEnd) gcEnd.addEventListener("click", () => {
@@ -12346,15 +12604,22 @@ const SUGGEST = (() => {
      kept key all ride the shared origin store; the flip is
      an arrangement change, not a trip to a stranger. */
   const flipBtn = $id("viewFlipBtn");
-  if (flipBtn) flipBtn.addEventListener("click", () => {
+  if (flipBtn) {
+    /* the anchor carries a real href, so the flip lands
+       even with every script dead; the flip record only
+       refines WHICH App page (the last one visited) — the
+       href and the handler always name the same target */
     let app = "model-v1.5.9.html";
     try {
       const f = JSON.parse(localStorage.getItem("token-foundry.flip.v1") || "{}");
       if (f && f.appPage) app = f.appPage;
     } catch (e) {}
-    logEvent("flipping to the app view: " + app);
-    window.location.href = app;
-  });
+    flipBtn.href = app;
+    flipBtn.addEventListener("click", () => {
+      logEvent("flipping to the App view: " + app);
+      window.location.href = app;
+    });
+  }
 
   /* ---------- view + float changes join the trail --------- */
   document.addEventListener("birg-view-change", () => logEvent("view arrangement changed"));
