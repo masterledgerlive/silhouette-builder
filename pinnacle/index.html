@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinnacle — The Agentic Geography Map</title>
+<meta name="description" content="Places have agents too. Your agent and a place's agent talk before you arrive — under your rules, never theirs.">
+<style>
+:root{
+  --ink:#1d2433; --muted:#5b6577; --paper:#fffaf2; --card:#ffffff;
+  --sea:#0e7c86; --sea-dark:#0a5a62; --sun:#f2a541; --berry:#c94f6d;
+  --green:#2e933c; --line:#e8dfd2; --soft:#fdf1de; --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.55}
+a{color:var(--sea-dark)}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 70px}
+header.hero{background:linear-gradient(160deg,#0a5a62 0%,#0e7c86 55%,#14a3ad 100%);
+  color:#fff;padding:56px 18px 44px;text-align:center}
+.hero .pin{font-size:52px;line-height:1}
+.hero h1{font-size:clamp(38px,9vw,64px);margin:10px 0 4px;letter-spacing:.5px}
+.hero .tag{font-size:clamp(17px,4.4vw,22px);opacity:.96;max-width:620px;margin:0 auto}
+.hero .sub{opacity:.85;max-width:600px;margin:14px auto 0;font-size:15px}
+.hero .cta{display:inline-block;margin-top:22px;background:var(--sun);color:#3a2403;
+  font-weight:700;padding:13px 26px;border-radius:999px;text-decoration:none;font-size:16px}
+.hero .cta2{display:inline-block;margin:22px 0 0 8px;border:2px solid rgba(255,255,255,.75);
+  color:#fff;font-weight:600;padding:11px 22px;border-radius:999px;text-decoration:none;font-size:16px}
+nav.toc{position:sticky;top:0;background:rgba(255,250,242,.96);border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;gap:14px;overflow-x:auto;white-space:nowrap;font-size:14px;z-index:5}
+nav.toc a{text-decoration:none;font-weight:600}
+section{padding:34px 0 6px}
+h2{font-size:clamp(25px,6vw,34px);margin:0 0 6px;line-height:1.2}
+h3{font-size:19px;margin:20px 0 4px}
+.lede{font-size:17px;color:#333d4f}
+.muted{color:var(--muted)} .small{font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(90,70,30,.05)}
+.demo{border:2px solid var(--sea)}
+.demo .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sea)}
+button{font:inherit;font-weight:700;border-radius:999px;border:2px solid var(--sea);
+  background:#fff;color:var(--sea-dark);padding:10px 18px;cursor:pointer;margin:4px 4px 4px 0}
+button.primary{background:var(--sea);color:#fff}
+button.sun{background:var(--sun);border-color:var(--sun);color:#3a2403}
+button:active{transform:scale(.98)}
+button[disabled]{opacity:.45;cursor:default}
+.phone{background:#101623;color:#eef3f8;border-radius:26px;padding:18px;max-width:400px;margin:16px auto}
+.phone .place{font-weight:800;font-size:18px}
+.phone .pop{background:#1c2739;border-radius:16px;padding:14px;margin-top:12px;min-height:96px}
+.phone .price{font-size:30px;font-weight:800;color:#ffd98a}
+.log{background:#0d1320;color:#bfe3c8;border-radius:12px;padding:12px 14px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre-wrap;
+  min-height:70px;margin-top:12px}
+label.ctl{display:block;margin:14px 0 2px;font-weight:700;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--sea);height:34px}
+input[type=number]{font:inherit;width:110px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px}
+.val{font-weight:800;color:var(--sea-dark)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.stat{background:var(--soft);border-radius:14px;padding:14px;text-align:center}
+.stat .n{font-size:26px;font-weight:800;color:var(--sea-dark)}
+.stat .d{font-size:13px;color:var(--muted)}
+.verdict{font-size:17px;font-weight:800;border-radius:14px;padding:14px;margin-top:14px;background:#e9f6ec;color:#1d5c28}
+.verdict.wait{background:#fdf1de;color:#7a4a08}
+.packbar{display:flex;height:44px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);margin:12px 0 4px;background:#f4eee3}
+.packbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;min-width:0;overflow:hidden}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.check input{width:22px;height:22px;accent-color:var(--sea);flex:none;margin-top:2px}
+.pack{border:1.5px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.pack h4{margin:0 0 2px;font-size:17px}
+.pack .by{font-size:13px;color:var(--muted)}
+.pack ul{margin:8px 0;padding-left:18px;font-size:14.5px}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;
+  padding:3px 9px;border-radius:999px;background:#e6f3f4;color:var(--sea-dark);margin-right:5px}
+.badge.asserted{background:#fdf1de;color:#7a4a08}
+.badge.proven{background:#e9f6ec;color:#1d5c28}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rule{font-size:18px;font-weight:800;background:var(--soft);border-left:6px solid var(--sun);
+  border-radius:12px;padding:16px 18px;margin:16px 0}
+footer{padding:36px 18px;text-align:center;color:var(--muted);font-size:14px}
+.namevote{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.namevote button{border-color:var(--berry);color:var(--berry)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="pin">📍</div>
+  <h1>PINNACLE</h1>
+  <p class="tag">Places have agents too.</p>
+  <p class="sub">Your agent and a place's agent talk <em>before you arrive</em> — coffee quoted,
+  list matched, kitchen told — under <strong>your</strong> rules, never theirs.
+  And your household's needs get planned against geography, route, and price,
+  so the savings are real arithmetic, not luck.</p>
+  <a class="cta" href="#coffee">☕ See the coffee shop demo</a>
+  <a class="cta2" href="#whitepaper">Read the master plan</a>
+  <p class="sub small">Pinellas County first · Cleveland Street, Clearwater · All times ET</p>
+</header>
+
+<nav class="toc">
+  <a href="#ding">The Ding</a><a href="#coffee">Coffee Demo</a><a href="#provision">Provisioning</a>
+  <a href="#packs">Rule Packs</a><a href="#triggers">Community Triggers</a>
+  <a href="#business">For Businesses</a><a href="#privacy">Privacy</a>
+  <a href="#pinellas">Pinellas Pilot</a><a href="#roadmap">Roadmap</a><a href="#whitepaper">Whitepaper</a>
+</nav>
+
+<div class="wrap">
+
+<section id="ding">
+  <h2>The ding: useful truth rises off the map</h2>
+  <p class="lede">Every place may publish a <strong>ping</strong> — who it is, what it offers,
+  what its agent can do. When a place <em>you chose</em> comes near, its card pops up
+  geographically: today's claims with their confidence grades, your list already matched,
+  tonight's show, your held tickets.</p>
+  <div class="rule">The person chooses who their agent works with. Empty allowlist by default.
+  No place is on until you add it — and leaving is one tap and total.</div>
+  <div class="grid">
+    <div class="card"><h3>🚶 Walking past = nothing</h3>
+      <p>Geofence math runs <strong>on your phone</strong>. No network contact, no session,
+      no log. A place you didn't choose — or chose but muted — hears silence.</p></div>
+    <div class="card"><h3>🏷️ Claims carry grades</h3>
+      <p><span class="badge asserted">ASSERTED</span><span class="badge">CORROBORATED</span><span class="badge proven">PROVEN</span></p>
+      <p>Stock, wait, allergen practice — rendered with tier and age. Stale claims decay.
+      A claim contradicted by a real receipt degrades, visibly. Trust is the interface.</p></div>
+    <div class="card"><h3>🛒 The grocery pop</h3>
+      <p>Enter your grocery's fence and the store pops up: your list matched against what's
+      actually there, aisle route re-planned around stock-outs, household allergy conflicts
+      flagged <em>before</em> pickup — checked locally, nothing disclosed to the store.</p></div>
+    <div class="card"><h3>🎭 The theatre pop</h3>
+      <p>Walking the block on show night pops tonight's show, doors time, and your held
+      tickets. Information only — not every pin is trying to sell you something.</p></div>
+  </div>
+</section>
+
+<section id="coffee">
+  <h2>☕ The plain coffee shop, in action</h2>
+  <p class="lede">No chain app, no loyalty card, no account. Just a coffee shop with a ping,
+  and a person who chose it and wrote one rule in their own words:
+  <em>“Weekday mornings: prepare my usual and quote me.”</em>
+  Try it — this runs the exact logic of our passing simulation (6/6).</p>
+
+  <div class="card demo">
+    <div class="kicker">Interactive demo · Proof A</div>
+    <div class="phone">
+      <div class="place">☕ Corner Coffee <span class="small" style="opacity:.7">· on your allowlist</span></div>
+      <div class="pop" id="coffeePop">
+        <div class="small" style="opacity:.8">Your agent is quiet. The shop knows nothing.</div>
+        <div style="margin-top:8px">Walk past, or step in — your move.</div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <button onclick="coffeeWalk()">🚶 Walk past</button>
+      <button class="primary" onclick="coffeeApproach()">📍 Step in — open session</button>
+      <button class="sun" id="coffeePay" onclick="coffeeConfirm()" disabled>👆 Tap to pay the quote</button>
+      <button onclick="coffeeMisquote()">🧾 Try a mis-quoted till</button>
+      <button onclick="coffeeReset()">↺ Reset</button>
+    </div>
+    <div class="log" id="coffeeLog">sessions: 0 · charges: [] · the shop has heard nothing</div>
+    <p class="small muted">Two-key money: proximity may <em>prepare and quote</em> — only your fresh
+    tap pays, and it pays the <strong>confirmed quote exactly</strong>. A till that disagrees
+    fails closed. No tap = prepared, never paid. The receipt is dual-signed and hash-anchored,
+    so “I was charged the quote” is a record, not a hope.</p>
+  </div>
+</section>
+
+<section id="provision">
+  <h2>🧮 Provisioning: past the ding</h2>
+  <p class="lede">A ding tells you you're near a place. Provisioning answers the harder question:
+  <strong>what should this household buy, how much, where, and when — so the savings are real?</strong>
+  Move the sliders. The arithmetic is shown, not asserted. Prices are illustrative examples —
+  in life, they come from places' graded claims and your own usage history.</p>
+
+  <div class="card demo">
+    <div class="kicker">Demo · Consumption math — the butter pattern</div>
+    <h3>🧈 BOGO butter: how much is actually a deal?</h3>
+    <label class="ctl">Your household uses <span class="val" id="butterUseVal">2 sticks/week</span></label>
+    <input type="range" id="butterUse" min="0.5" max="6" step="0.5" value="2" oninput="butter()">
+    <label class="ctl">Regular price per 4-stick pack: $<input type="number" id="butterPrice" value="4.99" step="0.01" min="0" oninput="butter()"></label>
+    <label class="ctl">BOGO pairs you buy (pay for one, get one): <span class="val" id="butterPairsVal">6 pairs</span></label>
+    <input type="range" id="butterPairs" min="1" max="16" step="1" value="6" oninput="butter()">
+    <div class="grid" style="margin-top:14px">
+      <div class="stat"><div class="n" id="butterYear">104</div><div class="d">sticks your household uses per year</div></div>
+      <div class="stat"><div class="n" id="butterSupply">24 wks</div><div class="d">supply this purchase covers</div></div>
+      <div class="stat"><div class="n" id="butterCost">$29.94</div><div class="d">you pay at the till</div></div>
+      <div class="stat"><div class="n" id="butterSave">$29.94</div><div class="d">saved vs regular price</div></div>
+    </div>
+    <div class="verdict" id="butterVerdict"></div>
+    <p class="small muted">The agent knows your usage rate from your own history — two months
+    helps, more is better — so it can also say the other half: <em>don't buy more, it would
+    outlast your freezer.</em> Same shape for coffee, detergent, filters, pet food: every staple.</p>
+  </div>
+
+  <div class="card demo">
+    <div class="kicker">Demo · Route-aware pickup — the filter pattern</div>
+    <h3>🔩 The 5-pack is cheaper. But it's out of the way.</h3>
+    <p>Filters: <strong>$18.97 each</strong> nearby, or a <strong>5-pack for $59.97</strong>
+    at the big store across town. Gross saving on five: <strong>$34.88</strong>.
+    Net depends on the detour — and on <em>when</em> you're reminded.</p>
+    <label class="ctl">Detour to get there: <span class="val" id="filterMilesVal">6 miles</span></label>
+    <input type="range" id="filterMiles" min="0" max="30" step="1" value="6" oninput="filters()">
+    <label class="ctl">Your car: <input type="number" id="filterMpg" value="28" min="5" oninput="filters()"> mpg ·
+    gas $<input type="number" id="filterGas" value="3.19" step="0.01" min="0" oninput="filters()">/gal</label>
+    <div class="grid" style="margin-top:14px">
+      <div class="stat"><div class="n" id="filterFuel">$0.68</div><div class="d">detour fuel cost</div></div>
+      <div class="stat"><div class="n" id="filterTime">12 min</div><div class="d">detour time at 30 mph</div></div>
+      <div class="stat"><div class="n" id="filterNet">$34.20</div><div class="d">net saving after the detour</div></div>
+      <div class="stat"><div class="n" id="filterPer">$11.99</div><div class="d">per filter in the 5-pack</div></div>
+    </div>
+    <div class="verdict" id="filterVerdict"></div>
+    <p class="small muted">Pinnacle's rule: ding only when you're already routed near the cheaper
+    place — detour ≈ 0, saving ≈ full — or show detour-vs-saving and let you decide.
+    A reminder at home on Tuesday is noise. The same reminder as you pass the exit is money.</p>
+  </div>
+
+  <div class="card demo">
+    <div class="kicker">Demo · Capacity-aware stock-up — the freezer pattern</div>
+    <h3>🧊 The freezer is on sale. Does the math pack?</h3>
+    <label class="ctl">Freezer size: <span class="val" id="freezerSizeVal">14.2 cu ft</span> ·
+    price $<input type="number" id="freezerPrice" value="549" min="0" oninput="freezer()"></label>
+    <input type="range" id="freezerSize" min="5" max="21" step="0.1" value="14.2" oninput="freezer()">
+    <p style="margin:8px 0 0"><strong>Stock-up list</strong> <span class="muted small">(volumes + per-cycle savings, illustrative)</span></p>
+    <div id="freezerItems"></div>
+    <div class="packbar" id="freezerBar"></div>
+    <div class="grid">
+      <div class="stat"><div class="n" id="freezerFill">0%</div><div class="d">of the box packed</div></div>
+      <div class="stat"><div class="n" id="freezerSave">$0</div><div class="d">saved per stock cycle</div></div>
+      <div class="stat"><div class="n" id="freezerPayback">—</div><div class="d">stock cycles to repay the freezer</div></div>
+      <div class="stat"><div class="n" id="freezerRoom">—</div><div class="d">room left for the everyday</div></div>
+    </div>
+    <div class="verdict" id="freezerVerdict"></div>
+    <p class="small muted">Cubic feet known, pack shown, savings in numbers you can check —
+    including the unglamorous ones — <em>before</em> anyone buys anything. The savings speak.</p>
+  </div>
+</section>
+
+<section id="packs">
+  <h2>🎒 Rule packs &amp; connections</h2>
+  <p class="lede">Nobody should have to author a rule from a blank page. <strong>Rule packs</strong>
+  are preselected bundles people share — like our grocery BOGO packages — adoptable with one tap.
+  <strong>Connections</strong> are how you get dinged: follow a place, a pack, or a person's
+  public pack. Following makes a ding <em>possible</em>; only your allowlist and your rules
+  make it <em>happen</em>.</p>
+  <div class="rule">Packs are people sharing rules with people. A place can never author,
+  inject, or sponsor a rule — adopting copies the rules into <em>your</em> agent, under
+  <em>your</em> ownership. Edit them, mute them, delete them.</div>
+
+  <div class="grid" id="packGrid"></div>
+
+  <div class="card">
+    <h3>🔔 Your ding rules <span class="muted small">(live — adopt a pack above and watch)</span></h3>
+    <div id="myRules"><p class="muted">No packs adopted yet. Your agent is silent — exactly as it should be by default.</p></div>
+  </div>
+</section>
+
+<section id="triggers">
+  <h2>✨ Community triggers — the scripts we share</h2>
+  <p class="lede">Under every pack sits a library of small shared <strong>triggers</strong>:
+  plain-language IF → THEN scripts the community authors, forks, and improves —
+  <em>“IF butter is BOGO and my supply is under 8 weeks THEN ding me with the buy quantity.”</em>
+  Authorship and provenance travel with every trigger: who wrote it, who forked it,
+  what changed. Adopt one and it becomes <em>yours</em>.</p>
+  <div class="grid">
+    <div class="card"><h3>🛡️ Safe by construction</h3>
+      <p>Triggers are <strong>data, evaluated on your device</strong> under your rules —
+      never code a place can run, never instructions your agent obeys from a stranger.
+      Shared scripts pass AEGIS intake screening before they can be adopted, and a trigger
+      can only ever <em>suggest a ding</em>. Money still needs your tap.</p></div>
+    <div class="card"><h3>🌱 Fork, don't fight</h3>
+      <p>Don't like a threshold? Fork it. Your version, your name on it, provenance intact.
+      The library grows the way recipes do — by households adapting what worked.</p></div>
+  </div>
+  <div class="card" style="text-align:center">
+    <h3>🎉 What do we call them?</h3>
+    <p>“Triggers” and “scripts” are working words. The community names this one.
+    Tap a candidate — or bring a better one. David picks with the community.</p>
+    <div class="namevote" style="justify-content:center">
+      <button onclick="nameVote(this)">Dings</button>
+      <button onclick="nameVote(this)">Pings &amp; Things</button>
+      <button onclick="nameVote(this)">Tripwires</button>
+      <button onclick="nameVote(this)">Little Lanterns</button>
+      <button onclick="nameVote(this)">Recipes</button>
+      <button onclick="nameVote(this)">Sparks</button>
+    </div>
+    <p class="small muted" id="nameVoteOut">No name chosen yet — that's the fun part.</p>
+  </div>
+</section>
+
+<section id="business">
+  <h2>🏪 For businesses: publish capabilities, never rules</h2>
+  <p class="lede">Joining Pinnacle is deliberately small. You publish a ping. That is the whole job —
+  and a small shop with a good ping is as discoverable and as bookable as a chain with an app team.</p>
+  <div class="grid">
+    <div class="card"><h3>✅ What you publish</h3>
+      <ul>
+        <li>Identity + location + your agent's endpoint</li>
+        <li>Capabilities: <code>quote:usual</code>, <code>prepare:on-confirm</code>,
+            <code>list-match</code>, <code>kitchen-instruction</code></li>
+        <li>Graded claims — open, stock, wait — with freshness timers</li>
+        <li>Firm quotes when a person opens a session</li>
+      </ul></div>
+    <div class="card"><h3>🚫 What you never do</h3>
+      <ul>
+        <li>Author or sponsor a user's rules or rule packs</li>
+        <li>Track approaches or build movement profiles</li>
+        <li>Store allergy or health attributes</li>
+        <li>Self-certify allergen safety</li>
+        <li>Pay for placement, ranking, or claim tiers</li>
+      </ul></div>
+  </div>
+  <p>What you get is <strong>arrival quality</strong>: orders quoted before the counter, kitchens
+  told before the table, lists matched before the aisle — and customers whose agents
+  <em>chose</em> you, which is a stronger signal than any ad click, because the person
+  had to say yes first. Onboarding help sells setup labour only — never placement.</p>
+</section>
+
+<section id="privacy">
+  <h2>🔐 Privacy is the architecture, not a policy page</h2>
+  <table>
+    <tr><th>Promise</th><th>How it's kept</th></tr>
+    <tr><td><strong>Silent approach</strong></td><td>Geofence math on your phone. No contact with a place until your agent opens a session. Walking past is invisible.</td></tr>
+    <tr><td><strong>No broker, no logs</strong></td><td>Discovery is pull from plural indexes. No negotiation middleman, no approach log to breach or sell.</td></tr>
+    <tr><td><strong>Allergy = instruction, not record</strong></td><td>Travels inside one order to the kitchen, single-use, expires with the visit. Never a stored customer attribute.</td></tr>
+    <tr><td><strong>Two-key money</strong></td><td>Proximity prepares and quotes; your fresh tap pays the confirmed quote exactly. A differing till fails closed.</td></tr>
+    <tr><td><strong>Graded truth</strong></td><td>Claims show tier + age and decay. Contradictions degrade the claimant. Allergen claims capped at ASSERTED without process evidence.</td></tr>
+    <tr><td><strong>Kids silent by default</strong></td><td>Minor agents: no commerce, no marketing, only parent-authored rules for individually allowlisted places.</td></tr>
+    <tr><td><strong>Places offer; people author</strong></td><td>There is no protocol message by which a place transmits a rule. Not a setting — the message type does not exist.</td></tr>
+  </table>
+  <p class="small muted">Red lines — any one forces a full re-review toward rejection:
+  a central broker · approach logging · place-authored rules (including sponsored packs) ·
+  self-certified allergen claims.</p>
+</section>
+
+<section id="pinellas">
+  <h2>🌴 Pinellas first: Cleveland Street, Clearwater</h2>
+  <p class="lede">One walkable, mostly independent main street. Three proofs. Every condition
+  baked in from the start — a friendly test street is exactly where unsafe defaults get born,
+  so we don't.</p>
+  <table>
+    <tr><th>Proof</th><th>Place</th><th>What it proves</th><th>Status</th></tr>
+    <tr><td>☕ A — Coffee</td><td>Nourish &amp; Nosh, 601 Cleveland St</td>
+        <td>Walk-pasts silent, quote exact, mis-quote refused</td>
+        <td><span class="badge proven">SIM 6/6 PASS</span></td></tr>
+    <tr><td>🛒 B — Grocery pop</td><td>Nature's Food Patch, 1225 Cleveland St</td>
+        <td>List matched locally, allergy conflict flagged, zero health data leaves the phone</td>
+        <td><span class="badge asserted">SPECIFIED</span></td></tr>
+    <tr><td>🍽️ C — Allergy</td><td>Clear Sky on Cleveland, 418 Cleveland St</td>
+        <td>Instruction on the fired ticket, absent from any profile after, token dead on reuse</td>
+        <td><span class="badge asserted">SPECIFIED</span></td></tr>
+    <tr><td>🎭 Event pin</td><td>Capitol Theatre, 405 Cleveland St</td>
+        <td>Showtime pop, no payment-first design</td>
+        <td><span class="badge asserted">SPECIFIED</span></td></tr>
+  </table>
+  <p>Graded honestly: Proof A passes in simulation today. No business has been onboarded yet —
+  the first outreach, to Nourish &amp; Nosh, went out December 10, 2026 (ET), and each business's
+  yes is its own decision. Build order: publish the open spec → map surface → simulated places
+  pass all three proofs → phone proof walking the street → then onboarding conversations.</p>
+</section>
+
+<section id="roadmap">
+  <h2>🗺️ The master plan</h2>
+  <table>
+    <tr><th>Phase</th><th>What happens</th></tr>
+    <tr><td><strong>0 — Spec &amp; sims</strong> (now)</td><td>Open spec v0.1 ready; coffee sim green; this site + whitepaper published Dec 10, 2026 (ET).</td></tr>
+    <tr><td><strong>1 — Cleveland Street</strong></td><td>Three proofs on one street; phone proof; first independent businesses onboarded by their own yes.</td></tr>
+    <tr><td><strong>2 — Provisioning + packs</strong></td><td>Butter/filter/freezer math on real household data; first shared rule packs; connections live.</td></tr>
+    <tr><td><strong>3 — Pinellas widening</strong></td><td>More streets; onboarding as the fill-in engine; claim corroboration from real receipts.</td></tr>
+    <tr><td><strong>4 — Hubs</strong></td><td>Farm-to-table hubs, EV/vertiport arrival choreography, clinics, co-ops, family pops.</td></tr>
+  </table>
+</section>
+
+<section id="whitepaper">
+  <h2>📜 The whitepaper</h2>
+  <p class="lede">The full master plan — protocol, provisioning layer, rule packs &amp; community
+  triggers, consent architecture, the honest business model (no invented revenue), the Pinellas
+  pilot, risks stated plainly, and every claim graded.</p>
+  <div class="card" style="text-align:center">
+    <p style="font-size:19px;margin:6px 0"><strong>PINNACLE — Master Plan &amp; Whitepaper v0.1</strong></p>
+    <p class="muted">David Jeffords · Clearwater / Largo, Florida · December 10, 2026 (ET)</p>
+    <p><a href="whitepaper.html"><button class="primary">📖 Read the whitepaper</button></a>
+       <a href="../SPEC-v0.1.md"><button>Protocol spec v0.1</button></a></p>
+    <p class="small muted">Open protocol: anyone may implement it, run an index, or build a
+    personal agent against it — no one's approval needed. That openness costs us control.
+    That's precisely why it works.</p>
+  </div>
+</section>
+
+</div>
+<footer>
+  📍 Pinnacle — places have agents too · Pinellas County, Florida · Times ET<br>
+  <span class="small">Draft staged for David's approval — not yet published to highscores.live.</span>
+</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(2);
+
+/* ---------- Coffee demo: mirrors sim/proof_a_coffee_sim.py ---------- */
+let coffee={sessions:0,charges:[],quoted:null,walks:0};
+function coffeeLog(extra){
+  $("coffeeLog").textContent=
+    "sessions: "+coffee.sessions+" · charges: ["+coffee.charges.map(money).join(", ")+"]"+
+    " · walk-pasts: "+coffee.walks+(extra?"\n"+extra:"");
+}
+function coffeeWalk(){
+  coffee.walks++;
+  $("coffeePop").innerHTML='<div class="small" style="opacity:.8">🚶 You walked past Corner Coffee.</div>'+
+    '<div style="margin-top:8px">Nothing fired. No session, no charge, no log. '+
+    'The shop never knew — geofence math stayed on your phone.</div>';
+  coffeeLog("walk-past #"+coffee.walks+": zero sessions opened, zero charges (silent approach)");
+}
+function coffeeApproach(){
+  coffee.sessions++; coffee.quoted=5.50;
+  $("coffeePop").innerHTML='<div class="small" style="opacity:.8">📍 Corner Coffee · your rule matched: “weekday mornings, my usual”</div>'+
+    '<div style="margin-top:8px">Your usual latte, ready in 4 min</div>'+
+    '<div class="price">$5.50</div><div class="small" style="opacity:.8">Firm quote. Nothing is paid until you tap.</div>';
+  $("coffeePay").disabled=false;
+  coffeeLog("session opened by YOUR agent · OFFER: usual latte $5.50, ready 4 min · awaiting your tap (two-key money)");
+}
+function coffeeConfirm(){
+  if(coffee.quoted===null)return;
+  coffee.charges.push(coffee.quoted);
+  $("coffeePop").innerHTML='<div class="small" style="opacity:.8">✅ Paid exactly the quote</div>'+
+    '<div class="price">$5.50</div><div>Brewing now — ready when you reach the counter.</div>'+
+    '<div class="small" style="opacity:.8;margin-top:6px">Receipt dual-signed + hash-anchored: '+
+    'a record, not a hope.</div>';
+  $("coffeePay").disabled=true; coffee.quoted=null;
+  coffeeLog("CONFIRM by fresh human tap · charged $5.50 = quote exactly · RECEIPT dual-signed, hash-anchored");
+}
+function coffeeMisquote(){
+  coffee.sessions++;
+  $("coffeePop").innerHTML='<div class="small" style="opacity:.8">🧾 The till tried $6.25 against a $5.50 quote.</div>'+
+    '<div style="margin-top:8px;font-weight:800;color:#ffb3c1">REFUSED.</div>'+
+    '<div>Your agent pays the confirmed quote only. A differing charge fails closed — '+
+    'no charge was made.</div>';
+  $("coffeePay").disabled=true; coffee.quoted=null;
+  coffeeLog("mis-quote refused: till $6.25 != quote $5.50 · charges unchanged");
+}
+function coffeeReset(){
+  coffee={sessions:0,charges:[],quoted:null,walks:0};
+  $("coffeePay").disabled=true;
+  $("coffeePop").innerHTML='<div class="small" style="opacity:.8">Your agent is quiet. The shop knows nothing.</div>'+
+    '<div style="margin-top:8px">Walk past, or step in — your move.</div>';
+  coffeeLog();
+}
+
+/* ---------- Butter ---------- */
+function butter(){
+  const use=parseFloat($("butterUse").value), price=parseFloat($("butterPrice").value)||0,
+        pairs=parseInt($("butterPairs").value,10);
+  $("butterUseVal").textContent=use+" sticks/week";
+  $("butterPairsVal").textContent=pairs+(pairs===1?" pair":" pairs");
+  const yearSticks=Math.round(use*52), packs=pairs*2, sticks=packs*4,
+        weeks=sticks/use, months=weeks*12/52, cost=pairs*price, save=pairs*price;
+  $("butterYear").textContent=yearSticks;
+  $("butterSupply").textContent=Math.round(weeks)+" wks";
+  $("butterCost").textContent=money(cost);
+  $("butterSave").textContent=money(save);
+  const v=$("butterVerdict");
+  if(weeks>52){v.className="verdict wait";
+    v.textContent="⚠️ That's over a year of butter ("+Math.round(weeks)+" weeks). Even free, "+
+      "it outlasts shelf life and freezer room — buy fewer pairs.";}
+  else{v.className="verdict";
+    v.textContent="✅ Buy "+pairs+" BOGO "+(pairs===1?"pair":"pairs")+" = "+packs+" packs ("+sticks+
+      " sticks) ≈ "+months.toFixed(1)+" months of supply. You pay "+money(cost)+
+      ", save "+money(save)+" — "+money(cost/sticks)+" per stick.";}
+}
+
+/* ---------- Filters ---------- */
+function filters(){
+  const miles=parseFloat($("filterMiles").value), mpg=parseFloat($("filterMpg").value)||28,
+        gas=parseFloat($("filterGas").value)||0;
+  $("filterMilesVal").textContent=miles+(miles===1?" mile":" miles");
+  const gross=5*18.97-59.97, fuel=miles/mpg*gas, mins=Math.round(miles/30*60), net=gross-fuel;
+  $("filterFuel").textContent=money(fuel);
+  $("filterTime").textContent=mins+" min";
+  $("filterNet").textContent=money(net);
+  $("filterPer").textContent=money(59.97/5);
+  const v=$("filterVerdict");
+  if(miles===0){v.className="verdict";
+    v.textContent="🔔 You're already routed past it — detour zero. Ding! Full "+money(gross)+
+      " saving, five filters at "+money(59.97/5)+" instead of $18.97.";}
+  else if(net>15){v.className="verdict";
+    v.textContent="✅ Worth it even as a detour: "+money(net)+" net after fuel, "+mins+
+      " minutes. Better still: the agent holds the ding until your route passes near.";}
+  else if(net>0){v.className="verdict wait";
+    v.textContent="⏳ Marginal: "+money(net)+" net for "+mins+" minutes of detour. "+
+      "The agent waits and dings you when you're routed that way anyway.";}
+  else{v.className="verdict wait";
+    v.textContent="🚫 The detour eats the deal ("+money(net)+" net). Buy singles nearby, "+
+      "or wait for a route that passes the big store.";}
+}
+
+/* ---------- Freezer ---------- */
+const FREEZER_ITEMS=[
+  {name:"🧈 Butter, 12 BOGO packs",vol:0.6,save:29.94,color:"#f2a541",on:true},
+  {name:"🥦 Frozen veg, 20 bags",vol:1.4,save:18.00,color:"#2e933c",on:true},
+  {name:"🍞 Bread, 12 loaves",vol:1.8,save:14.40,color:"#c98a4b",on:true},
+  {name:"🫐 Berries, 16 bags",vol:1.2,save:20.00,color:"#7b5ea7",on:true},
+  {name:"🍲 Batch meals, 24 portions",vol:2.4,save:36.00,color:"#c94f6d",on:true},
+  {name:"🧀 Cheese blocks, 8",vol:0.8,save:16.00,color:"#e0b73c",on:false},
+  {name:"🍦 Ice cream, 6 tubs",vol:1.5,save:12.00,color:"#14a3ad",on:false}
+];
+function freezerBuild(){
+  $("freezerItems").innerHTML=FREEZER_ITEMS.map((it,i)=>
+    '<label class="check"><input type="checkbox" '+(it.on?"checked":"")+
+    ' onchange="FREEZER_ITEMS['+i+'].on=this.checked;freezer()">'+
+    '<span><strong>'+it.name+'</strong> <span class="muted small">'+it.vol.toFixed(1)+
+    ' cu ft · saves '+money(it.save)+'/cycle</span></span></label>').join("");
+}
+function freezer(){
+  const size=parseFloat($("freezerSize").value), price=parseFloat($("freezerPrice").value)||0;
+  $("freezerSizeVal").textContent=size.toFixed(1)+" cu ft";
+  const sel=FREEZER_ITEMS.filter(i=>i.on);
+  const vol=sel.reduce((s,i)=>s+i.vol,0), save=sel.reduce((s,i)=>s+i.save,0);
+  const fill=size>0?vol/size*100:0;
+  $("freezerBar").innerHTML=sel.map(i=>
+    '<div style="background:'+i.color+';width:'+(size>0?i.vol/size*100:0)+'%">'+
+    (i.vol/size>0.07?i.vol.toFixed(1):"")+'</div>').join("");
+  $("freezerFill").textContent=Math.round(fill)+"%";
+  $("freezerSave").textContent=money(save);
+  $("freezerPayback").textContent=save>0?(price/save).toFixed(1):"—";
+  $("freezerRoom").textContent=Math.max(0,size-vol).toFixed(1)+" cu ft";
+  const v=$("freezerVerdict");
+  if(vol>size){v.className="verdict wait";
+    v.textContent="⚠️ Overpacked: "+vol.toFixed(1)+" cu ft of stock in a "+size.toFixed(1)+
+      " cu ft box. Drop an item or size up — the pack has to actually pack.";}
+  else if(save===0){v.className="verdict wait";
+    v.textContent="Pick some stock-ups — an empty freezer saves nothing.";}
+  else{v.className="verdict";
+    v.textContent="✅ "+vol.toFixed(1)+" of "+size.toFixed(1)+" cu ft packed ("+Math.round(fill)+
+      "%), saving "+money(save)+" per stock cycle. At that rate the "+money(price)+
+      " freezer repays itself in "+(price/save).toFixed(1)+" cycles — then it's pure headroom.";}
+}
+
+/* ---------- Rule packs & connections ---------- */
+const PACKS=[
+  {id:"bogo",icon:"🧈",name:"BOGO Stock-Up Pack",by:"the house grocery desk",
+   rules:["IF a staple is BOGO and my supply is under 8 weeks THEN ding me with the buy quantity",
+          "Never suggest more than my freezer/fridge capacity holds"]},
+  {id:"route",icon:"🧭",name:"Route Pickup Pack",by:"a Largo household",
+   rules:["IF the cheaper source is on my route THEN ding me as I pass",
+          "IF it's a detour THEN show detour-vs-saving, don't ding"]},
+  {id:"allergy",icon:"🍽️",name:"Allergy-Safe Dining Pack",by:"a Clearwater family",
+   rules:["Send my allergy as a kitchen instruction inside the order — never stored",
+          "Warn me when a place's allergen claim is only ASSERTED"]},
+  {id:"coffee",icon:"☕",name:"Coffee Usual Pack",by:"the Cleveland St walkers",
+   rules:["Weekday mornings at my chosen coffee place: prepare my usual and quote me",
+          "Walk-pasts stay silent; only my tap pays"]},
+  {id:"freezer",icon:"🧊",name:"Freezer Capacity Pack",by:"a stock-up household",
+   rules:["Bound every stock-up suggestion by my real cubic feet",
+          "Show the pack and the payback before I buy"]},
+  {id:"market",icon:"🧺",name:"Market Day Pack",by:"the Saturday market crew",
+   rules:["IF it's market day near me THEN pop the stalls matching my list"]}
+];
+let adopted={};
+function packsBuild(){
+  $("packGrid").innerHTML=PACKS.map(p=>
+    '<div class="pack"><h4>'+p.icon+" "+p.name+'</h4><div class="by">shared by '+p.by+'</div>'+
+    "<ul>"+p.rules.map(r=>"<li>"+r+"</li>").join("")+"</ul>"+
+    '<button id="adopt-'+p.id+'" onclick="adoptPack(\''+p.id+'\')">'+
+    (adopted[p.id]?"✓ Adopted — tap to remove":"Adopt this pack")+"</button> "+
+    '<button onclick="followPack(this)">Follow for updates</button></div>').join("");
+}
+function adoptPack(id){
+  adopted[id]=!adopted[id]; packsBuild();
+  const mine=PACKS.filter(p=>adopted[p.id]);
+  $("myRules").innerHTML=mine.length===0
+    ?'<p class="muted">No packs adopted yet. Your agent is silent — exactly as it should be by default.</p>'
+    :mine.map(p=>"<p style='margin:8px 0'><strong>"+p.icon+" "+p.name+"</strong> "+
+        '<span class="badge proven">YOURS NOW</span><br>'+
+        p.rules.map(r=>"• "+r).join("<br>")+"</p>").join("")+
+      '<p class="small muted">These rules live in your agent, under your ownership. '+
+      "The pack author can't reach in afterward; updates are offered, never pushed.</p>";
+}
+function followPack(btn){
+  const on=btn.textContent.indexOf("Following")===0;
+  btn.textContent=on?"Follow for updates":"Following ✓ (pull only — unfollow is total)";
+}
+function nameVote(btn){
+  $("nameVoteOut").textContent="You picked “"+btn.textContent+"” — noted for the naming moment. "+
+    "The community decides; David picks with them.";
+}
+
+/* init */
+coffeeLog(); butter(); filters(); freezerBuild(); freezer(); packsBuild();
+</script>
+</body>
+</html>
