@@ -1606,6 +1606,7 @@ const ENGINE = (() => {
   const RUN_TARGET = 11.0;
   // growth solve (micro_lane.py GROWTH block + _ridet_stake growth branch)
   const RIDET_FLOOR = 0.05, GROWTH_HARD_CAP = 3.0, STAKE_CAP_FRAC = 0.25;
+  const ENTRY_CAP_REF = 0.50, ENTRY_CAP_POWER = 2; // A+B 2026-12-10, lane parity
   const ESC_STEP = 1.25, ESC_CAP = 3.0, OD_CUT_1 = 0.5, OD_CUT_2 = 0.25;
   const GROWTH_CONF_FLOOR = 80.0;
   const TF_BASE = 0.01, TF_STEP = 0.0025, TF_CEIL = 0.02; // ladder_tf table T2
@@ -1669,6 +1670,12 @@ const ENGINE = (() => {
   // stake = TF(tokens) x whole_bank x ask/(1-ask) x succession x overdue,
   // succession forced to x1.0 when Terry's first call is under the 80%
   // confidence floor; clamped [0.05, $3.00, 25% of bank, bank].
+  // _entry_scaled_cap(): quadratic entry-scaled stake cap (A+B)
+  function entryScaledCap(base, ask) {
+    const flat = STAKE_CAP_FRAC * base;
+    if (!(ask > ENTRY_CAP_REF)) return flat;
+    return flat * Math.pow((1.0 - ask) / (1.0 - ENTRY_CAP_REF), ENTRY_CAP_POWER);
+  }
   function growthStake(o) {
     const bank = o.bank, ask = o.ask, ws = o.winStreak || 0;
     const tokens = ladderTokens(bank, o.unit), tf = ladderTf(tokens);
@@ -1681,8 +1688,9 @@ const ENGINE = (() => {
     if (od.od2 != null && ws >= od.od2) odMult = OD_CUT_2;
     else if (od.od1 != null && ws >= od.od1) odMult = OD_CUT_1;
     const priced = raw * esc * odMult;
+    const entryCap = entryScaledCap(bank, ask);
     const stake = Math.max(RIDET_FLOOR,
-      Math.min(priced, GROWTH_HARD_CAP, STAKE_CAP_FRAC * bank, bank));
+      Math.min(priced, GROWTH_HARD_CAP, entryCap, bank));
     return { stake: r4(stake), tf, tokens, esc, od: odMult,
              q: od.q, od1: od.od1, od2: od.od2, floored };
   }
@@ -1829,7 +1837,7 @@ const ENGINE = (() => {
   return { WINDOW_S, RUN_TARGET, CATCH_TIERS, CATCH_STAKE, CATCH_SELL_PX,
            CATCH_GATE_SECONDS, DIP_STEP, DIP_MAX_ADDS, EXIT30_MULT,
            r2, r4, ladderTotal, ladderTokens, ladderTf, winStreak,
-           rabbitOverdue, growthStake, guardBook, dipAddStake,
+           rabbitOverdue, growthStake, entryScaledCap, guardBook, dipAddStake,
            dipTicketPrice, dipTriggerPrice, ridgeBandBoost, ridgeRule,
            ridgeRiderStake, ridgeRiderSkip, exit30, catchPlan, catchGate,
            catchFill, cascadePass, cascadeGrade, catchTicketProceeds,
@@ -6261,15 +6269,21 @@ async function tickSignal() {
         /* v1.5.8 MIRROR — the ceiling is NOT a veto on the
            first-call path. The lane's own first-call entry
            (micro_lane.py, terry_first_call_decide -> _enter
-           with ceiling=False) plays Terry's call at whatever
+           with ceiling=True, A+B 2026-12-10) refuses asks past 0.88; formerly played at whatever
            the live ask reads: his call already carries his
            own 0.88 discipline. The lane proved it on
            2026-12-08, playing asks of 0.89 (04:20Z) and 0.99
            (00:20Z) that the old app build sat out. The ask
            past the line is still recorded and noted in the
            why-feed — it never refuses the play. */
-        if (!GATEMARK.entryVerdict(entry).ok)
-          whyPush(WHY.ceilingNote({ side: call.side, pct: call.pct, ask: entry, src }), w);
+        if (!GATEMARK.entryVerdict(entry).ok) {
+          state.rounds.unshift({ window: isoOf(w), wStart: w, side: call.side, pct: call.pct,
+                                 status: "NO_FILL", result: null, profit: null,
+                                 signal_source: src, signal_timing: tm,
+                                 note: "above_ceiling — ask past 88c first-call ceiling (A+B)" });
+          state.rounds = state.rounds.slice(0, 60);
+          whyPush(WHY.ceilingSkip({ side: call.side, pct: call.pct, ask: entry, src }), w);
+        } else {
         curRound = newRound(w, call, entry);
         curRound.signal_source = src;
         whyPush(WHY.entry({ side: call.side, pct: call.pct, src,
@@ -6281,6 +6295,7 @@ async function tickSignal() {
         if (window.PLUW) window.PLUW.onRoundStart(curRound); // v7 plug (v7.2: live, mode-gated)
         state.rounds.unshift(curRound);
         state.rounds = state.rounds.slice(0, 60);
+        }
       }
       saveState(); render();
   } else {
