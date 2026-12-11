@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fill a Tile — Free Photo-to-Blob Test</title>
+<meta name="description" content="Take a picture, save it to a free Walrus testnet blob, pin it as a filled tile on the Pinnacle living map.">
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--paper:#fffaf2;--sea:#0e7c86;--sea-dark:#0a5a62;--sun:#f2a541;--line:#e8dfd2;--soft:#fdf1de;--green:#2e933c;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(160deg,#0a5a62,#14a3ad);color:#fff;padding:40px 18px 32px;text-align:center}
+h1{font-size:clamp(30px,7vw,46px);margin:6px 0} .tag{max-width:600px;margin:0 auto;opacity:.97}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(90,70,30,.05)}
+button{font:inherit;font-weight:800;border-radius:999px;border:2px solid var(--sea);background:#fff;color:var(--sea-dark);padding:13px 24px;cursor:pointer;margin:6px 6px 6px 0;font-size:16px}
+button.primary{background:var(--sun);border-color:var(--sun);color:#3a2403}
+button[disabled]{opacity:.45}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input[type=text],input[type=number]{font:inherit;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#preview{max-width:100%;border-radius:14px;margin-top:12px;display:none}
+#status{white-space:pre-wrap;word-break:break-all;background:#101623;color:#c8f7d4;border-radius:14px;padding:16px;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;display:none;margin-top:14px}
+.tile{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.tile img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.badge{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800}
+.badge.ok{background:#dff3e2;color:var(--green)} .muted{color:var(--muted)} .small{font-size:13.5px}
+a{color:var(--sea-dark)} footer{text-align:center;color:var(--muted);padding:24px;font-size:14px}
+.warn{background:#fff4e0;border:1px solid #f0d9a8;border-radius:14px;padding:14px 16px}
+</style></head><body>
+<header><div style="font-size:48px">📸</div><h1>Fill a Tile</h1>
+<p class="tag">Take a picture. Save it to a free Walrus <strong>testnet</strong> blob. Pin it on the living map. That's how the world gets built — by you.</p></header>
+<div class="wrap">
+
+<div class="card"><h2>1 · Take or pick a picture</h2>
+<input type="file" id="photo" accept="image/*" capture="environment" style="font:inherit">
+<img id="preview" alt="Your tile photo preview">
+<div class="warn" style="margin-top:14px"><strong>Before you upload:</strong> buildings and streets only. No faces, no license plates, no kids, nothing private — blur or retake. Audio is never captured. This is a public test network: anyone with the blob link can see the picture, and testnet blobs expire after their epochs.</div>
+<label><input type="checkbox" id="clean"> I checked — no faces / plates / private stuff in this picture</label>
+</div>
+
+<div class="card"><h2>2 · Where is this tile?</h2>
+<button id="geo" type="button">📍 Use my location</button>
+<span class="small muted">Asks your phone's permission. Or type it:</span>
+<div class="row">
+<div><label for="lat">Latitude</label><input type="number" id="lat" step="any" placeholder="27.9659"></div>
+<div><label for="lng">Longitude</label><input type="number" id="lng" step="any" placeholder="-82.8001"></div>
+</div>
+<label for="label">Tile label</label>
+<input type="text" id="label" placeholder="e.g. Capitol Theatre facade, 405 Cleveland St">
+</div>
+
+<div class="card"><h2>3 · Save it to the blob + fill the tile</h2>
+<p class="small muted">Free Walrus testnet — no coins, no wallet, no cost. Your picture is shrunk on your phone first (max 1600px) so the blob stays small. We pin its SHA-256 fingerprint, then read it back from the public aggregator to prove it landed.</p>
+<button id="go" class="primary" type="button">🫧 Save to testnet blob</button>
+<div id="status"></div>
+</div>
+
+<div class="card"><h2>🏆 Your filled tiles</h2>
+<p class="small muted">Saved on this phone for the test. Points land on VERIFIED recall — proof before points.</p>
+<div id="tiles"><p class="muted">No tiles yet. Your first one is waiting.</p></div>
+<p><strong>Points: <span id="points">0</span></strong> <span class="badge">points now · payouts later</span></p>
+</div>
+
+<p class="small muted">How it works: picture → Walrus testnet publisher (free PUT, 5 epochs) → blob ID + SHA-256 pin → recall from the public aggregator → hash match = VERIFIED tile. Testnet only; nothing here spends real coins.</p>
+</div>
+<footer><a href="living-map.html">← The Living Map</a> · <a href="index.html">Pinnacle home</a><br>Pinnacle · Pinellas first · Place is live, people are private.</footer>
+
+<script>
+const PUB="https://publisher.walrus-testnet.walrus.space/v1/blobs?epochs=5";
+const AGG="https://aggregator.walrus-testnet.walrus.space/v1/blobs/";
+const $=id=>document.getElementById(id);
+let blobBytes=null, blobType="image/jpeg";
+
+function log(s){const el=$("status");el.style.display="block";el.textContent+=s+"\n";el.scrollTop=el.scrollHeight;}
+
+$("photo").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const bmp=await createImageBitmap(f);
+  const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*scale); c.height=Math.round(bmp.height*scale);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));
+  blobBytes=new Uint8Array(await b.arrayBuffer()); blobType="image/jpeg";
+  const p=$("preview"); p.src=URL.createObjectURL(b); p.style.display="block";
+  log("Picture ready: "+c.width+"×"+c.height+", "+Math.round(blobBytes.length/1024)+" KB (shrunk on your phone).");
+});
+
+$("geo").addEventListener("click",()=>{
+  if(!navigator.geolocation){alert("No geolocation on this device — type lat/lng.");return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("lat").value=p.coords.latitude.toFixed(6);
+    $("lng").value=p.coords.longitude.toFixed(6);
+    log("Location pinned: "+$("lat").value+", "+$("lng").value);
+  },err=>alert("Location denied or unavailable — type lat/lng instead."),{enableHighAccuracy:true,timeout:15000});
+});
+
+async function sha256hex(bytes){
+  const h=await crypto.subtle.digest("SHA-256",bytes);
+  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+function loadTiles(){try{return JSON.parse(localStorage.getItem("pinnacle-tiles")||"[]")}catch(e){return[]}}
+function renderTiles(){
+  const tiles=loadTiles(), box=$("tiles");
+  $("points").textContent=tiles.filter(t=>t.status==="VERIFIED").length*100;
+  if(!tiles.length){box.innerHTML='<p class="muted">No tiles yet. Your first one is waiting.</p>';return;}
+  box.innerHTML=tiles.map(t=>`<div class="tile"><img src="${AGG}${t.blob_id}" alt="tile">
+    <div><strong>${t.label||"Untitled tile"}</strong><br>
+    <span class="badge ${t.status==="VERIFIED"?"ok":""}">${t.status}</span>
+    <span class="small muted">${t.lat}, ${t.lng}</span><br>
+    <span class="small">Blob: <a href="${AGG}${t.blob_id}" target="_blank" rel="noopener">${t.blob_id.slice(0,18)}…</a></span></div></div>`).join("");
+}
+renderTiles();
+
+$("go").addEventListener("click",async()=>{
+  if(!blobBytes){alert("Take or pick a picture first.");return;}
+  if(!$("clean").checked){alert("Check the picture first — no faces/plates/private stuff — then tick the box.");return;}
+  const lat=$("lat").value.trim(), lng=$("lng").value.trim();
+  if(!lat||!lng){alert("Pin the tile: use your location or type lat/lng.");return;}
+  $("go").disabled=true;
+  try{
+    const sha=await sha256hex(blobBytes);
+    log("SHA-256 pin: "+sha);
+    log("PUT → Walrus testnet publisher (free, 5 epochs)…");
+    const r=await fetch(PUB,{method:"PUT",body:blobBytes,headers:{"Content-Type":blobType}});
+    if(!r.ok)throw new Error("publisher HTTP "+r.status+" "+(await r.text()).slice(0,200));
+    const resp=await r.json();
+    const blobId=(resp.newlyCreated&&resp.newlyCreated.blobObject.blobId)||(resp.alreadyCertified&&resp.alreadyCertified.blobId);
+    if(!blobId)throw new Error("unexpected publisher response: "+JSON.stringify(resp).slice(0,200));
+    log("LANDED ✓ blob_id: "+blobId);
+    log("Recall check via public aggregator…");
+    let status="LANDED";
+    for(let i=0;i<6;i++){
+      try{
+        const g=await fetch(AGG+blobId);
+        if(g.ok){
+          const back=new Uint8Array(await g.arrayBuffer());
+          const backSha=await sha256hex(back);
+          if(backSha===sha){status="VERIFIED";log("PROVEN ✓ recall hash matches. Tile VERIFIED, +100 points.");}
+          else log("Hash mismatch on recall — not verified.");
+          break;
+        }
+      }catch(e){}
+      log("…aggregator not ready yet, retrying");
+      await new Promise(r=>setTimeout(r,5000));
+    }
+    if(status!=="VERIFIED")log("Landed but recall not proven yet — check the blob link in a minute.");
+    const tiles=loadTiles();
+    tiles.unshift({blob_id:blobId,sha256:sha,lat,lng,label:$("label").value.trim(),
+      status,t:new Date().toISOString(),bytes:blobBytes.length});
+    localStorage.setItem("pinnacle-tiles",JSON.stringify(tiles));
+    renderTiles();
+    log("Tile saved on this phone. Blob link: "+AGG+blobId);
+  }catch(e){
+    log("FAILED: "+e.message);
+    log("If this is a network/CORS error, the testnet publisher may be unreachable from this browser right now — try again, or tell Kodakai the exact error above.");
+  }finally{$("go").disabled=false;}
+});
+</script>
+</body></html>

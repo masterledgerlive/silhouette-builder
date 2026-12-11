@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinnacle Living Map — Our Own 3D Tiling + Voxel World</title>
+<meta name="description" content="A living map of Pinellas we build ourselves: Tesla-style chase view, detected vehicles, fill-the-tiles challenges, points and leaderboards. No Google rent.">
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--paper:#fffaf2;--sea:#0e7c86;--sea-dark:#0a5a62;--sun:#f2a541;--line:#e8dfd2;--soft:#fdf1de;--green:#2e933c}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+header{background:linear-gradient(160deg,#0a5a62,#14a3ad);color:#fff;padding:52px 18px 42px;text-align:center}
+header .pin{font-size:52px}h1{font-size:clamp(34px,8vw,56px);margin:8px 0 6px;line-height:1.1}
+.tag{font-size:clamp(17px,4.4vw,21px);max-width:640px;margin:0 auto;opacity:.97}
+.wrap{max-width:880px;margin:0 auto;padding:10px 18px 70px}section{padding:30px 0 4px}
+h2{font-size:clamp(25px,6vw,34px);margin:0 0 6px;line-height:1.2}h3{font-size:19px;margin:20px 0 4px}
+.lede{font-size:17px}.muted{color:var(--muted)}.small{font-size:13.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(90,70,30,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.cta{display:inline-block;background:var(--sun);color:#3a2403;font-weight:800;padding:14px 26px;border-radius:999px;text-decoration:none;font-size:17px;margin:8px 6px 0 0}
+.cta2{display:inline-block;border:2px solid var(--sea);color:var(--sea-dark);font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none;margin:8px 6px 0 0}
+.badge{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin:2px}
+footer{padding:30px 18px;text-align:center;color:var(--muted);font-size:14px}a{color:var(--sea-dark)}
+</style></head><body>
+<header><div class="pin">🗺️</div>
+<h1>The Living Map</h1>
+<p class="tag">Our own 3D tiling + voxel world of Pinellas — built by the people who live here, alive with the players in it.</p>
+<p><a class="cta" href="tile-test.html">📸 Fill your first tile — free test</a>
+<a class="cta2" href="index.html" style="color:#fff;border-color:rgba(255,255,255,.8)">← Pinnacle home</a></p>
+</header>
+<div class="wrap">
+
+<section><h2>What we built first: Cleveland Street chase-cam</h2>
+<p class="lede">Dec 11, 2026 (ET) we proved the view on Cleveland Street, Clearwater — on a 100% free stack (OpenStreetMap + MapLibre, no keys, no rent).</p>
+<div class="grid">
+<div class="card"><h3>🚗 Tesla-style chase view</h3><p>Low camera behind the car, road filling the frame, road-locked to the street centerline — never driving through buildings. Speed HUD, speed-limit badge, camera/hazard alerts with live distance countdown.</p></div>
+<div class="card"><h3>👁️ Detected vehicles, live</h3><p>Real video translates into the world: cars, trucks, cyclists, pedestrians — and the police car ahead, detected and labeled with distance and closing speed, its speed checked against the limit. Lawful alerts, like the systems already on the road.</p></div>
+<div class="card"><h3>🥽 Four modes, real rules</h3><p><span class="badge">Drive</span><span class="badge">Walk · Glasses</span><span class="badge">Ghost</span><span class="badge">Top</span><br>Walking and driving obey walls. <strong>Ghost mode</strong> is the only way through them — and it's a labeled mode, never an accident.</p></div>
+<div class="card"><h3>🎨 Cartoon or photo skins</h3><p>Same geometry, your paint: cartoon 3D buildings, or real-picture skins draped over the same shapes. The world underneath doesn't change — only how you see it.</p></div>
+</div></section>
+
+<section><h2>Our own tiling. Our own voxels. No Google rent.</h2>
+<p class="lede">Google's photorealistic 3D is rented: metered per session, no caching, no offline, no deriving our own geometry. We learned the technique instead — and the technique is open.</p>
+<div class="card">
+<p><strong>3D Tiles is an open standard (OGC).</strong> The tileset tree, level-of-detail streaming, city blocks loading as you move — that's public and free. We build our own tileset from data we can own: public LiDAR, open building footprints, public-domain aerial imagery, and our own capture.</p>
+<p><strong>The voxel layer is our edge.</strong> A live occupancy grid around each player and pod: every cell occupied or free, what it is, how fast it's moving. Google's mesh is frozen the day their car drives by. Ours is alive — because the players are in it.</p>
+<p><strong>China taught the lesson.</strong> They built capture → tile → stream themselves because they couldn't rely on Google: national real-scene 3D, city-model levels from terrain to indoor, oblique photogrammetry for facades. We take the level discipline — with consent rails instead of surveillance.</p>
+<p class="small muted">Clean-room rule: standards and public docs only. We never cache, trace, extract, or train from anyone else's mesh. Provenance on every asset.</p>
+</div></section>
+
+<section><h2>Fill the tiles: anybody can build the world</h2>
+<p class="lede">Every tile has a freshness grade. Stale and empty tiles light up as <strong>challenges</strong> — go scan the gap, fill the tile, earn the points.</p>
+<div class="grid">
+<div class="card"><h3>📱 Phone is the entry point</h3><p>No special gear to start. Glasses, goggles, and a jogger hat device that kills the wobble are the pro tier — better capture, better grade, more points.</p></div>
+<div class="card"><h3>🏆 Points + leaderboards now</h3><p>High Scores everywhere: fill tiles, climb the board, put your name on your street. Payouts come later when the money layer exists — points and glory today.</p></div>
+<div class="card"><h3>✅ Proof before points</h3><p>Every scan is graded ASSERTED → CORROBORATED → VERIFIED. No verified tile, no points. That kills fake scans and makes the map trustworthy.</p></div>
+<div class="card"><h3>🛡️ Place is live, people are private</h3><p>Blur before upload. Audio off. We capture buildings and streets — we never track people. There is no person-tracking query in this system, by design.</p></div>
+</div>
+<p><a class="cta" href="tile-test.html">📸 Try it: take a picture, fill a tile</a></p>
+<p class="small muted">The free test saves your picture to a Walrus testnet blob (free, test network — no coins, no cost) and pins it as a filled tile with recall proof.</p>
+</section>
+
+<section><h2>The map is the front door</h2>
+<p class="lede">Nobody joins for "a system." They join because filling tiles is fun and their name is on the board. Then the same account, same tap, same world holds everything else in the top layer:</p>
+<div class="card"><p>📍 <strong>Pinnacle place rules</strong> — places publish capabilities, people author rules &nbsp;·&nbsp; 🏆 <strong>High Scores</strong> on every game, sport, and street &nbsp;·&nbsp; 🎟️ <strong>Universal pass</strong> — coverage, tolls, transit, lockers, theme parks &nbsp;·&nbsp; 👻 <strong>Ghost travel</strong> — walk your trip before you take it &nbsp;·&nbsp; 🍜 <strong>World food-court nodes</strong> &nbsp;·&nbsp; 🥊 <strong>Proof cage</strong> — witnessed, graded, agreed</p>
+<p>Google Maps is a window you look through. <strong>Ours is a world you live in</strong> — and every person who plays makes it better for the next person. That's the flywheel nobody can rent.</p></div>
+</section>
+
+</div>
+<footer>Pinnacle · Pinellas County first · All times ET · Places publish capabilities only; people author rules.<br>
+<a href="index.html">Pinnacle home</a> · <a href="whitepaper.html">Whitepaper</a> · <a href="tile-test.html">Fill-a-tile test</a></footer>
+</body></html>
