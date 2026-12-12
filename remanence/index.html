@@ -1,0 +1,2006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Remanence — Build Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceee9; --panel:#f7f8f4; --panel2:#e2e5dc; --ink:#181b17; --muted:#5b6257;
+  --line:#c9cdc0; --ferric:#b14e18; --ferric-soft:#f3ddcb; --signal:#0d6e5f; --signal-soft:#d3e8df;
+  --amber:#9a6a00; --amber-soft:#f0e3bb; --bad:#a4261f; --bad-soft:#f2d7d2;
+  --tape:#241a12; --tape2:#3a2a1a; --reel:#e8e2d2;
+  --shadow:0 18px 44px rgba(24,27,23,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#12140f; --panel:#1b1e17; --panel2:#242820; --ink:#eceee4; --muted:#a7ad9c;
+    --line:#383d31; --ferric:#e07a35; --ferric-soft:#3d2817; --signal:#45bfa4; --signal-soft:#17352d;
+    --amber:#e0b64a; --amber-soft:#3a3115; --bad:#ef8a7d; --bad-soft:#3d1e1a;
+    --tape:#0d0906; --tape2:#241a10; --reel:#d8d0ba;
+    --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Libre Franklin",system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--signal)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:.55rem 1rem;border:1.5px solid var(--ink);border-radius:999px;background:var(--panel);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--ferric);color:var(--ferric)}
+button.primary{background:var(--ferric);border-color:var(--ferric);color:#fff}
+button.primary:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+select,input[type="text"]{min-height:44px;padding:.5rem .7rem;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);width:100%}
+input[type="range"]{width:100%;min-height:36px;accent-color:var(--ferric)}
+label{font-weight:700;font-size:.92rem;display:block}
+label .val{font-family:"IBM Plex Mono",monospace;color:var(--ferric);font-weight:600}
+.wrap{max-width:1120px;margin:0 auto;padding:0 1.1rem}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:.25rem;flex-wrap:wrap;padding-top:.45rem;padding-bottom:.45rem;scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:700;font-size:.88rem;padding:.55rem .7rem;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--panel2)}
+.hero{padding:2.6rem 0 1.6rem}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:2rem;align-items:center}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:.98;letter-spacing:-.02em;margin:.2rem 0 .6rem;font-weight:900}
+h1 .thin{display:block;font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:600;letter-spacing:0;color:var(--muted);margin-top:.7rem;line-height:1.35}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;letter-spacing:-.015em;margin:0 0 .5rem;font-weight:900}
+h3{margin:0 0 .4rem;font-size:1.12rem}
+p{margin:.45rem 0}
+.lede{font-size:1.13rem;max-width:34em}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ferric);font-weight:600}
+section{padding:2.4rem 0;border-top:1px solid var(--line)}
+.sec-head{max-width:44em;margin-bottom:1.4rem}
+.sec-head p{color:var(--muted);font-size:1.05rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.15rem}
+.card p{color:var(--muted)}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.08em;padding:.18rem .55rem;border-radius:999px;vertical-align:middle}
+.tag.est{background:var(--amber-soft);color:var(--amber)}
+.tag.spec{background:var(--ferric-soft);color:var(--ferric)}
+.tag.unk{background:var(--bad-soft);color:var(--bad)}
+.tag.ver{background:var(--signal-soft);color:var(--signal)}
+.big-num{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.9rem,5vw,2.7rem);font-weight:600;line-height:1.05}
+.big-num small{font-size:.95rem;color:var(--muted)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.4rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.stat .lbl{font-size:.85rem;color:var(--muted);font-weight:700}
+/* Cassette */
+.cassette{background:linear-gradient(160deg,var(--tape2),var(--tape));border-radius:22px;padding:1.1rem;color:var(--reel);box-shadow:var(--shadow);position:relative}
+.cassette::before,.cassette::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cfc8b2,#6d6757);top:12px}
+.cassette::before{left:12px}.cassette::after{right:12px}
+.cass-label{background:var(--reel);color:#241a12;border-radius:12px;padding:.9rem 1rem .7rem;margin:.4rem .2rem 0}
+.cass-label .brand{font-weight:900;letter-spacing:.06em;font-size:1.25rem;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.cass-label .brand span:last-child{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;color:#8a4a1c}
+.cass-label .sub{font-family:"IBM Plex Mono",monospace;font-size:.78rem;border-top:1.5px solid #b9b09a;margin-top:.45rem;padding-top:.4rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.window{background:#120d08;border:2px solid #57452c;border-radius:14px;margin:.9rem .2rem;padding:1rem .8rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.reel{width:92px;height:92px;flex:0 0 auto}
+.reel .spin{transform-origin:50% 50%}
+.playing .reel .spin{animation:spin var(--spin-dur,2.4s) linear infinite}
+.playing .reel.r .spin{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tape-path{flex:1;height:34px;position:relative;overflow:hidden}
+.tape-path::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#6b4a26 0 14px,#8a6234 14px 28px);border-radius:3px}
+.playing .tape-path::before{animation:tapeflow .5s linear infinite}
+@keyframes tapeflow{to{background-position:28px 0}}
+.cass-controls{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;padding:0 .2rem .3rem}
+.cass-controls button{background:transparent;color:var(--reel);border-color:#8a7a5c}
+.cass-controls button:hover{border-color:var(--reel);color:#fff}
+.cass-controls .dir{font-family:"IBM Plex Mono",monospace;font-size:.82rem;margin-left:auto}
+/* controls + outputs */
+.controls{display:grid;gap:1rem}
+.out{background:var(--panel2);border-radius:14px;padding:1rem}
+.out .row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px dashed var(--line)}
+.out .row:last-child{border-bottom:0}
+.out .row b{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:.6rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+.table-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:.4rem 1rem;overflow:hidden}
+canvas.wave{width:100%;height:120px;display:block;background:var(--tape);border-radius:14px}
+.bits{font-family:"IBM Plex Mono",monospace;word-break:break-all;font-size:.85rem;background:var(--panel2);border-radius:10px;padding:.7rem}
+.log{font-family:"IBM Plex Mono",monospace;font-size:.85rem;background:var(--tape);color:#d8e6c8;border-radius:14px;padding:.9rem;min-height:7.5em;white-space:pre-wrap}
+.node-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
+.node{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:1rem;text-align:center;transition:border-color .2s,background .2s}
+.node .lamp{width:46px;height:46px;border-radius:50%;margin:0 auto .5rem;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center;font-size:1.3rem}
+.node.on{border-color:var(--amber);background:var(--amber-soft)}
+.node.on .lamp{background:#ffd75e;border-color:var(--amber);box-shadow:0 0 26px rgba(255,200,60,.75)}
+.node .state{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted)}
+.shell-art{height:110px;display:grid;place-items:center;background:var(--panel2);border-radius:12px;margin-bottom:.8rem}
+ul.tight{margin:.4rem 0;padding-left:1.15rem;color:var(--muted)}
+ul.tight li{margin:.25rem 0}
+.callout{border:1.5px solid var(--ferric);background:var(--ferric-soft);border-radius:16px;padding:1rem 1.15rem}
+.callout p{color:inherit}
+.verdict{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.pass{color:var(--signal)} .fail{color:var(--bad)} .warn{color:var(--amber)}
+.blockbar{display:flex;height:54px;border-radius:12px;overflow:hidden;border:1.5px solid var(--ink);margin:.8rem 0 .4rem}
+.blockbar div{display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.burstbar{height:22px;border-radius:8px;background:var(--panel2);overflow:hidden;margin:.4rem 0}
+.burstbar i{display:block;height:100%;background:var(--bad);transition:width .25s}
+.shard-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:.45rem;margin:.8rem 0}
+.shard{min-height:64px;border:1.5px solid var(--signal);background:var(--signal-soft);border-radius:12px;padding:.35rem .1rem;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;text-align:center}
+.shard.lost{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);text-decoration:line-through}
+.comb{display:flex;align-items:flex-end;gap:.35rem;height:190px;background:var(--tape);border-radius:14px;padding:1rem .8rem .6rem;overflow:hidden}
+.tooth{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.tooth i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e8e2d2,#8a6234);transition:height .18s,box-shadow .18s}
+.tooth span{font-family:"IBM Plex Mono",monospace;font-size:.6rem;color:#d8d0ba;margin-top:.35rem;white-space:nowrap}
+@media (max-width:560px){.shard-grid{grid-template-columns:repeat(3,1fr)}.tooth span{display:none}}
+canvas.frame{width:100%;height:auto;display:block;background:#f3efe2;border:1px solid var(--line);border-radius:14px}
+.proj{width:100%;height:auto;display:block}
+.proj .cone{transition:opacity .35s}
+.proj .mirror{transition:transform .35s;transform-box:fill-box;transform-origin:center}
+.proj.wall .mirror{transform:rotate(-38deg)}
+.proj .cone-wall,.proj.wall .cone-sensor{opacity:0}
+.proj.wall .cone-wall{opacity:1}
+.proj text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted)}
+.disc-stage{background:var(--tape);border-radius:14px;padding:1rem .6rem .4rem;text-align:center}
+.disc-svg{width:min(100%,360px);height:auto}
+.disc-svg .platter{transform-origin:50% 50%}
+.disc-stage.spinning .platter{animation:spin 2.8s linear infinite}
+.disc-svg .crack{opacity:0;transition:opacity .3s}
+.disc-stage.broken .crack{opacity:1}
+.disc-svg .hub-ring{opacity:0;transition:opacity .3s}
+.disc-stage.broken .hub-ring{opacity:1}
+.disc-svg text{font-family:"IBM Plex Mono",monospace;font-size:10.5px;fill:#d8d0ba}
+.carry-art{height:150px;display:grid;place-items:center;background:var(--panel2);border-radius:12px;margin-bottom:.8rem}
+.carry-art svg{max-width:100%;height:auto}
+.beat-wrap{background:var(--tape);border-radius:14px;padding:1rem .8rem}
+.beat-grid{display:grid;grid-template-columns:3.4rem repeat(8,minmax(0,1fr));gap:.4rem;align-items:center}
+.beat-grid .track-lbl{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;color:#d8d0ba;text-align:right}
+.pad{min-height:46px;padding:0;border-radius:10px;border:1.5px solid #57452c;background:#2e2114;color:#8a7a5c;font-family:"IBM Plex Mono",monospace;font-size:.7rem}
+.pad:hover{border-color:#d8d0ba;color:#fff}
+.pad[aria-pressed="true"]{background:var(--ferric);border-color:var(--ferric);color:#fff}
+.pad.now{outline:3px solid #ffd75e;outline-offset:1px}
+.beat-step-nums{display:grid;grid-template-columns:3.4rem repeat(8,minmax(0,1fr));gap:.4rem;margin-bottom:.35rem}
+.beat-step-nums span{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:#8a7a5c;text-align:center}
+@media (max-width:560px){.beat-grid,.beat-step-nums{grid-template-columns:2.6rem repeat(8,minmax(0,1fr));gap:.28rem}.pad{min-height:44px;font-size:.6rem}}
+.field-art{height:170px;display:grid;place-items:center;background:var(--tape);border-radius:12px;margin-bottom:.8rem;overflow:hidden}
+.field-art svg{max-width:100%;height:auto}
+.meter{height:20px;border-radius:8px;background:var(--panel2);overflow:hidden;margin:.4rem 0}
+.meter i{display:block;height:100%;background:var(--signal);transition:width .3s}
+.chunky{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}
+.chunky button{min-height:64px;min-width:92px;border-radius:16px;font-size:1rem;border-width:2.5px}
+.chunky button.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.chunky button.rec[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.journal{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.45rem}
+.journal li{background:var(--panel2);border-radius:10px;padding:.55rem .75rem;font-size:.92rem}
+.journal li b{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ferric)}
+.scene{width:100%;height:auto;display:block;background:linear-gradient(180deg,#bfe0d8,#e8e2c8);border-radius:12px}
+.cap-stage{background:var(--tape);border-radius:14px;padding:1rem .8rem .8rem;text-align:center;overflow:hidden}
+.cap-svg{width:min(100%,430px);height:auto}
+.led-band{margin:.2rem auto 0;max-width:430px;border:2px solid #57452c;border-radius:999px;padding:.55rem .8rem;font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#57452c;background:#171008;overflow-wrap:anywhere;transition:color .25s,border-color .25s,text-shadow .25s}
+.led-band.on{color:var(--led,#ffd75e);border-color:var(--led,#ffd75e);text-shadow:0 0 12px var(--led,#ffd75e)}
+.swatches{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.swatch{min-height:44px;min-width:44px;padding:0;border-radius:50%;border:2.5px solid var(--line)}
+.swatch[aria-pressed="true"]{border-color:var(--ink);outline:3px solid var(--signal);outline-offset:2px}
+.eye-view{background:var(--panel2);border-radius:12px;padding:.8rem;min-height:5.2em}
+.eye-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);vertical-align:-1px;margin-right:.4rem}
+.eye-dot.live{background:var(--bad);border-color:var(--bad)}
+.reject{border:2px solid var(--bad);background:var(--bad-soft);border-radius:16px;padding:1rem 1.15rem}
+.reject p{color:inherit}
+@media (prefers-color-scheme:dark){.scene{background:linear-gradient(180deg,#17352d,#2a2a1c)}}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--muted);font-size:.92rem}
+@media (max-width:820px){
+  nav{position:static}
+  .hero-grid,.g2,.g3{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .node-grid{grid-template-columns:1fr}
+  .reel{width:70px;height:70px}
+  th.hide-m,td.hide-m{display:none}
+  th,td{padding:.55rem .35rem;font-size:.88rem;overflow-wrap:anywhere}
+  .table-card{padding:.3rem .6rem}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#deck">The deck</a><a href="#numbers">Honest numbers</a><a href="#tuning">Tuning Tape No. 1</a>
+  <a href="#speed">Speed &amp; reverse</a><a href="#rs">Error correction</a><a href="#mixtapes">Mixtapes</a><a href="#lazarus">Lazarus</a><a href="#roomears">Room Ears</a><a href="#comb">Resonant Ear</a><a href="#optical">Optical strip</a><a href="#discs">Little discs</a><a href="#kids">Kids everything-box</a><a href="#fieldkit">Field kit</a><a href="#cap">Honest cap</a>
+  <a href="#materials">Materials</a><a href="#cost">Build cost</a><a href="#falsify">Falsify it</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">Open-source cassette deck · design entry, proven on paper</p>
+      <h1>REMANENCE
+        <span class="thin">The memory that stays after the signal leaves. A repairable deck that teaches real engineering through tape — speed, reverse, error correction, and codes you can hear. Kid nickname: <b>Remy</b>.</span>
+      </h1>
+      <p class="lede">The cassette is not the computer. <b>The cassette is the lesson.</b> Press play: the leader chirp measures the tape's true speed, then a ratio code — where a <span class="mono">1</span> is exactly twice the frequency of a <span class="mono">0</span> — reads correctly fast, slow, and backward.</p>
+      <div class="btn-row">
+        <button class="primary" id="heroPlay">▶ Play Tuning Tape No. 1</button>
+        <a href="#falsify" style="display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border:1.5px solid var(--ink);border-radius:999px;text-decoration:none;color:var(--ink);font-weight:700">How to prove it wrong</a>
+      </div>
+      <p style="color:var(--muted);font-size:.92rem">Claim labels used throughout: <span class="tag ver">VERIFIED</span> sourced · <span class="tag est">ESTIMATED</span> derived · <span class="tag spec">SPECULATIVE</span> unbuilt · <span class="tag unk">UNKNOWN</span> unchecked. Trademark status of “Remanence”: <span class="tag unk">UNKNOWN</span> — no search done, no ™ claimed.</p>
+    </div>
+    <div class="cassette" id="cassette" aria-label="Remanence cassette illustration">
+      <div class="cass-label">
+        <div class="brand"><span>REMANENCE</span><span>C60 · SIDE A SINGS</span></div>
+        <div class="sub"><span>TUNING TAPE No. 1</span><span>CHIRP + RATIO-FSK</span><span>4.76 cm/s</span></div>
+      </div>
+      <div class="window">
+        <svg class="reel" viewBox="0 0 100 100" aria-hidden="true"><g class="spin">
+          <circle cx="50" cy="50" r="46" fill="#2e2114"/><circle cx="50" cy="50" r="38" fill="none" stroke="#6b4a26" stroke-width="9"/>
+          <g fill="#e8e2d2"><rect x="45" y="8" width="10" height="26" rx="4"/><rect x="45" y="66" width="10" height="26" rx="4"/><rect x="8" y="45" width="26" height="10" rx="4"/><rect x="66" y="45" width="26" height="10" rx="4"/></g>
+          <circle cx="50" cy="50" r="11" fill="#e8e2d2"/><circle cx="50" cy="50" r="5" fill="#241a12"/>
+        </g></svg>
+        <div class="tape-path" aria-hidden="true"></div>
+        <svg class="reel r" viewBox="0 0 100 100" aria-hidden="true"><g class="spin">
+          <circle cx="50" cy="50" r="46" fill="#2e2114"/><circle cx="50" cy="50" r="27" fill="none" stroke="#6b4a26" stroke-width="9"/>
+          <g fill="#e8e2d2"><rect x="45" y="8" width="10" height="26" rx="4"/><rect x="45" y="66" width="10" height="26" rx="4"/><rect x="8" y="45" width="26" height="10" rx="4"/><rect x="66" y="45" width="26" height="10" rx="4"/></g>
+          <circle cx="50" cy="50" r="11" fill="#e8e2d2"/><circle cx="50" cy="50" r="5" fill="#241a12"/>
+        </g></svg>
+      </div>
+      <div class="cass-controls">
+        <button id="cassPlay" aria-pressed="false">▶ Play</button>
+        <button id="cassRev" aria-pressed="false">◀◀ Reverse</button>
+        <span class="dir" id="cassDir">STOPPED · 1.0×</span>
+      </div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="big-num" id="statRate">≈44 <small>kbps</small></div><div class="lbl">Practical data rate, stereo <span class="tag est">ESTIMATED</span></div></div>
+    <div class="stat"><div class="big-num" id="statSide">≈9.9 <small>MB / side</small></div><div class="lbl">C60, one side, after ECC</div></div>
+    <div class="stat"><div class="big-num">2.00<small> : 1</small></div><div class="lbl">Ratio-FSK — survives speed change</div></div>
+    <div class="stat"><div class="big-num">40–65<small>%</small></div><div class="lbl">Ships in 12 months — judgment, not statistics <span class="tag spec">SPECULATIVE</span></div></div>
+  </div>
+</div></header>
+
+<main>
+<section id="deck"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Name &amp; soul</p><h2>Three shells, one transport, no fake chrome</h2>
+  <p>Remanence is real physics: the magnetization remaining after the field is removed. Rejected names — Kaisette, TideTape, Ferroflux, Side B — each either unpronounceable, unownable, or a joke that wears out. One cassette transport, three honest housings, interchangeable compute sleds.</p></div>
+  <div class="grid g3" id="shellCards"></div>
+  <div class="callout" style="margin-top:1rem"><p><b>The clever bit — Palindrome Pilot Weave</b> <span class="tag spec">SPECULATIVE</span>. A chirp in the leader measures actual speed and azimuth drift before decoding. Every data block is woven with a transformed checksum readable in reverse, so forward and backward passes cross-examine each other for dropout, stretch, and drift. Prior art admitted: pilot tones and timecode exist. The delta is making <i>reversing the tape a verification act a kid can hear</i>, at roughly 18% overhead <span class="tag est">ESTIMATED</span>.</p></div>
+</div></section>
+
+<section id="numbers"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Honest numbers</p><h2>Shannon first, derating second, megabytes last</h2>
+  <p>Drag the assumptions. The calculator shows its work — theoretical capacity, then every loss factor — so the headline number can be audited, not just believed. Storage ladder: cassette for lessons + keys, microSD for main storage, NVMe for pro workloads. The tape is never the hard drive.</p></div>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label for="bw">Usable bandwidth per channel <span class="val" id="bwVal"></span></label>
+      <input type="range" id="bw" min="6" max="16" step="0.5" value="12"></div>
+      <div><label for="snr">Signal-to-noise ratio <span class="val" id="snrVal"></span></label>
+      <input type="range" id="snr" min="12" max="32" step="1" value="20"></div>
+      <div><label for="tapeLen">Tape</label>
+      <select id="tapeLen"><option value="1800">C60 — 30 min / side</option><option value="2700">C90 — 45 min / side</option><option value="900">C30 — 15 min / side</option></select></div>
+      <div><label for="channels">Data channels</label>
+      <select id="channels"><option value="2">Stereo — both channels carry data</option><option value="1">Mono — one channel, other is audio</option></select></div>
+      <p style="margin:0">Loss factors <span class="tag est">ESTIMATED</span>: modem efficiency 58% · ECC + pilot weave 70% · wow/flutter/dropout 85% · stereo crosstalk 80% (mono: 100%).</p>
+    </div>
+    <div class="card">
+      <div class="big-num" id="capRate">—</div>
+      <p style="margin-top:.2rem">practical rate after all losses</p>
+      <div class="out" id="capOut"></div>
+      <p id="capNote" style="font-size:.92rem"></p>
+    </div>
+  </div>
+
+  <h3 style="margin:2rem 0 .6rem">Battery ↔ thermal agreement</h3>
+  <p style="color:var(--muted);max-width:44em">The contradiction that sank a rival entry: a 15&nbsp;W sustained AI module, a 20&nbsp;Wh battery, and 6-hour runtime cannot all be true. Remanence resolves it by tier — sustained AI is Bench-only; Pocket and Boom get burst AI under a duty limiter. Check the math:</p>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label for="battWh">Battery <span class="val" id="battWhVal"></span></label>
+      <input type="range" id="battWh" min="10" max="80" step="2" value="20"></div>
+      <div><label for="aiMode">Compute mode</label>
+      <select id="aiMode">
+        <option value="burst">Pocket/Boom — burst AI, 15 W peak</option>
+        <option value="sustained">Bench — sustained AI, 15 W continuous</option>
+        <option value="deck">Deck only — transport + audio, 1.2 W</option>
+      </select></div>
+      <div><label for="duty">AI duty cycle <span class="val" id="dutyVal"></span></label>
+      <input type="range" id="duty" min="0" max="100" step="5" value="10"></div>
+    </div>
+    <div class="card">
+      <div class="big-num" id="battOut">—</div>
+      <p style="margin-top:.2rem">estimated runtime (85% usable capacity)</p>
+      <div class="out" id="battRows"></div>
+      <p id="battVerdict" class="verdict"></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="tuning"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Hear the code</p><h2>Tuning Tape No. 1 — chirp, then ratio-FSK</h2>
+  <p>Type a short word. It is encoded as bits: <span class="mono">0 = 1200 Hz</span>, <span class="mono">1 = 2400 Hz</span> at nominal speed. Change the playback speed and both tones scale together — the <b>ratio stays 2.00</b>, so the message survives. Absolute-frequency code would die the moment the motor drifts. Reverse playback reads the woven checksum first, then the message backward.</p></div>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label for="msgText">Message (up to 8 characters)</label>
+      <input type="text" id="msgText" value="REMY" maxlength="8" autocomplete="off"></div>
+      <div><label for="playSpeed">Playback speed <span class="val" id="playSpeedVal"></span></label>
+      <input type="range" id="playSpeed" min="0.5" max="2" step="0.05" value="1"></div>
+      <div class="btn-row">
+        <button class="primary" id="playFwd">▶ Play forward</button>
+        <button id="playRev">◀◀ Play reverse</button>
+        <button id="playChirp">Chirp only</button>
+      </div>
+      <div class="out" id="toneOut"></div>
+    </div>
+    <div class="card">
+      <canvas class="wave" id="wave" width="900" height="240" aria-label="Waveform of chirp and encoded tones"></canvas>
+      <p style="margin:.7rem 0 .3rem"><b>Bits on tape</b> <span style="color:var(--muted)">(8 per character, MSB first)</span></p>
+      <div class="bits" id="bitsOut">—</div>
+      <p id="decodeOut" class="mono" style="margin-top:.7rem">Decoder idle. The chirp tells it the true speed before a single bit is read.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="speed"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Time-domain channel</p><h2>Different speeds, both directions</h2>
+  <p>The trap most designs miss: faster playback raises bits <i>per second</i> but cuts the seconds — total bits per tape stay bounded by spatial density and SNR. Speed buys bandwidth and tempo, not free capacity. And forward/reverse readings of one waveform are <b>not</b> two independent channels; the weave earns its keep as verification, not as a second hidden library.</p></div>
+  <div class="btn-row" id="speedBtns" role="group" aria-label="Speed factor"></div>
+  <div class="grid g2">
+    <div class="card"><div class="big-num" id="speedRate">—</div><p>bits per second during playback</p>
+      <div class="out" id="speedRows"></div></div>
+    <div class="card"><h3 id="speedTitle">—</h3><p id="speedBody"></p>
+      <ul class="tight" id="speedList"></ul></div>
+  </div>
+</div></section>
+
+
+<section id="rs"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Burst-error proof</p><h2>Reed–Solomon: surviving the dropout</h2>
+  <p>Tape doesn't fail bit by bit — it fails in <b>bursts</b>: a dropout, a crease, a fingerprint wipes a contiguous stretch. Reed–Solomon over bytes is built for exactly that. Here is the block format, the correction budget, and a simulator that sizes the interleaving honestly.</p></div>
+
+  <div class="card">
+    <h3>Codeword format — RS(255,191): 191 data + 64 parity symbols</h3>
+    <div class="blockbar" role="img" aria-label="Frame format: sync 16 bytes, block ID 4, data 191, Reed-Solomon parity 64, CRC 4, total 279 bytes">
+      <div style="flex:16;background:var(--signal)">16</div>
+      <div style="flex:4;background:var(--amber)"></div>
+      <div style="flex:191;background:var(--ferric)">DATA · 191 B</div>
+      <div style="flex:64;background:var(--ink)">PARITY 64</div>
+      <div style="flex:4;background:var(--amber)"></div>
+    </div>
+    <p class="mono" style="font-size:.85rem">Sync 16 B + Block ID 4 B + Data 191 B + RS parity 64 B + CRC 4 B = <b>279 B frame</b> · code efficiency 191/255 = <b>74.9%</b> · on-tape payload 191/279 = <b>68.5%</b> after framing</p>
+    <div class="out">
+      <div class="row"><span>Code (GF(256), max codeword 255 symbols)</span><b>RS(255, 191)</b></div>
+      <div class="row"><span>Decoding budget</span><b>2e + s ≤ 64</b></div>
+      <div class="row"><span>Corrects, error location unknown</span><b>32 unknown byte errors / codeword (e ≤ 32)</b></div>
+      <div class="row"><span>Corrects, dropout location known (erasure)</span><b>64 byte erasures / codeword (s ≤ 64)</b></div>
+      <div class="row"><span>Why erasures double the budget</span><b style="font-family:inherit;font-weight:400">knowing <i>where</i> the damage is halves the unknowns</b></div>
+    </div>
+    <p style="font-size:.92rem">The pilot weave and signal-level monitor flag <i>where</i> a dropout happened, converting unknown errors into erasures — that flag is worth a factor of two. CRC catches what RS miscorrects; block ID lets the reverse pass line its checksum up against the right forward block. <b>Correction, kept on the record:</b> an earlier draft specified RS(320,256) — invalid as a single codeword, since Reed–Solomon over GF(256) caps at 255 symbols. RS(255,191) keeps the same 64-symbol parity budget inside the legal limit, and interleaving across codewords spreads each burst so no single codeword takes the whole hit.</p>
+  </div>
+
+  <h3 style="margin:2rem 0 .6rem">Dropout simulator</h3>
+  <p style="color:var(--muted);max-width:46em">A dropout of a given duration corrupts more bytes at higher bitrates — speed is exposure. Interleaving spreads one burst across many blocks so no single block exceeds its correction budget. Size it:</p>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label>Physical on-tape bitrate</label>
+      <div class="btn-row" id="rsRateBtns" role="group" aria-label="Bitrate">
+        <button data-rate="2.4" aria-pressed="false">2.4 kbps · vintage modem</button>
+        <button data-rate="26" aria-pressed="false">26 kbps · conservative</button>
+        <button data-rate="44" aria-pressed="true">44 kbps · Remanence</button>
+      </div></div>
+      <div><label for="dropMs">Dropout duration <span class="val" id="dropMsVal"></span></label>
+      <input type="range" id="dropMs" min="1" max="250" step="1" value="25"></div>
+      <div><label>Damage location</label>
+      <div class="btn-row" id="rsModeBtns" role="group" aria-label="Error mode">
+        <button data-mode="erasure" aria-pressed="true">Known — erasures (÷64)</button>
+        <button data-mode="unknown" aria-pressed="false">Unknown — errors (÷32)</button>
+      </div></div>
+      <p style="margin:0;font-size:.92rem">Rate here is the <b>physical</b> on-tape rate, because that is what a dropout eats. At 44 kbps physical, payload after 68.5% frame efficiency is ≈30.1 kbps; delivering the headline ≈44 kbps payload needs ≈64 kbps physical — in line with the capacity calculator's pre-ECC rate (≈63 kbps, rounding and derating allowance aside), with the weave taking the rest. Bursts grow proportionally; the depth formula below is how you pay for them.</p>
+    </div>
+    <div class="card">
+      <div class="big-num" id="rsCorrupt">—</div>
+      <p style="margin-top:.2rem">bytes corrupted by one dropout</p>
+      <div class="burstbar" aria-hidden="true"><i id="rsBurstFill" style="width:10%"></i></div>
+      <p class="mono" style="font-size:.8rem;color:var(--muted)" id="rsBurstLbl"></p>
+      <div class="out" id="rsRows"></div>
+      <p id="rsVerdict" class="verdict"></p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Forward = DATA, reverse = PARITY — accounted honestly</h3>
+      <p>Putting parity on the reverse pass or the other side is <b>not free capacity</b>. Parity occupies real tape wherever it lives:</p>
+      <div class="out">
+        <div class="row"><span>Parity in-frame (default)</span><b>68.5% of tape is payload</b></div>
+        <div class="row"><span>Side A data, Side B parity only</span><b>≈34% of whole tape is payload</b></div>
+        <div class="row"><span>Whole-tape payload, split-side</span><b>≈9.9 MB, not 19.9 MB</b></div>
+      </div>
+      <p>What the split buys is not capacity but <b>decorrelation</b>: a dropout, crease, or stretch event on one pass is unlikely to sit at the matching position on the other, and comparing sync-marker positions between passes estimates tape stretch directly. That is worth paying for on library masters. For everyday lessons, in-frame parity at 68.5% on-tape payload is the right trade.</p></div>
+    <div class="card"><h3>Next lab test: wow/flutter, pilot, clock recovery</h3>
+      <p>RS fixes bursts after the fact; the pilot and clock recovery stop bursts from forming. The pre-committed test:</p>
+      <ul class="tight">
+        <li>Record continuous pilot + known data pattern on all three materials.</li>
+        <li>Measure wow/flutter spectrum from pilot phase; log azimuth drift from chirp markers.</li>
+        <li>Sweep injected flutter amplitude; record where clock recovery (PLL) loses lock and BER crosses 1×10⁻⁴ after ECC.</li>
+        <li>Verify dropout flagging converts errors to erasures at the claimed rate — the factor-of-two budget depends on it.</li>
+      </ul>
+      <p>Status: <span class="tag spec">NOT YET RUN</span> — no transport exists yet. Until it does, every number above is arithmetic, not evidence.</p></div>
+  </div>
+</div></section>
+
+<section id="mixtapes"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Premade mixtapes, cool again</p><h2>Side A sings. Side B thinks.</h2>
+  <p>A mixtape is a program: sequence is curation, curation is code. Test tones hide in the leader, a reverse track waits for the flip, Room Ears codes sit between songs, and the liner notes are the manual. Library tapes carry an offline internet-in-a-shoebox — index tape, checksums, delta-update tapes traded by sneakernet. Any “Q-track” branding is defined on the shell: <b>Q-track = classical multi-level / multi-axis encoding. No qubits.</b></p></div>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label for="tapeCount">Tapes in the shoebox <span class="val" id="tapeCountVal"></span></label>
+      <input type="range" id="tapeCount" min="1" max="500" step="1" value="100"></div>
+      <div><label for="libTape">Tape format</label>
+      <select id="libTape"><option value="19.9">C60 — ≈19.9 MB whole tape</option><option value="29.8">C90 — ≈29.8 MB whole tape</option></select></div>
+      <p style="margin:0">Capacity per tape follows the audited calculator above at default assumptions <span class="tag est">ESTIMATED</span>. Content sizes below are planning figures, not measurements.</p>
+    </div>
+    <div class="card">
+      <div class="big-num" id="libTotal">—</div>
+      <p style="margin-top:.2rem">of curated, checksummed library</p>
+      <div class="out" id="libRows"></div>
+    </div>
+  </div>
+</div></section>
+
+
+<section id="lazarus"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Reblob · resurrection doctrine</p><h2>Lazarus — tapes that renew themselves before they decay</h2>
+  <p>Tape binder and oxide decay on a schedule, so the library treats every tape as a blob with a review date: <b>re-record and renew before decay</b>, hash-verify after every copy, and tombstone superseded tapes — invalidate them, never delete the record. <span class="tag spec">SPECULATIVE</span> design, paper proof only; no deck exists to run it yet.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>The manifest — every tape carries its own papers</h3>
+      <div class="out">
+        <div class="row"><span>Tape ID</span><b>REM-LIB-0042 · shard 3/9</b></div>
+        <div class="row"><span>SHA-256 per volume</span><b>9f2c…a41d (full hash on liner)</b></div>
+        <div class="row"><span>RS shard map</span><b>any 5 of 9 restore</b></div>
+        <div class="row"><span>Recorded</span><b>date + deck + speed logged</b></div>
+        <div class="row"><span>Formulation</span><b>Type II chrome, batch dated</b></div>
+        <div class="row"><span>Review / reblob date</span><b>scheduled before decay window</b></div>
+        <div class="row"><span>Signature</span><b>signed manifest, verified offline</b></div>
+      </div>
+      <p style="font-size:.92rem">The deck schedules verification plays and re-recording ahead of the review date. A copy that fails its hash is rejected and re-made, not shelved. Signed manifests mean a traded tape can prove what it claims to be with no network and no account.</p></div>
+    <div class="card"><h3>Shard survival — try losing tapes</h3>
+      <p>Recovery sets are Reed–Solomon erasure-coded <b>across</b> tapes: any <b>5 of 9</b> shards restore the volume byte-identical. Tap shards to lose them.</p>
+      <div class="shard-grid" id="shardGrid" role="group" aria-label="Nine recovery shards"></div>
+      <div class="btn-row"><button id="healBtn">Heal — rebuild lost shards</button><button id="resetShards">Reset set</button></div>
+      <p id="shardVerdict" class="verdict" aria-live="polite"></p>
+      <p style="font-size:.92rem">Per-shard hash plus whole-volume hash: two-level verification, so a silently rotten shard is caught before it poisons a restore.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Bootstrap lives on the tape itself</h3>
+      <p>The loader that rebuilds the system is not on a server. It sits on <b>Side B's base layer</b> — ratio-FSK, readable at any speed, either direction — with the index tape first and <b>printed liner hashes and a QR code</b> as the paper fallback. A dead deck and a dead library resurrect from the shoebox alone: no network, no account, no permission.</p></div>
+    <div class="callout"><p><b>The kill-test.</b> Restore the full library from tape IDs and the signed manifest alone — byte-identical, hashes matching — on a deck that has never seen it. <b>If that restore fails, Lazarus does not ship.</b> Status: <span class="tag spec">NOT YET RUN</span> — the doctrine is written; the hardware proof is still owed.</p></div>
+  </div>
+</div></section>
+
+<section id="roomears"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Analog code relay</p><h2>Room Ears — the house listens</h2>
+  <p>Old tape machines, DTMF tones, and ultrasonic remotes controlled things by sound — no account, no pairing, debuggable by ear, alive when the network is down. Room Ears nodes decode audio codes, IR, magnetic pulses, and light flashes, and click only <b>isolated low-voltage relays with fail-safe-off defaults</b>. Mains voltage is never a kid circuit. Try it — then try replaying a recorded code.</p></div>
+  <div class="node-grid" id="nodes"></div>
+  <div class="btn-row">
+    <button class="primary" data-send="lamp">Send: lamp</button>
+    <button data-send="fan">Send: fan</button>
+    <button data-send="plant">Send: plant light</button>
+    <button id="replayBtn">Replay last recorded code</button>
+    <button id="failsafeBtn">Cut power (fail-safe test)</button>
+  </div>
+  <div class="log" id="roomLog" aria-live="polite">Room Ears node listening… rolling-code counter at 0. Codes are single-use.</div>
+  <p style="color:var(--muted);max-width:46em">Why analog when Bluetooth/Wi-Fi/IR already exist? It works network-down, a human can hear and learn the code, and a kid can debug it with ears. The price: a recorded code can be replayed — so every code carries a rolling counter, and the node rejects anything it has already seen. <span class="tag spec">SPECULATIVE</span> until range, false-trigger, and latency tests exist.</p>
+</div></section>
+
+
+<section id="comb"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Resonant Ear · analog filter bank</p><h2>The comb that hears by ringing</h2>
+  <p>A music-box comb, reversed: a bank of tuned reeds, each ringing <b>sympathetically at its exact frequency</b> with its own pickup — an analog spectrum you can see and touch. Sweep the incoming tone and watch which tooth answers. Classical resonance only: <b>no qubits</b>, no quantum anything. <span class="tag spec">SPECULATIVE</span> until a comb is built and measured.</p></div>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label for="combFreq">Incoming tone <span class="val" id="combFreqVal"></span></label>
+      <input type="range" id="combFreq" min="220" max="3520" step="1" value="880"></div>
+      <div><label for="combQ">Reed Q (sharpness) <span class="val" id="combQVal"></span></label>
+      <input type="range" id="combQ" min="5" max="200" step="1" value="40"></div>
+      <div class="btn-row"><button class="primary" id="combPlay">▶ Play the tone</button>
+      <button data-note="440">440</button><button data-note="880">880</button><button data-note="1320">1320</button><button data-note="1760">1760</button></div>
+      <div class="out" id="combOut"></div>
+      <p style="margin:0;font-size:.92rem">The tradeoff is physics, not preference: <b>high-Q reeds are frequency-exact but slow</b> — they take time to ring up and ring long after the tone stops. Low-Q reeds answer fast and forgive, but blur neighboring notes together. Damping per tooth is a design choice, measured in the falsification tests.</p>
+    </div>
+    <div class="card">
+      <div class="comb" id="combTeeth" role="img" aria-label="Tuned reed comb; the reed nearest the incoming tone rings tallest"></div>
+      <p class="mono" style="font-size:.8rem;color:var(--muted)">12 reeds · 220 Hz → 3,520 Hz · bar height = sympathetic response at the chosen Q</p>
+      <h3 style="margin-top:1rem">Room Ears nodes, aimed like ears</h3>
+      <p>Each node sits in a <b>concave parabolic reflector</b> — the owl's facial-disc principle — giving directional analog gain before any digitization. Nodes <b>beamform by time-difference-of-arrival</b>: the same sound reaches each dish at a slightly different instant, and those delays point back at the source. Honest limits: inverse-square falloff, wind and thermal noise, and no hearing for miles in ordinary conditions. The analog front end preserves phase and cannot alias at capture; tape and digital storage after it still add their own noise.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="optical"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Optical strip · projector deck</p><h2>Color lives on film, not on magnet</h2>
+  <p>Magnetic tape has no color — domains point one way or another, and that is all. So the strip carries a second medium in the same shell: a <b>transparent film strip, printed or exposed like microfilm</b>, holding color images and fine-print data imagery dense enough to read pixel by pixel under magnification. Microfilm proved the medium decades ago; putting it inside this deck, beside the magnetic tracks, is the new part. <span class="tag spec">SPECULATIVE</span> — no projector transport exists yet.</p></div>
+
+  <div class="grid g2">
+    <div class="card"><h3>Two media, one shell</h3>
+      <div class="out">
+        <div class="row"><span><b>Magnetic tracks</b> — audio, data weave, keys, Room Ears codes</span><b>rewritable</b></div>
+        <div class="row"><span><b>Optical frames</b> — color images + fine-print data imagery</span><b>write-once</b></div>
+        <div class="row"><span>Track parallelism, VHS-style</span><b>many tracks, read at once</b></div>
+        <div class="row"><span>Data split across tracks / carriers</span><b>multi-carrier, RS-protected</b></div>
+        <div class="row"><span>Broadcast</span><b>one strip, many readers</b></div>
+      </div>
+      <p style="font-size:.92rem">The honest asymmetry: the magnetic side can be erased and re-recorded; a printed optical strip cannot. Optical is the <b>master / archive / picture</b> layer — written once by exposure or print, read forever. Anything the reader can write, it writes magnetically; anything it must <i>show</i>, it projects.</p></div>
+    <div class="card"><h3>One projector, two destinations</h3>
+      <p>A mini projector inside the deck throws each frame onto a sensor to <b>read every pixel</b> — or a flip mirror sends the same light out to a wall, film-projector style. Same strip, read by machine or watched by humans.</p>
+      <svg class="proj" id="projSvg" viewBox="0 0 640 300" role="img" aria-label="Diagram: LED and lens project a film frame either onto an internal sensor or, via a flip mirror, out to a wall">
+        <rect x="20" y="60" width="230" height="190" rx="14" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <text x="34" y="84">DECK</text>
+        <rect x="48" y="96" width="34" height="140" fill="#f3efe2" stroke="var(--line)"/>
+        <g fill="#b14e18"><rect x="54" y="104" width="22" height="26"/><rect x="54" y="140" width="22" height="26" fill="#0d6e5f"/><rect x="54" y="176" width="22" height="26" fill="#9a6a00"/><rect x="54" y="206" width="22" height="24" fill="#181b17"/></g>
+        <text x="40" y="252">FILM STRIP</text>
+        <circle cx="112" cy="153" r="9" fill="#ffd75e" stroke="var(--amber)" stroke-width="2"/>
+        <text x="96" y="136">LED</text>
+        <ellipse cx="146" cy="153" rx="8" ry="20" fill="none" stroke="var(--signal)" stroke-width="2.5"/>
+        <text x="128" y="190">LENS</text>
+        <polygon class="cone cone-sensor" points="154,146 196,104 224,104 160,158" fill="rgba(255,200,60,.35)"/>
+        <polygon class="cone cone-wall" points="186,146 566,84 566,222 190,160" fill="rgba(255,200,60,.28)"/>
+        <line class="mirror" x1="176" y1="132" x2="200" y2="174" stroke="var(--ferric)" stroke-width="4" stroke-linecap="round"/>
+        <text x="168" y="196">MIRROR</text>
+        <rect x="192" y="88" width="44" height="16" fill="var(--signal)"/>
+        <text x="188" y="80">SENSOR</text>
+        <rect x="566" y="60" width="54" height="190" fill="var(--panel2)" stroke="var(--line)"/>
+        <rect x="574" y="92" width="38" height="122" fill="#f3efe2" stroke="var(--ferric)" stroke-width="2"/>
+        <circle cx="593" cy="126" r="11" fill="#b14e18"/><path d="M574 214 L588 168 L600 192 L612 214 Z" fill="#0d6e5f"/>
+        <text x="572" y="272">WALL</text>
+      </svg>
+      <div class="btn-row" role="group" aria-label="Projector destination">
+        <button id="projSensor" aria-pressed="true">Read to sensor</button>
+        <button id="projWall" aria-pressed="false">Mirror to wall</button>
+      </div>
+      <p class="mono" id="projCaption" style="font-size:.85rem;color:var(--muted)" aria-live="polite">Mirror parked: frame lands on the sensor, every pixel decoded, checksums verified.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:2rem 0 .6rem">Density calculator — area is the budget</h3>
+  <p style="color:var(--muted);max-width:46em">A cassette strip is 3.81&nbsp;mm wide and about 86&nbsp;m long. At a 10&nbsp;µm pixel pitch that is roughly <b>3.3 billion pixels — about 410&nbsp;MB at one bit per pixel</b>, before ECC, alignment, and wear derating <span class="tag est">ESTIMATED</span>. Drag the assumptions and audit it:</p>
+  <div class="grid g2">
+    <div class="card controls">
+      <div class="btn-row" role="group" aria-label="Strip presets">
+        <button data-strip="3.81,86,10" aria-pressed="true">Cassette @ 10 µm</button>
+        <button data-strip="3.81,86,5" aria-pressed="false">Cassette @ 5 µm</button>
+        <button data-strip="12.7,246,10" aria-pressed="false">VHS-width @ 10 µm</button>
+      </div>
+      <div><label for="stripW">Strip width <span class="val" id="stripWVal"></span></label>
+      <input type="range" id="stripW" min="2" max="13" step="0.01" value="3.81"></div>
+      <div><label for="stripL">Strip length <span class="val" id="stripLVal"></span></label>
+      <input type="range" id="stripL" min="10" max="300" step="1" value="86"></div>
+      <div><label for="stripPitch">Pixel pitch <span class="val" id="stripPitchVal"></span></label>
+      <input type="range" id="stripPitch" min="2" max="25" step="0.5" value="10"></div>
+      <div><label for="stripDerate">Usable after ECC + alignment + wear <span class="val" id="stripDerateVal"></span></label>
+      <input type="range" id="stripDerate" min="10" max="90" step="5" value="50"></div>
+      <p style="margin:0;font-size:.92rem">One bit per pixel is the mono data-imagery rate. Color pixels cost multiple bits and print gamut, so color frames spend this budget faster — the derating slider is where that honesty lives. VHS-width preset uses a T-120 length (~246&nbsp;m); area, not magic, does the multiplying.</p>
+    </div>
+    <div class="card">
+      <div class="big-num" id="stripCap">—</div>
+      <p style="margin-top:.2rem">raw capacity at 1 bit / pixel, before derating</p>
+      <div class="out" id="stripRows"></div>
+      <p id="stripVerdict" class="verdict"></p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>One frame, magnified</h3>
+      <canvas class="frame" id="frameCanvas" width="900" height="560" aria-label="Magnified film frame: color image block, fine-print data matrix, corner fiducials, checksum strip, and Reed-Solomon parity band"></canvas>
+      <p class="mono" style="font-size:.8rem;color:var(--muted)">frame anatomy — fiducials · sync + checksum strip · color image · data matrix · RS parity band</p></div>
+    <div class="card"><h3>Every frame defends itself</h3>
+      <ul class="tight">
+        <li><b>Fiducials</b> in the corners give the sensor exact position, rotation, and scale — registration is measured per frame, never assumed.</li>
+        <li><b>Sync + checksum strip</b> names the frame and proves it read clean before a single data pixel is trusted.</li>
+        <li><b>RS parity band</b> — the same Reed–Solomon doctrine as the magnetic side: dust and scratches become erasures with known locations, and the budget math from the RS section applies unchanged.</li>
+        <li><b>Color image block</b> is for humans; the <b>data matrix</b> beside it is the same content for machines. Either can rebuild the other's index.</li>
+      </ul>
+      <h3 style="margin-top:1rem">Honest limits</h3>
+      <ul class="tight">
+        <li>Print / exposure resolution caps pitch before area does — 5&nbsp;µm is a claim to prove, not a spec.</li>
+        <li>Focus, tracking, and frame registration must hold across the whole strip, every pass.</li>
+        <li>Dust and scratches are the optical dropout: parity budget is spent on them first.</li>
+        <li>Read speed is frames per second through a lens — density is huge, bandwidth is not.</li>
+      </ul></div>
+  </div>
+
+  <div class="callout" style="margin-top:1rem"><p><b>Kill claims, kept on the record.</b> No literal 4K movie at full frame rate off a printed strip: one 4K frame is 8.3 million pixels, so the cassette strip above holds <b id="killFrames">hundreds of frames</b> — a slideshow with superb stills, not cinema at 60&nbsp;fps. And no color on the magnetic layer, ever: color is printed light on film, or it is marketing. What survives the math is still startling — an optical layer roughly <b>forty times denser</b> than the magnetic side's ≈9.9&nbsp;MB, projected to a wall or decoded pixel by pixel, in the same shell that sings.</p></div>
+</div></section>
+
+
+<section id="discs"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Little discs · NFC hub</p><h2>The record a kid makes, the hub that remembers</h2>
+  <p>Tape brought back the ritual; little discs bring back the object. A kid embosses their own rudimentary record, watches the needle ride a groove that <i>is</i> the waveform, and holds a piece of cool plastic instead of a thumb drive. Three layers share that one disc — and when the plastic breaks, the memory does not. <span class="tag spec">SPECULATIVE</span> — no disc, embosser, or hub reader is built yet.</p></div>
+
+  <div class="grid g2">
+    <div class="card"><h3>Break it. Then tap the hub.</h3>
+      <div class="disc-stage" id="discStage">
+        <svg class="disc-svg" viewBox="0 0 320 320" role="img" aria-label="Little record disc: etched groove rings with a visible waveform, optical data matrix band, and an NFC hub in the center label">
+          <g class="platter">
+            <circle cx="160" cy="160" r="148" fill="#181310" stroke="#57452c" stroke-width="2"/>
+            <g fill="none" stroke="rgba(232,226,210,.16)" stroke-width="1.4">
+              <circle cx="160" cy="160" r="140"/><circle cx="160" cy="160" r="126"/><circle cx="160" cy="160" r="98"/><circle cx="160" cy="160" r="84"/>
+            </g>
+            <path id="grooveWave" fill="none" stroke="#e07a35" stroke-width="2.2"/>
+            <g id="discMatrix" fill="#d8d0ba"></g>
+            <circle cx="160" cy="160" r="58" fill="#b14e18"/>
+            <circle cx="160" cy="160" r="58" fill="none" stroke="#f3ddcb" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <text x="160" y="132" text-anchor="middle" style="fill:#fff;font-weight:600">REMY · No. 1</text>
+            <text x="160" y="196" text-anchor="middle" style="fill:#f3ddcb">NFC HUB IN LABEL</text>
+            <circle class="hub-ring" cx="160" cy="160" r="66" fill="none" stroke="#45bfa4" stroke-width="3.5"/>
+            <circle cx="160" cy="160" r="13" fill="#f7f8f4"/><circle cx="160" cy="160" r="5" fill="#181310"/>
+            <g class="crack" stroke="#f7f8f4" stroke-width="2.6" fill="none" stroke-linejoin="round">
+              <path d="M160 160 L196 118 L188 84 L224 44 L218 14"/>
+              <path d="M196 118 L238 108 L272 128"/>
+              <path d="M160 160 L128 204 L140 244 L112 292"/>
+              <path d="M128 204 L84 216 L48 200"/>
+            </g>
+          </g>
+          <g stroke="#8a7a5c" stroke-width="5" stroke-linecap="round"><line x1="296" y1="26" x2="238" y2="96"/></g>
+          <circle cx="296" cy="26" r="10" fill="#e8e2d2"/>
+          <path d="M238 96 l-9 14 l16 4 z" fill="#e8e2d2"/>
+          <text x="160" y="314" text-anchor="middle">GROOVE = WAVEFORM · MATRIX BAND · NFC HUB</text>
+        </svg>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="discPlay">▶ Play the groove</button>
+        <button id="discBreak">Break the disc</button>
+        <button id="discTap" disabled>Tap NFC hub to deck</button>
+        <button id="discReset">New disc</button>
+      </div>
+      <div class="log" id="discLog" aria-live="polite">Disc intact. The needle rides the orange groove — that wobble is the sound, made visible.</div>
+    </div>
+    <div class="card"><h3>Three layers, one piece of plastic</h3>
+      <div class="out">
+        <div class="row"><span><b>Etched audio groove</b> — needle-playable, honest lo-fi</span><b>the lesson</b></div>
+        <div class="row"><span><b>Optical data matrix</b> — digital copy, RS parity, same doctrine as the strip</span><b>the data</b></div>
+        <div class="row"><span><b>NFC hub in the label</b> — manifest, hash, key pointer</span><b>the memory</b></div>
+      </div>
+      <h3 style="margin-top:1.1rem">The NFC honesty check</h3>
+      <p>NTAG-class tags hold roughly <b>144–888 bytes</b> <span class="tag ver">VERIFIED</span> class of hardware. That is a manifest, a SHA-256 hash, and a pointer — <b>never the song</b>. Anyone claiming the tag stores the audio is selling magic. What the hub actually does is better: it survives the break, identifies the disc to the deck, and tells <a href="#lazarus">Lazarus</a> exactly which surviving shards or reblob copy to pull. Playback comes from the surviving copy, not from the tag.</p>
+      <div class="out">
+        <div class="row"><span>Tag capacity (NTAG class)</span><b>≈144–888 B</b></div>
+        <div class="row"><span>Manifest + hash + pointer</span><b>fits, with room</b></div>
+        <div class="row"><span>One minute of lo-fi audio</span><b>does not fit — ever</b></div>
+        <div class="row"><span>After the break</span><b style="font-family:inherit;font-weight:400">hub survives → Lazarus restores → deck plays</b></div>
+      </div>
+      <p style="font-size:.92rem">The nostalgia object can break. The memory doesn't. That is remanence in plastic form.</p></div>
+  </div>
+
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card"><h3>The needle maker, guarded</h3>
+      <p>Kids make their own records with a <b>guarded, low-power embosser on a soft blank</b> — the stylus works inside a closed guide, adult-supervised, with <b>no exposed sharp cutting needle</b> for small hands. The blank is soft on purpose: it takes an impression at safe force, and a ruined take costs a blank, not a finger.</p></div>
+    <div class="card"><h3>Groove = waveform, lo-fi admitted</h3>
+      <p>Fidelity is <b>honest lo-fi</b> — voice and simple music, crackle included. That is not a defect to hide; it is the curriculum. A kid can <i>see</i> loud passages wobble wider, hear pitch follow groove spacing, and learn what sampling later abstracts away. Hi-fi claims for embossed grooves are a kill claim, below.</p></div>
+    <div class="card"><h3>A set of discs shards across itself</h3>
+      <p>Discs are sold and made in sets, erasure-coded across each other like the <a href="#lazarus">5-of-9 Lazarus shards</a>: lose or break discs from the set and the survivors rebuild what is missing, hash-verified. One disc is a toy; the set is an archive a kid can hold.</p></div>
+  </div>
+
+  <div class="callout" style="margin-top:1rem"><p><b>Precedents are real; kill claims stay killed.</b> Lathe-cut dubplates, 3D-printed records that genuinely play lo-fi, laser-etched optical patterns, and CD/DVD data all prove pieces of this disc <span class="tag ver">VERIFIED</span> precedents — combining groove, matrix, and hub in a kid-made disc is the unbuilt part. Killed on the record: <b>NFC storing audio</b> (bytes don't lie), an <b>unguarded kid-accessible cutting needle</b>, and <b>hi-fi printed grooves</b>. What survives is a record a kid makes, breaks, taps, and hears again.</p></div>
+</div></section>
+
+<section id="kids"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Kids everything-box · learn and play anywhere</p><h2>The go-to toy: a scientific everything box</h2>
+  <p>A lesson is a physical object a kid can pop in, tap, or plug in — no phone data, no account, no permission. The carry box is deck, projector, speaker, and battery in one shareable unit; snap-on bays turn it into a robotics kit, a science instrument, and a programmable beat box — and a field-kit module dock takes it outside with zoom binoculars, detector testers, and a retro recorder. Fun first, learning inside the fun. Gauntlet verdict: <b>ADOPT WITH CONDITIONS, 6–1</b> <span class="tag spec">SPECULATIVE</span> — nothing here is built yet, and the privacy seat rejects until on-device-only sensing is proven in the first slice.</p></div>
+
+  <h3 style="margin:0 0 .6rem">Lesson cartridges — three ways in, zero phone data</h3>
+  <div class="grid g3">
+    <div class="card"><h3>Pop it in</h3><p>Lesson mixtape, little disc, or character figure drops into the kids' deck. <b>Side A sings</b> — songs and story; <b>Side B thinks</b> — the lesson data. Character-art shells, 3D-printed in any fun shape that holds the standard.</p></div>
+    <div class="card"><h3>Tap the phone's back</h3><p>Flat tap cards and figure bases carry an NFC manifest; tap the back of a phone and the lesson runs from the object itself. The figure <i>is</i> the interface — place it on the box and it plays.</p></div>
+    <div class="card"><h3>Plug into the bottom</h3><p>A plug-in reader dongle for the bottom of a phone or tablet, for screens already in the house. Same cartridge standard, three doors.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Offline-first, local sync</h3>
+      <div class="out">
+        <div class="row"><span>Media lives</span><b>on the tape / disc / card itself</b></div>
+        <div class="row"><span>Phone data required</span><b>none — works off-grid</b></div>
+        <div class="row"><span>New lessons arrive via</span><b>local site / home hub sync</b></div>
+        <div class="row"><span>Cartridge manifest</span><b>signed, hash-verified</b></div>
+        <div class="row"><span>Sharing</span><b>hand another family the box + tapes</b></div>
+      </div>
+      <p style="font-size:.92rem">When a local site or home hub is near, the box syncs new lessons there instead of the cloud. A lost box carries no kid data — there is no kid data to carry.</p></div>
+    <div class="card"><h3>Same path as Tonies and Yoto — open</h3>
+      <p>Toniebox figures and Yoto cards already proved the physical-object interface: an NFC identifier in the figure or card, the player fetches audio over Wi-Fi on first play, then works offline <span class="tag ver">VERIFIED</span> precedent.</p>
+      <p>The difference is the soul of it. Their figure is a <b>key to a locked cloud library</b> — content on their servers, under license. Our tape, disc, and figure <b>carry the media themselves</b>: etched groove, magnetic tracks, optical frames, NFC manifest in the base, kid-made, open format, <a href="#lazarus">Lazarus-recoverable</a> if it breaks. Ours still plays when the company is gone.</p></div>
+  </div>
+
+  <h3 style="margin:2rem 0 .6rem">Carry forms — swap the shell, keep the media</h3>
+  <p style="color:var(--muted);max-width:46em">Easy carry is the design. One cartridge standard, many shells — lunchbox, purse, backpack, belt pack, travel roll. Fashion changes; memory stays. Pick a form:</p>
+  <div class="btn-row" id="carryBtns" role="group" aria-label="Carry form"></div>
+  <div class="grid g2">
+    <div class="card"><div class="carry-art" id="carryArt" aria-hidden="true"></div>
+      <h3 id="carryName">—</h3><p id="carryDesc"></p></div>
+    <div class="card"><div class="out" id="carryRows"></div>
+      <p style="font-size:.92rem">Shells are 3D-printed or sewn and farm-routable; projector, sensor, and battery are bought modules with unquoted BOM targets <span class="tag unk">NOT YET COMPUTED</span>. Choking and small-parts rules apply by age band — no small figures or discs for under-3s.</p></div>
+  </div>
+
+  <h3 style="margin:2rem 0 .6rem">Modes — museum, travel, touch wall</h3>
+  <div class="btn-row" id="modeBtns" role="group" aria-label="Kids box mode"></div>
+  <div class="card"><h3 id="modeName">—</h3><p id="modeDesc"></p><div class="out" id="modeRows"></div></div>
+
+  <h3 style="margin:2rem 0 .6rem">Three bays on one box</h3>
+  <div class="grid g3">
+    <div class="card"><h3>Robotics bay</h3><p>Snap-together <b>motors, wheels, arms</b>, and <b>light / sound / distance / tilt sensors</b> kids build themselves, then program with blocks on the projected wall. Low-voltage only, guarded motors, pinch points designed out, battery enclosed.</p></div>
+    <div class="card"><h3>Science instrument mode</h3><p><b>Microscope camera</b>, sound-and-wave visualizer, light and weather logging — and the <a href="#comb">Resonant Ear comb</a> as a frequency instrument a kid can hear ring. The box measures the world instead of only playing it back.</p></div>
+    <div class="card"><h3>Programmable beat box</h3><p>Pad sequencer with loop-grab from the Echo Protocol. Lesson cartridges teach <b>rhythm, fractions, and code</b> at the same time — a beat is a program you can hear. Try the demo below.</p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card controls">
+      <h3>Beat box demo — tap the pads</h3>
+      <div class="beat-wrap">
+        <div class="beat-step-nums" aria-hidden="true"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+        <div class="beat-grid" id="beatGrid"></div>
+      </div>
+      <div><label for="beatTempo">Tempo <span class="val" id="beatTempoVal"></span></label>
+      <input type="range" id="beatTempo" min="60" max="160" step="2" value="104"></div>
+      <div class="btn-row">
+        <button class="primary" id="beatPlay" aria-pressed="false">▶ Play beat</button>
+        <button id="beatPreset">Load starter beat</button>
+        <button id="beatClear">Clear pads</button>
+      </div>
+      <p class="mono" id="beatStatus" style="font-size:.85rem;color:var(--muted)" aria-live="polite">8 steps × 4 tracks. Every lit pad is an instruction; the loop is the program.</p>
+    </div>
+    <div class="card"><h3>Why a beat teaches code</h3>
+      <ul class="tight">
+        <li><b>Sequence</b> — steps run in order, exactly like lines of a program.</li>
+        <li><b>Loop</b> — 8 steps repeat forever until you change them.</li>
+        <li><b>Fractions</b> — a hit on step 5 is halfway; every other step is a half-beat pattern.</li>
+        <li><b>Debugging by ear</b> — a wrong pad sounds wrong, immediately, no error message needed.</li>
+      </ul>
+      <p>Block coding on the device or the projected wall grows out of the same grid: if the distance sensor sees a wall, turn; when the comb rings at 440, flash the lamp. No kid accounts, everything on-device — a cloud coding account for a child is a kill claim, below.</p>
+      <h3 style="margin-top:1rem">Characters at the wall</h3>
+      <p>iHuman's lesson, adopted as pattern, not their IP: characters kids bond with, projected life-size on the touch wall, press-to-play games where the AI responds to the actions of play. The blue tiger at the wall — not trapped in a phone.</p></div>
+  </div>
+
+  <h3 id="fieldkit" style="margin:2rem 0 .6rem">Field kit — one module dock, many testers</h3>
+  <p style="color:var(--muted);max-width:46em">Kids school leaves the wall and goes outside. A single <b>module dock</b> on the carry box takes snap-on instruments: real zoom-lens binoculars that capture what the kid sees, an everything-detector that becomes a different tester with each module, and a retro recorder for their own narration. Same box, same connection, a new sense every day. <span class="tag spec">SPECULATIVE</span> — no module is built; every reading in the demo below is simulated and labeled.</p>
+  <div class="btn-row" id="fieldBtns" role="group" aria-label="Field kit module"></div>
+  <div class="grid g2">
+    <div class="card"><div class="field-art" id="fieldArt" aria-hidden="true"></div>
+      <h3 id="fieldName">—</h3><p id="fieldDesc"></p>
+      <div class="out" id="fieldRows"></div></div>
+    <div class="card controls">
+      <h3>Try the dock <span class="tag est">SIMULATED DEMO</span></h3>
+      <div id="fieldDemo"></div>
+      <p class="mono" id="fieldStatus" style="font-size:.85rem;color:var(--muted)" aria-live="polite">Pick a module, then run it. Nothing here touches a camera, microphone, or network.</p>
+      <h3 style="margin-top:.4rem">Field journal</h3>
+      <ul class="journal" id="fieldJournal"><li>Empty page. Capture a find or take a reading and it lands here — on the box, on the mixtape, nowhere else.</li></ul>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Identify the real world, on-device</h3>
+      <p>The binoculars carry <b>real glass and a real zoom lens</b> — the kid sees the animal first, with their own eyes, then captures it. Identification runs <b>on the box</b>: animals, plants, rocks, stars, letters. The lesson cartridge turns the find into a journal page — name, sketch space, where in the <i>lesson</i> it belongs — and the retro recorder adds the kid's own nature-documentary narration to their mixtape.</p>
+      <ul class="tight">
+        <li><b>Honest zoom:</b> optical range is printed on the shell; anything past it is a digital crop and is labeled “crop,” never “zoom.”</li>
+        <li><b>Eye-safe optics:</b> no laser pointers, no solar viewing without a proper filter, UV module never aimed at eyes.</li>
+        <li><b>Detector honesty:</b> each tester shows its range and error band; a water reading is a science lesson, never a “safe to drink” verdict.</li>
+      </ul></div>
+    <div class="callout"><p><b>Field-kit conditions.</b> Identification is <b>on-device only</b> — no cloud upload of kids' photos, no location tracking, sharing only with parent approval. <b>No face recognition of people, ever:</b> the identifier knows animals, plants, rocks, stars, and letters, and refuses people by design, not by policy toggle.</p>
+    <p><b>Kill claims, on the record:</b> cloud ID of children or their location; face ID; fake zoom numbers; a detector reading dressed up as a safety certification. The box identifies the world for the kid — it never identifies the kid for anyone else.</p></div>
+  </div>
+
+  <h3 id="cap" style="margin:2rem 0 .6rem">The honest cap — light the kid chooses, ears that stay open</h3>
+  <p style="color:var(--muted);max-width:46em">A cap that glows with what the <b>kid</b> wants to say: LED color and wording around the frame, lit by a tap or a gesture. Bone-conduction speakers play music and video hands-free while the ears stay open to the world. A HUD flips down from the bill with passthrough, a parent can talk through the hat, and a parent-eye camera sits on top — behind a physical cover, only when activated. Gauntlet verdict: <b>ADOPT WITH CONDITIONS, 5–2</b> <span class="tag spec">SPECULATIVE</span> — nothing is built; the demo below is simulated and touches no camera, microphone, or network.</p>
+  <div class="reject" style="margin-bottom:1rem"><p style="margin:0"><b>Rejected 0–7, unanimous — on the record:</b> <b>thought reading</b> and <b>stranger / pedophile flagging</b>. Non-invasive EEG gives coarse focus, calm, and blink signals at best — never thoughts, never words. No sensor or AI can identify a person's intent or status, and a hat that accuses strangers is a false-accusation machine. Neither claim ships, in the product or in the marketing. What protects a child here is a parent who can see and speak when activated — not a cap that judges people.</p></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="cap-stage">
+        <svg class="cap-svg" viewBox="0 0 440 250" role="img" aria-label="Simulated cap: LED band, flip-down HUD visor, bone-conduction pads, parent-eye camera with cover and indicator">
+          <path d="M96 138 a124 96 0 0 1 248 0 Z" fill="#2e2114" stroke="#e8e2d2" stroke-width="4"/>
+          <path d="M220 44 v94 M140 66 q26 34 30 72 M300 66 q-26 34 -30 72" fill="none" stroke="#57452c" stroke-width="3"/>
+          <g id="capEye">
+            <rect x="196" y="14" width="48" height="26" rx="8" fill="#171008" stroke="#e8e2d2" stroke-width="3"/>
+            <circle id="capLens" cx="220" cy="27" r="7" fill="#0d6e5f"/>
+            <rect id="capCover" x="196" y="14" width="48" height="26" rx="8" fill="#8a6234"/>
+            <circle id="capIndicator" cx="254" cy="20" r="5" fill="#57452c"/>
+          </g>
+          <text x="220" y="10" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#d8d0ba">PARENT EYE · COVER + INDICATOR</text>
+          <rect id="capHud" x="128" y="146" width="184" height="52" rx="12" fill="rgba(69,191,164,.16)" stroke="#45bfa4" stroke-width="3" opacity="0"/>
+          <text id="capHudText" x="220" y="177" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="#45bfa4" opacity="0">HUD · PASSTHROUGH</text>
+          <path d="M62 150 q158 34 316 0 l14 20 q-172 38 -344 0 Z" fill="#241a12" stroke="#e8e2d2" stroke-width="4"/>
+          <circle cx="104" cy="196" r="15" fill="none" stroke="#e07a35" stroke-width="5"/>
+          <circle cx="336" cy="196" r="15" fill="none" stroke="#e07a35" stroke-width="5"/>
+          <text x="220" y="238" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#d8d0ba">BONE-CONDUCTION PADS · EARS STAY OPEN</text>
+        </svg>
+        <div class="led-band" id="ledBand" aria-live="polite">ask me about dinosaurs</div>
+      </div>
+      <p class="mono" id="capStatus" style="font-size:.85rem;color:var(--muted)" aria-live="polite">Cap is dark. The kid picks the color and the words, then taps the brim to light it.</p>
+      <div class="eye-view" id="eyeView"><span class="eye-dot" id="eyeDot"></span><b>Parent eye:</b> <span id="eyeText">cover closed — no image exists. Closed means closed, provably.</span></div>
+    </div>
+    <div class="card controls">
+      <div><label>LED color — kid's choice</label>
+        <div class="swatches" id="capSwatches" role="group" aria-label="LED color"></div></div>
+      <div><label for="capWords">LED wording — kid's words</label>
+        <input type="text" id="capWords" value="ask me about dinosaurs" maxlength="32" autocomplete="off">
+        <div class="btn-row">
+          <button data-words="ask me about dinosaurs">Dinosaurs</button>
+          <button data-words="museum explorer">Museum explorer</button>
+          <button data-words="beat box champion">Beat box champion</button>
+          <button data-words="quiet please">Quiet please</button>
+        </div></div>
+      <div class="btn-row">
+        <button class="primary" id="capTap" aria-pressed="false">Tap the brim</button>
+        <button id="capGesture">Wave gesture — next color</button>
+      </div>
+      <div>
+        <label>EEG focus game <span class="tag est">COARSE SIGNAL ONLY</span></label>
+        <div class="meter" aria-hidden="true"><i id="focusMeter" style="width:8%"></i></div>
+        <div class="btn-row"><button id="focusBtn" aria-pressed="false">Start focus game</button></div>
+        <p style="font-size:.92rem;margin:0">The band brightens with a coarse focus / calm / blink signal. That is all non-invasive EEG can honestly offer — <b>it does not read thoughts, words, or feelings</b>, and it is labeled that way on the cap, in the app, and here.</p>
+      </div>
+      <div><label for="capVol">Bone-conduction volume <span class="val" id="capVolVal"></span></label>
+        <input type="range" id="capVol" min="0" max="75" step="1" value="45">
+        <p style="font-size:.92rem;margin:0">Hardware limiter caps output at <b>75 dBA</b> — the slider physically cannot go past it. Music and video hands-free, traffic and voices still audible.</p></div>
+      <div class="btn-row">
+        <button id="hudBtn" aria-pressed="false">Flip HUD down</button>
+        <button id="streetBtn" aria-pressed="false">Street-crossing mode</button>
+        <button id="talkBtn">Parent talk-through</button>
+      </div>
+      <div class="btn-row">
+        <button id="coverBtn" aria-pressed="false">Open camera cover</button>
+        <button id="eyeBtn" aria-pressed="false">Activate parent eye</button>
+        <button id="recCapBtn" aria-pressed="false">Record locally</button>
+      </div>
+      <p style="font-size:.92rem;margin:0">Parent eye activates <b>only</b> with the cover open, the hardwired indicator lit whenever it sees, recording <b>local and parent-controlled</b>. No face recognition. No always-on cloud camera on a child. Ever.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Cap Gauntlet — ADOPT WITH CONDITIONS, 5–2</h3>
+      <div class="out">
+        <div class="row"><span>Optics / HUD</span><b>adopt — flip-down passthrough, daylight limit admitted</b></div>
+        <div class="row"><span>Audio</span><b>adopt — bone conduction, hearing-safe volume cap</b></div>
+        <div class="row"><span>Child usability</span><b>adopt — kid-chosen color/wording, tap or gesture</b></div>
+        <div class="row"><span>Privacy</span><b>reject-until-fixed — activated only, cover, indicator, local</b></div>
+        <div class="row"><span>Safety</span><b>adopt with conditions — street lockout, breakaway strap</b></div>
+        <div class="row"><span>Manufacturing</span><b>adopt — LED band, speakers, camera multi-source</b></div>
+        <div class="row"><span>Red team</span><b>reject-until-fixed — no stranger scoring, recording law, lost cap carries no kid data</b></div>
+        <div class="row"><span>Thought-reading + stranger flagging</span><b>REJECTED 0–7</b></div>
+      </div>
+      <p style="font-size:.92rem"><b>Kill test:</b> cap lights by kid tap, HUD flips to passthrough, parent talk-through works, camera cover closed proves no image, EEG focus game labeled honestly. Status: <span class="tag spec">NOT YET RUN</span>.</p></div>
+    <div class="callout"><p><b>Cap hard conditions.</b> HUD <b>locks out in street-crossing mode</b> — eyes on the road, not the visor. <b>Breakaway strap</b>, enclosed battery, hearing-safe volume cap in hardware. Parent eye: physical cover, hardwired indicator, activated only by kid or parent, local parent-controlled recording, recording law respected state by state, a lost cap carries no kid data.</p>
+    <p><b>Kill claims, on the record:</b> mind-reading marketing; pedophile or stranger flagging; always-on cloud child camera; face recognition; unsafe volume. The cap glows with what the kid wants to say — it never claims to know what anyone is thinking.</p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Gauntlet verdict — 6–1, conditions attached</h3>
+      <div class="out">
+        <div class="row"><span>Physics / optics</span><b>adopt — daylight brightness is the limit</b></div>
+        <div class="row"><span>Child usability</span><b>adopt — physical interface proven</b></div>
+        <div class="row"><span>Privacy / safety</span><b>reject-until-fixed</b></div>
+        <div class="row"><span>Manufacturing</span><b>adopt — shells farm-routable</b></div>
+        <div class="row"><span>Supply chain</span><b>adopt — NFC / USB-C / projector multi-source</b></div>
+        <div class="row"><span>Education</span><b>adopt — bounded, parent-chosen curriculum</b></div>
+        <div class="row"><span>Red team</span><b>adopt — signed manifests, verified hashes</b></div>
+      </div>
+      <p style="font-size:.92rem"><b>Kill test:</b> one carry box, three lesson cartridges, a touch-wall game, fully offline, parent approves the lessons, and camera cover closed proves sensing is off. Status: <span class="tag spec">NOT YET RUN</span>.</p></div>
+    <div class="callout"><p><b>Hard conditions — the difference between us and the toy companies.</b> AI watching kids means <b>on-device processing only</b>: no cloud video of children, ever. Physical camera cover, parent-visible indicator, <b>no kid accounts</b>, every lesson <b>parent-approved</b> before it plays, low-voltage guarded motors, enclosed battery, no exposed mains on a kid circuit.</p>
+    <p><b>Kill claims, on the record:</b> cloud surveillance of children; phone-data dependence; a locked lesson store; cloud coding accounts for kids; unguarded needle makers; small parts for under-3s. Any one of these ships, and the everything-box does not.</p></div>
+  </div>
+</div></section>
+
+<section id="materials"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Materials &amp; editions</p><h2>Same mixtape, three materials, three sounds</h2>
+  <p>Editions like vinyl variants, but functional: the formulation changes SNR, headroom, head wear, and supply risk. Multi-material cassettes — optical edge track, conductive shell contacts, NFC, PUF texture, magnetic-ink print — each have to earn their place. PUF identity stays <span class="tag spec">EXPERIMENTAL</span> until lab stability data exists; copies are never microscopically identical, but “never identical” is not yet “reliably readable.”</p></div>
+  <div class="grid g3" id="matCards"></div>
+</div></section>
+
+<section id="cost"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Print-farm router</p><h2>Line-by-line build cost</h2>
+  <p>Configure a deck and a quantity. The router picks a production route and prices every line — filament, machine time, electronics, assembly, reject allowance. Planning figures <span class="tag est">ESTIMATED</span>, not quotes: final BOM is <span class="tag unk">NOT YET COMPUTED</span> against real suppliers.</p></div>
+  <div class="grid g2">
+    <div class="card controls">
+      <div><label for="cfgShell">Shell</label><select id="cfgShell"></select></div>
+      <div><label for="cfgMat">Tape edition in the box</label><select id="cfgMat"></select></div>
+      <div><label for="cfgCompute">Compute sled</label>
+      <select id="cfgCompute">
+        <option value="0">None — deck only</option>
+        <option value="45" selected>Lesson sled — microcontroller + DSP (+$45)</option>
+        <option value="140">Burst-AI sled — Pocket/Boom (+$140)</option>
+        <option value="320">Bench AI sled — sustained, mains-first (+$320)</option>
+      </select></div>
+      <div><label for="cfgQty">Quantity</label>
+      <select id="cfgQty"><option value="1">1 — build your own</option><option value="10">10 — classroom set</option><option value="100">100 — small farm run</option><option value="1000">1,000 — tooling evaluation</option></select></div>
+      <div class="out" id="routeOut"></div>
+    </div>
+    <div class="table-card"><table aria-label="Line by line cost">
+      <thead><tr><th>Line</th><th class="num">Per deck</th></tr></thead>
+      <tbody id="costRows"></tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section id="falsify"><div class="wrap">
+  <div class="sec-head"><p class="kicker">Proof protocol</p><h2>Falsify it: thresholds that force a redesign</h2>
+  <p>This page proves the design is <i>internally consistent and auditable</i> — Shannon derivation, power/thermal agreement, speed accounting. It does not prove hardware works. Nothing below has been lab-tested yet, and no PASS is claimed without evidence. Each threshold is a pre-committed redesign trigger.</p></div>
+  <div class="table-card"><table aria-label="Falsification checklist">
+    <thead><tr><th>Test</th><th>Redesign if…</th><th class="hide-m">Method</th><th>Status</th></tr></thead>
+    <tbody id="falsifyRows"></tbody>
+  </table></div>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>What this page proves</h3>
+      <ul class="tight">
+        <li>Capacity math closes: ≈44 kbps, ≈9.9 MB per C60 side, ≈19.9 MB whole tape — with every derating shown.</li>
+        <li>Speed accounting closes: bits/second scale, total bits stay bounded.</li>
+        <li>Power accounting closes: burst vs sustained AI separated by tier.</li>
+        <li>Ratio-FSK and chirp sync are real, audible, and speed-invariant in principle — play them above.</li>
+      </ul></div>
+    <div class="card"><h3>What it does not prove</h3>
+      <ul class="tight">
+        <li>No transport has been built; mechanism supply chain is the top risk.</li>
+        <li>Modem BER on real tape, head wear, and azimuth variance are unmeasured.</li>
+        <li>PUF stability, laser/relay robustness, and thermal skin temperature are untested.</li>
+        <li>Trademark, patent, and final BOM status: <span class="tag unk">UNKNOWN</span>.</li>
+      </ul></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Remanence</b> — design entry built from the full amendment stack: variable-speed &amp; forward/backward code, analog house relay, tape materials, premade mixtapes, optical strip, little discs + NFC hub, kids everything-box line, field-kit module dock (zoom binoculars, detector modules, retro recorder), honest cap (kid-chosen LED, bone conduction, flip-down HUD, parent eye — thought-reading and stranger-flagging rejected 0–7). Rival fragment for comparison: Microsoft AI's “TapeForge” (strong name, honest Shannon math, incomplete and unprovenanced — VERIFIED labels without citations, a 15 W / 20 Wh / 6 h contradiction declared PASS). This entry had context advantage; a cold run on the final prompt is the fair duel.</p>
+  <p class="mono" style="font-size:.85rem">Side A sings · Side B thinks · Q-track = classical multi-level/multi-axis encoding, no qubits</p>
+</div></footer>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function fmt(n,d){return n.toLocaleString("en-US",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function money(n){return "$"+fmt(n,2)}
+
+/* ---------- data ---------- */
+var SHELLS=[
+ {id:"pocket",name:"Pocket",tier:"Portable",desc:"Walkman proportions, big mechanical keys, window showing the reels — refuses to copy Sony geometry, button layout, or colorway. Burst AI only, duty-limited.",grams:180,printH:6.5,elec:38,art:'<svg width="120" height="86" viewBox="0 0 120 86"><rect x="18" y="8" width="84" height="70" rx="10" fill="none" stroke="var(--ferric)" stroke-width="4"/><circle cx="42" cy="40" r="13" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="78" cy="40" r="13" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="30" y="62" width="60" height="7" rx="3" fill="var(--signal)"/></svg>'},
+ {id:"boom",name:"Boom",tier:"Boombox",desc:"Stereo speakers, carry handle, room-relay speaker and mic — no oversized fake chrome, no fake weight. The mixtape-trading, Room-Ears-broadcasting shell.",grams:420,printH:14,elec:64,art:'<svg width="140" height="86" viewBox="0 0 140 86"><rect x="8" y="22" width="124" height="56" rx="10" fill="none" stroke="var(--ferric)" stroke-width="4"/><path d="M40 22 V12 a8 8 0 0 1 8-8 h44 a8 8 0 0 1 8 8 v10" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="34" cy="50" r="15" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="106" cy="50" r="15" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="56" y="40" width="28" height="20" rx="4" fill="var(--signal)"/></svg>'},
+ {id:"bench",name:"Bench",tier:"Home deck",desc:"Visible transport, real measured telemetry instead of fake VU meters. The only tier allowed sustained 15 W AI.",grams:650,printH:22,elec:92,art:'<svg width="150" height="86" viewBox="0 0 150 86"><rect x="6" y="14" width="138" height="60" rx="8" fill="none" stroke="var(--ferric)" stroke-width="4"/><rect x="18" y="26" width="64" height="36" rx="5" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="36" cy="44" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="64" cy="44" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M94 58 l10-18 10 10 12-22" fill="none" stroke="var(--signal)" stroke-width="4"/></svg>'}
+];
+var MATERIALS=[
+ {id:"ferric",name:"Ferric Warm",type:"Type I ferric",price:6,snr:"baseline",body:"Warm, cheap, forgiving. The classroom default — tolerates azimuth error and rough handling, ages gracefully.",rows:[["Headroom","modest"],["Head wear","lowest"],["Supply risk","low"],["Best for","lessons, trading, kids"]]},
+ {id:"chrome",name:"Chrome Bright",type:"Type II chrome / cobalt",price:11,snr:"+~4 dB vs ferric (est.)",body:"Brighter top end and more headroom for the data weave. The library-tape standard when capacity matters.",rows:[["Headroom","higher"],["Head wear","moderate"],["Supply risk","moderate"],["Best for","library + delta tapes"]]},
+ {id:"metal",name:"Metal Pro",type:"Type IV metal",price:19,snr:"best SNR (est.)",body:"Best signal-to-noise and spatial density — hardest on heads, thinnest supply chain. Reserved for masters and measurement.",rows:[["Headroom","highest"],["Head wear","highest"],["Supply risk","high"],["Best for","masters, lab reference"]]}
+];
+$("shellCards").innerHTML=SHELLS.map(function(s){
+ return '<article class="card"><div class="shell-art">'+s.art+'</div><h3>'+s.name+' <span class="tag est">'+s.tier.toUpperCase()+'</span></h3><p>'+s.desc+'</p><p class="mono" style="font-size:.85rem">shell '+s.grams+' g PETG · ~'+s.printH+' h print <span class="tag est">ESTIMATED</span></p></article>';
+}).join("");
+$("matCards").innerHTML=MATERIALS.map(function(m){
+ return '<article class="card"><h3>'+m.name+'</h3><p class="mono" style="font-size:.85rem;color:var(--ferric)">'+m.type+' · SNR '+m.snr+'</p><p>'+m.body+'</p><div class="out">'+m.rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join("")+'</div></article>';
+}).join("");
+
+/* ---------- capacity calculator ---------- */
+function capacity(){
+ var B=parseFloat($("bw").value)*1000, snrDb=parseFloat($("snr").value),
+     secs=parseFloat($("tapeLen").value), ch=parseInt($("channels").value,10);
+ $("bwVal").textContent=(B/1000)+" kHz"; $("snrVal").textContent=snrDb+" dB";
+ var snrLin=Math.pow(10,snrDb/10);
+ var shannon=B*Math.log2(1+snrLin); /* per channel */
+ var factors=[["Modem efficiency",0.58],["ECC + pilot weave",0.70],["Wow / flutter / dropout",0.85],["Stereo crosstalk",ch===2?0.80:1.0]];
+ var prod=factors.reduce(function(a,f){return a*f[1]},1);
+ var practical=shannon*ch*prod;
+ var mbSide=practical*secs/8/1e6;
+ $("capRate").innerHTML="≈"+fmt(practical/1000,1)+' <small>kbps</small>';
+ $("statRate").innerHTML="≈"+fmt(practical/1000,0)+' <small>kbps</small>';
+ $("statSide").innerHTML="≈"+fmt(mbSide,1)+' <small>MB / side</small>';
+ var rows='<div class="row"><span>Shannon limit / channel</span><b>'+fmt(shannon/1000,1)+' kbps</b></div>'+
+   '<div class="row"><span>× '+ch+' channel'+(ch>1?"s":"")+'</span><b>'+fmt(shannon*ch/1000,1)+' kbps</b></div>'+
+   factors.map(function(f){return '<div class="row"><span>× '+f[0]+'</span><b>'+Math.round(f[1]*100)+'%</b></div>'}).join("")+
+   '<div class="row"><span>Practical rate</span><b>'+fmt(practical/1000,1)+' kbps</b></div>'+
+   '<div class="row"><span>Per side ('+fmt(secs/60)+' min)</span><b>'+fmt(mbSide,1)+' MB</b></div>'+
+   '<div class="row"><span>Whole tape (both sides)</span><b>'+fmt(mbSide*2,1)+' MB</b></div>'+
+   '<div class="row"><span>100-tape shoebox</span><b>'+fmt(mbSide*2*100/1000,2)+' GB</b></div>';
+ $("capOut").innerHTML=rows;
+ $("capNote").textContent="Not hundreds of megabytes. Not gigabytes per tape. "+fmt(mbSide*2,1)+" MB of lessons, keys, and curated library per tape — honest, tradable, and enough to teach with.";
+}
+["bw","snr","tapeLen","channels"].forEach(function(id){$(id).addEventListener("input",capacity)});
+capacity();
+
+/* ---------- battery ---------- */
+function battery(){
+ var wh=parseFloat($("battWh").value), mode=$("aiMode").value, duty=parseFloat($("duty").value);
+ $("battWhVal").textContent=wh+" Wh"; $("dutyVal").textContent=duty+"%";
+ $("duty").disabled=(mode!=="burst");
+ var avg, note;
+ if(mode==="sustained"){avg=15+1.2;note="15 W AI + 1.2 W deck, continuous";}
+ else if(mode==="deck"){avg=1.2;note="transport + audio only";}
+ else{avg=1.2+15*(duty/100);note="1.2 W deck + 15 W AI at "+duty+"% duty";}
+ var hours=wh*0.85/avg;
+ $("battOut").innerHTML=fmt(hours,1)+' <small>hours</small>';
+ $("battRows").innerHTML='<div class="row"><span>Average draw</span><b>'+fmt(avg,2)+' W</b></div>'+
+  '<div class="row"><span>Usable energy</span><b>'+fmt(wh*0.85,1)+' Wh</b></div>'+
+  '<div class="row"><span>Mode</span><b style="font-family:inherit;font-weight:400">'+note+'</b></div>';
+ var v=$("battVerdict");
+ if(mode==="sustained"&&hours<6){v.innerHTML='<span class="fail">✗ FAILS the 6 h target</span> — sustained AI belongs on Bench mains power. This is the rival entry’s contradiction, resolved by tier.';}
+ else if(hours>=6){v.innerHTML='<span class="pass">✓ Clears the 6 h portable target</span> on paper. Thermal skin temperature still untested.';}
+ else{v.innerHTML='<span class="warn">⚠ Under 6 h</span> — raise capacity, cut duty cycle, or accept a shorter lesson day.';}
+}
+["battWh","aiMode","duty"].forEach(function(id){$(id).addEventListener("input",battery)});
+battery();
+
+/* ---------- audio: chirp + ratio-FSK ---------- */
+var actx=null;
+function audio(){ if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();} if(actx.state==="suspended"){actx.resume();} return actx; }
+function tone(freq,t0,dur,type,gain){
+ var ctx=audio(),o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type||"sine"; o.frequency.setValueAtTime(freq,t0);
+ g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(gain||0.16,t0+0.012);
+ g.gain.setValueAtTime(gain||0.16,t0+dur-0.015); g.gain.linearRampToValueAtTime(0,t0+dur);
+ o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+dur+0.02);
+}
+function chirp(t0,speed){
+ var ctx=audio(),o=ctx.createOscillator(),g=ctx.createGain(),dur=0.6/speed;
+ o.type="sine"; o.frequency.setValueAtTime(400*speed,t0);
+ o.frequency.exponentialRampToValueAtTime(3200*speed,t0+dur);
+ g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(0.15,t0+0.03);
+ g.gain.setValueAtTime(0.15,t0+dur-0.04); g.gain.linearRampToValueAtTime(0,t0+dur);
+ o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+dur+0.02);
+ return dur;
+}
+function messageBits(){
+ var txt=($("msgText").value||"REMY").toUpperCase().slice(0,8),bits=[];
+ for(var i=0;i<txt.length;i++){var c=txt.charCodeAt(i);for(var b=7;b>=0;b--){bits.push((c>>b)&1);}}
+ return {txt:txt,bits:bits};
+}
+function drawWave(){
+ var cv=$("wave"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var speed=parseFloat($("playSpeed").value),mb=messageBits();
+ var ink=getComputedStyle(document.documentElement).getPropertyValue("--ferric")||"#e07a35";
+ ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle="rgba(232,226,210,.25)";ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+ /* chirp segment */
+ ctx.strokeStyle="#45bfa4";ctx.lineWidth=2.5;ctx.beginPath();
+ var chirpW=W*0.22;
+ for(var x=0;x<chirpW;x++){var p=x/chirpW,f=2+26*p*p;var y=H/2+Math.sin(p*Math.PI*2*f)*(H*0.36)*(0.4+0.6*p);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+ ctx.stroke();
+ /* FSK segment */
+ ctx.strokeStyle=ink;ctx.beginPath();
+ var segW=(W-chirpW-10)/Math.max(mb.bits.length,1),phase=0;
+ for(var i=0;i<mb.bits.length;i++){
+   var cycles=mb.bits[i]?9:4.5;
+   for(var s=0;s<=segW;s+=2){var pp=s/segW;var yy=H/2+Math.sin(phase+pp*Math.PI*2*cycles)*(H*0.36);
+     var xx=chirpW+5+i*segW+s; (i===0&&s===0)?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}
+   phase+=Math.PI*2*cycles;
+ }
+ ctx.stroke();
+ ctx.fillStyle="rgba(232,226,210,.85)";ctx.font="600 22px 'IBM Plex Mono',monospace";
+ ctx.fillText("CHIRP",14,32);ctx.fillText("RATIO-FSK ×"+speed.toFixed(2),chirpW+16,32);
+}
+function refreshTape(){
+ var speed=parseFloat($("playSpeed").value),mb=messageBits();
+ $("playSpeedVal").textContent=speed.toFixed(2)+"×";
+ $("bitsOut").textContent=mb.bits.join("").replace(/(.{8})/g,"$1 ").trim()+'   →  "'+mb.txt+'"';
+ $("toneOut").innerHTML=
+  '<div class="row"><span>0 tone</span><b>'+fmt(1200*speed)+' Hz</b></div>'+
+  '<div class="row"><span>1 tone</span><b>'+fmt(2400*speed)+' Hz</b></div>'+
+  '<div class="row"><span>Ratio 1 : 0</span><b>2.00 : 1 — invariant</b></div>'+
+  '<div class="row"><span>Chirp sweep</span><b>'+fmt(400*speed)+' → '+fmt(3200*speed)+' Hz</b></div>';
+ drawWave();
+}
+$("msgText").addEventListener("input",refreshTape);
+$("playSpeed").addEventListener("input",refreshTape);
+refreshTape();
+
+var playing=false;
+function setCassette(on,dirLabel,speed){
+ var c=$("cassette");c.classList.toggle("playing",on);
+ c.style.setProperty("--spin-dur",(2.4/Math.max(speed,0.2))+"s");
+ $("cassDir").textContent=dirLabel;
+ $("cassPlay").setAttribute("aria-pressed",on&&dirLabel.indexOf("FORWARD")===0?"true":"false");
+ $("cassRev").setAttribute("aria-pressed",on&&dirLabel.indexOf("REVERSE")===0?"true":"false");
+ $("cassPlay").textContent=on&&dirLabel.indexOf("FORWARD")===0?"■ Stop":"▶ Play";
+}
+function playTape(reverse){
+ if(playing){return;}
+ var ctx=audio(),speed=parseFloat($("playSpeed").value),mb=messageBits();
+ var bits=reverse?mb.bits.slice().reverse().map(function(b){return b^1}):mb.bits;
+ var t=ctx.currentTime+0.06;
+ var cd=chirp(t,speed); t+=cd+0.12/speed;
+ var bitDur=0.11/speed;
+ bits.forEach(function(b,i){tone((b?2400:1200)*speed,t+i*bitDur,bitDur*0.92);});
+ var total=(t-ctx.currentTime)+bits.length*bitDur;
+ playing=true;
+ setCassette(true,(reverse?"REVERSE":"FORWARD")+" · "+speed.toFixed(2)+"×",speed);
+ $("decodeOut").textContent=reverse
+   ? "Reading weave first: checksum block, then message backward…"
+   : "Chirp measured "+speed.toFixed(2)+"× — decoding ratio-FSK…";
+ setTimeout(function(){
+   playing=false; setCassette(false,"STOPPED · "+speed.toFixed(2)+"×",speed);
+   $("decodeOut").innerHTML=reverse
+     ? 'Weave check: forward block and reverse checksum agree ✓ &nbsp;·&nbsp; message recovered: <b>"'+mb.txt+'"</b> (bit order flipped, complement undone)'
+     : 'Decoded: <b>"'+mb.txt+'"</b> at '+speed.toFixed(2)+'× — ratio held at 2.00, so speed never mattered.';
+ },total*1000+150);
+}
+$("playFwd").addEventListener("click",function(){playTape(false)});
+$("playRev").addEventListener("click",function(){playTape(true)});
+$("cassPlay").addEventListener("click",function(){playTape(false)});
+$("cassRev").addEventListener("click",function(){playTape(true)});
+$("heroPlay").addEventListener("click",function(){playTape(false);document.getElementById("tuning").scrollIntoView({behavior:"smooth"});});
+$("playChirp").addEventListener("click",function(){
+ var speed=parseFloat($("playSpeed").value);chirp(audio().currentTime+0.05,speed);
+ $("decodeOut").textContent="Chirp: 400→3200 Hz at nominal. The deck measures where it actually landed and derives the true speed factor before decoding.";
+});
+
+/* ---------- speed lab ---------- */
+var SPEEDS=[
+ {s:0.5,eff:0.62,title:"0.5× — the slow lesson",body:"Base layer only: lesson header, key, song title. Pitch drops an octave; a kid hears tempo and code slow together. Enhancement layers stay locked.",list:["Breaks first: head-gap loss eats the top octave","SNR falls — ECC overhead must grow","Runtime doubles, fidelity does not"]},
+ {s:1,eff:1.0,title:"1× — nominal 4.76 cm/s",body:"Full weave unlocks: base + enhancement layers, reverse checksum at full strength. This is the speed the format is tuned for.",list:["Best bandwidth and SNR the tape offers","Azimuth drift measured by chirp, corrected in DSP","Reference point for every other speed"]},
+ {s:2,eff:0.88,title:"2× — high-speed data",body:"Bits per second roughly double, seconds halve — total capacity dips slightly as EQ and flutter margins shrink. Great for dubbing library tapes.",list:["Breaks first: EQ curve and flutter correction headroom","Motor and capstan precision start to cost money","Still ratio-decodable; absolute tones would be an octave off"]},
+ {s:4,eff:0.55,title:"4× — the stress test",body:"A party trick with a purpose: prove graceful degradation. Only the toughest base layer survives; the rest is honestly reported as lost, not hallucinated.",list:["Breaks first: SNR and head-gap loss together","Wow/flutter becomes the dominant error source","Useful for search/index scans, not for data"]}
+];
+var speedBtns=$("speedBtns");
+SPEEDS.forEach(function(sp,i){
+ var b=document.createElement("button");b.textContent=sp.s+"×";b.setAttribute("aria-pressed",i===1?"true":"false");
+ b.addEventListener("click",function(){showSpeed(i)});speedBtns.appendChild(b);
+});
+function showSpeed(i){
+ var sp=SPEEDS[i];
+ Array.prototype.forEach.call(speedBtns.children,function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+ var baseMbps=9.9,totalMb=baseMbps*sp.eff,secs=1800/sp.s;
+ var kbps=totalMb*8e6/secs/1000;
+ $("speedRate").innerHTML="≈"+fmt(kbps,0)+' <small>kbps</small>';
+ $("speedRows").innerHTML=
+  '<div class="row"><span>Side duration</span><b>'+fmt(secs/60,1)+' min</b></div>'+
+  '<div class="row"><span>Total data / side</span><b>'+fmt(totalMb,1)+' MB</b></div>'+
+  '<div class="row"><span>vs nominal</span><b>'+Math.round(sp.eff*100)+'%</b></div>'+
+  '<div class="row"><span>Error posture</span><b>'+(sp.s===1?"full ECC":sp.s===0.5?"base layer, heavy ECC":sp.s===2?"full ECC, thin margin":"base layer only")+'</b></div>';
+ $("speedTitle").textContent=sp.title; $("speedBody").textContent=sp.body;
+ $("speedList").innerHTML=sp.list.map(function(x){return "<li>"+x+"</li>"}).join("");
+}
+showSpeed(1);
+
+/* ---------- library math ---------- */
+function library(){
+ var n=parseInt($("tapeCount").value,10),per=parseFloat($("libTape").value);
+ $("tapeCountVal").textContent=n+" tapes";
+ var totalMb=n*per;
+ $("libTotal").innerHTML=totalMb>=1000?fmt(totalMb/1000,2)+' <small>GB</small>':fmt(totalMb,0)+' <small>MB</small>';
+ function count(sizeMb,label){return '<div class="row"><span>'+label+'</span><b>'+fmt(Math.floor(totalMb/sizeMb))+'</b></div>';}
+ $("libRows").innerHTML=
+  count(0.35,"Textbooks, plain text (~0.35 MB each)")+
+  count(1.2,"Field guides with diagrams (~1.2 MB)")+
+  count(4,"Mixtape Side B programs (~4 MB)")+
+  count(12,"Offline map regions (~12 MB)")+
+  '<div class="row"><span>Index + delta tapes overhead</span><b>~5% of shoebox</b></div>';
+}
+["tapeCount","libTape"].forEach(function(id){$(id).addEventListener("input",library)});
+library();
+
+/* ---------- Room Ears ---------- */
+var NODES=[
+ {id:"lamp",name:"Desk lamp",icon:"◉",on:false},
+ {id:"fan",name:"Fan",icon:"✳",on:false},
+ {id:"plant",name:"Plant light",icon:"❀",on:false}
+];
+var counter=0,lastCode=null;
+function renderNodes(){
+ $("nodes").innerHTML=NODES.map(function(n){
+  return '<div class="node'+(n.on?" on":"")+'"><div class="lamp" aria-hidden="true">'+n.icon+'</div><b>'+n.name+'</b><div class="state">relay '+(n.on?"CLOSED · ON":"OPEN · OFF")+' · low-voltage</div></div>';
+ }).join("");
+}
+function logRoom(msg){$("roomLog").textContent=msg;}
+function sendCode(id,isReplay){
+ var node=NODES.filter(function(n){return n.id===id})[0];
+ if(isReplay){
+   if(!lastCode){logRoom("Nothing recorded yet — send a code first, then try replaying it.");return;}
+   var ctx=audio(),t=ctx.currentTime+0.05;
+   tone(880,t,0.09);tone(880,t+0.14,0.09);
+   logRoom("⚠ REPLAY REJECTED — code #"+lastCode.counter+" for "+lastCode.id+" was already used.\nRolling counter is now "+counter+"; the node only accepts the next code in sequence.\nA tape recording of yesterday's code opens nothing today.");
+   return;
+ }
+ counter++;
+ var code={id:id,counter:counter};
+ lastCode=code;
+ /* audible FSK-ish code: counter chirps + node tone */
+ var ctx2=audio(),t2=ctx2.currentTime+0.05;
+ var base={lamp:1320,fan:990,plant:1650}[id];
+ tone(660,t2,0.08);tone(base,t2+0.11,0.12);tone(base*1.5,t2+0.26,0.1);
+ node.on=!node.on; renderNodes();
+ logRoom("♪ code #"+counter+" → "+node.name+" relay "+(node.on?"CLOSED (on)":"OPEN (off)")+
+   "\nDecoded from audio FSK. Counter advanced; this exact code is now spent.");
+}
+document.querySelectorAll("[data-send]").forEach(function(b){
+ b.addEventListener("click",function(){sendCode(b.getAttribute("data-send"),false)});
+});
+$("replayBtn").addEventListener("click",function(){if(lastCode){sendCode(lastCode.id,true)}else{sendCode(null,true)}});
+$("failsafeBtn").addEventListener("click",function(){
+ NODES.forEach(function(n){n.on=false});renderNodes();
+ logRoom("Power cut. Every relay fell open — fail-safe OFF is the resting state.\nNo latch, no memory, no surprise restart. The counter survives in the node, so old codes stay spent.");
+});
+renderNodes();
+
+/* ---------- cost router ---------- */
+$("cfgShell").innerHTML=SHELLS.map(function(s){return '<option value="'+s.id+'">'+s.name+' ('+s.tier+')</option>'}).join("");
+$("cfgMat").innerHTML=MATERIALS.map(function(m){return '<option value="'+m.id+'">'+m.name+' — '+m.type+'</option>'}).join("");
+function cost(){
+ var shell=SHELLS.filter(function(s){return s.id===$("cfgShell").value})[0];
+ var mat=MATERIALS.filter(function(m){return m.id===$("cfgMat").value})[0];
+ var compute=parseFloat($("cfgCompute").value),qty=parseInt($("cfgQty").value,10);
+ var route,filPerKg,machineHr,reject,labor,tooling=0;
+ if(qty===1){route="Home printer — your bench, your filament";filPerKg=22;machineHr=0.35;reject=0.08;labor=0;}
+ else if(qty===10){route="Local print farm — batch of 10";filPerKg=19;machineHr=0.85;reject=0.06;labor=14;}
+ else if(qty===100){route="Print farm run — 100, parallel machines";filPerKg=16;machineHr=0.70;reject=0.05;labor=9;}
+ else{route="Tooling evaluation — injection molding vs farm";filPerKg=9;machineHr=0.18;reject=0.02;labor=6;tooling=8500/qty;}
+ var filament=shell.grams/1000*filPerKg;
+ var machine=shell.printH*machineHr;
+ var transport=27, batteryCost=shell.id==="bench"?18:24, hardware=11;
+ var subtotal=filament+machine+shell.elec+transport+batteryCost+hardware+compute+mat.price+labor+tooling;
+ var rejectCost=subtotal*reject/(1-reject);
+ var total=subtotal+rejectCost;
+ var lines=[
+  ["Shell filament — "+shell.grams+" g PETG @ "+money(filPerKg)+"/kg",filament],
+  ["Machine time — "+shell.printH+" h @ "+money(machineHr)+"/h",machine],
+  ["Deck electronics ("+shell.tier+")",shell.elec],
+  ["Cassette transport mechanism",transport],
+  ["Battery pack",batteryCost],
+  ["Screws, contacts, head, hardware",hardware],
+  ["Compute sled",compute],
+  ["Tape in box — "+mat.name,mat.price],
+  ["Assembly + test labor",labor]
+ ];
+ if(tooling>0){lines.push(["Tooling amortized over "+fmt(qty),tooling]);}
+ lines.push(["Reject allowance ("+Math.round(reject*100)+"% expected rejects)",rejectCost]);
+ $("costRows").innerHTML=lines.map(function(l){
+   return '<tr><td>'+l[0]+'</td><td class="num">'+money(l[1])+'</td></tr>';
+ }).join("")+'<tr><td><b>Total per deck</b></td><td class="num"><b>'+money(total)+'</b></td></tr>'+
+ '<tr><td>Run total × '+fmt(qty)+'</td><td class="num">'+money(total*qty)+'</td></tr>';
+ $("routeOut").innerHTML='<div class="row"><span>Route</span><b style="font-family:inherit">'+route+'</b></div>'+
+  '<div class="row"><span>Print time / deck</span><b>'+shell.printH+' h</b></div>'+
+  '<div class="row"><span>Reject assumption</span><b>'+Math.round(reject*100)+'%</b></div>';
+}
+["cfgShell","cfgMat","cfgCompute","cfgQty"].forEach(function(id){$(id).addEventListener("input",cost)});
+cost();
+
+
+/* ---------- Reed-Solomon dropout simulator ---------- */
+var rsRate=44, rsMode="erasure";
+function rsSim(){
+ var ms=parseFloat($("dropMs").value);
+ $("dropMsVal").textContent=ms+" ms";
+ var corrupted=Math.ceil(ms/1000*rsRate*1000/8);
+ var budget=rsMode==="erasure"?64:32;
+ var depth=Math.max(1,Math.ceil(corrupted/budget));
+ var perBlock=Math.ceil(corrupted/depth);
+ var blockSecs=279*8/(rsRate*1000);
+ var bufferKB=depth*279/1024;
+ var spanSecs=depth*blockSecs;
+ var payload=rsRate*191/279;
+ $("rsCorrupt").innerHTML=fmt(corrupted)+' <small>bytes</small>';
+ var pct=Math.min(100,corrupted/279*100);
+ $("rsBurstFill").style.width=pct+"%";
+ $("rsBurstLbl").textContent="burst vs one 279 B frame ("+fmt(pct,0)+"%)";
+ $("rsRows").innerHTML=
+  '<div class="row"><span>Correction budget / codeword</span><b>'+budget+' bytes ('+(rsMode==="erasure"?"erasures":"unknown errors")+')</b></div>'+
+  '<div class="row"><span>Survives in a single codeword?</span><b>'+(corrupted<=budget?"yes":"no — interleave required")+'</b></div>'+
+  '<div class="row"><span>Interleaving depth needed</span><b>'+depth+' codewords</b></div>'+
+  '<div class="row"><span>Damage per codeword after interleave</span><b>'+perBlock+' bytes</b></div>'+
+  '<div class="row"><span>Interleave buffer</span><b>'+fmt(bufferKB,1)+' KB</b></div>'+
+  '<div class="row"><span>Interleave span (latency)</span><b>'+fmt(spanSecs,2)+' s of tape</b></div>'+
+  '<div class="row"><span>Payload rate at this physical rate</span><b>'+fmt(payload,1)+' kbps</b></div>';
+ var v=$("rsVerdict");
+ if(depth<=8){v.innerHTML='<span class="pass">✓ Comfortable</span> — depth '+depth+' is cheap in buffer and latency.';}
+ else if(depth<=32){v.innerHTML='<span class="warn">⚠ Workable, not free</span> — depth '+depth+' costs '+fmt(bufferKB,0)+' KB and '+fmt(spanSecs,1)+' s of span. Fine for library tapes, heavy for lessons.';}
+ else{v.innerHTML='<span class="fail">✗ Burst too long for this rate</span> — depth '+depth+' is a latency and memory problem. Drop the bitrate, shorten dropouts (better tape path), or accept the loss.';}
+}
+document.querySelectorAll("#rsRateBtns button").forEach(function(b){
+ b.addEventListener("click",function(){
+  rsRate=parseFloat(b.getAttribute("data-rate"));
+  document.querySelectorAll("#rsRateBtns button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  rsSim();
+ });
+});
+document.querySelectorAll("#rsModeBtns button").forEach(function(b){
+ b.addEventListener("click",function(){
+  rsMode=b.getAttribute("data-mode");
+  document.querySelectorAll("#rsModeBtns button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  rsSim();
+ });
+});
+$("dropMs").addEventListener("input",rsSim);
+rsSim();
+
+
+/* ---------- Lazarus shards ---------- */
+var shardLost=[false,false,false,false,false,false,false,false,false];
+function renderShards(){
+ $("shardGrid").innerHTML=shardLost.map(function(lost,i){
+  return '<button class="shard'+(lost?" lost":"")+'" data-shard="'+i+'" aria-pressed="'+lost+'">SHARD<br>'+(i+1)+' / 9<br>'+(lost?"LOST":"OK")+'</button>';
+ }).join("");
+ document.querySelectorAll("[data-shard]").forEach(function(b){
+  b.addEventListener("click",function(){var i=parseInt(b.getAttribute("data-shard"),10);shardLost[i]=!shardLost[i];renderShards();});
+ });
+ var alive=shardLost.filter(function(x){return !x}).length, v=$("shardVerdict");
+ if(alive>=5){v.innerHTML='<span class="pass">✓ '+alive+' of 9 shards present</span> — volume restores byte-identical; hashes verify.'+(alive<9?' Heal can rebuild the missing '+(9-alive)+'.':'');}
+ else{v.innerHTML='<span class="fail">✗ Only '+alive+' of 9 shards</span> — below the 5-shard threshold. Restore fails closed; nothing half-recovered is presented as whole.';}
+}
+$("healBtn").addEventListener("click",function(){
+ var alive=shardLost.filter(function(x){return !x}).length;
+ if(alive>=5){shardLost=shardLost.map(function(){return false});renderShards();
+  $("shardVerdict").innerHTML='<span class="pass">✓ Healed</span> — lost shards rebuilt from survivors, re-hashed, manifest re-signed with a new review date.';}
+ else{renderShards();}
+});
+$("resetShards").addEventListener("click",function(){shardLost=shardLost.map(function(){return false});renderShards();});
+renderShards();
+
+/* ---------- Resonant Ear comb ---------- */
+var REEDS=[220,262,330,440,523,659,880,1047,1319,1760,2637,3520];
+function combRender(){
+ var f=parseFloat($("combFreq").value),q=parseFloat($("combQ").value);
+ $("combFreqVal").textContent=fmt(f)+" Hz";$("combQVal").textContent="Q = "+q;
+ var best=0,bestR=-1;
+ var html=REEDS.map(function(f0,i){
+  var r=1/Math.sqrt(1+Math.pow(2*q*(f-f0)/f0,2));
+  if(r>bestR){bestR=r;best=i;}
+  var h=Math.round(12+r*118);
+  var glow=r>0.6?'box-shadow:0 0 22px rgba(255,200,60,.85);':'';
+  return '<div class="tooth"><i style="height:'+h+'px;'+glow+'"></i><span>'+f0+'</span></div>';
+ }).join("");
+ $("combTeeth").innerHTML=html;
+ var f0=REEDS[best],tau=q/(Math.PI*f0)*1000;
+ $("combOut").innerHTML=
+  '<div class="row"><span>Nearest reed</span><b>'+fmt(f0)+' Hz</b></div>'+
+  '<div class="row"><span>Sympathetic response</span><b>'+Math.round(bestR*100)+'%</b></div>'+
+  '<div class="row"><span>Ring-up time (τ ≈ Q/πf)</span><b>'+fmt(tau,0)+' ms</b></div>'+
+  '<div class="row"><span>Character</span><b style="font-family:inherit;font-weight:400">'+(q>=100?"exact, slow, rings long":q>=30?"balanced — note-exact, usable speed":"fast and forgiving, notes blur")+'</b></div>';
+}
+["combFreq","combQ"].forEach(function(id){$(id).addEventListener("input",combRender)});
+document.querySelectorAll("[data-note]").forEach(function(b){
+ b.addEventListener("click",function(){$("combFreq").value=b.getAttribute("data-note");combRender();});
+});
+$("combPlay").addEventListener("click",function(){
+ var f=parseFloat($("combFreq").value),ctx=audio();
+ tone(f,ctx.currentTime+0.05,1.1,"sine",0.14);
+ tone(f*2,ctx.currentTime+0.05,0.5,"sine",0.04);
+});
+combRender();
+
+/* ---------- optical strip projector ---------- */
+function setProjector(wall){
+ $("projSvg").classList.toggle("wall",wall);
+ $("projSensor").setAttribute("aria-pressed",wall?"false":"true");
+ $("projWall").setAttribute("aria-pressed",wall?"true":"false");
+ $("projCaption").textContent=wall
+  ? "Mirror flipped: the same frame leaves the deck and lands on the wall — watched by humans, no decode."
+  : "Mirror parked: frame lands on the sensor, every pixel decoded, checksums verified.";
+}
+$("projSensor").addEventListener("click",function(){setProjector(false)});
+$("projWall").addEventListener("click",function(){setProjector(true)});
+
+function stripCalc(){
+ var w=parseFloat($("stripW").value),len=parseFloat($("stripL").value),
+     pitch=parseFloat($("stripPitch").value),derate=parseFloat($("stripDerate").value);
+ $("stripWVal").textContent=fmt(w,2)+" mm";
+ $("stripLVal").textContent=fmt(len)+" m";
+ $("stripPitchVal").textContent=fmt(pitch,1)+" µm";
+ $("stripDerateVal").textContent=derate+"%";
+ var across=Math.floor(w*1000/pitch),along=Math.floor(len*1e6/pitch),total=across*along;
+ var rawMB=total/8/1e6,usableMB=rawMB*derate/100;
+ var frames4k=total/8.3e6;
+ function cap(mb){return mb>=1000?fmt(mb/1000,2)+" GB":fmt(mb,0)+" MB";}
+ $("stripCap").innerHTML="≈"+cap(rawMB).replace(" "," <small>")+"</small>";
+ $("stripRows").innerHTML=
+  '<div class="row"><span>Pixels across × along</span><b>'+fmt(across)+' × '+fmt(along)+'</b></div>'+
+  '<div class="row"><span>Total pixels</span><b>'+fmt(total/1e9,2)+' billion</b></div>'+
+  '<div class="row"><span>Raw @ 1 bit / pixel</span><b>'+cap(rawMB)+'</b></div>'+
+  '<div class="row"><span>Usable after '+derate+'% derating</span><b>'+cap(usableMB)+'</b></div>'+
+  '<div class="row"><span>vs magnetic whole tape (≈19.9 MB)</span><b>×'+fmt(usableMB/19.9,0)+' usable</b></div>'+
+  '<div class="row"><span>4K still frames (8.3 Mpx each)</span><b>'+fmt(Math.floor(frames4k))+' frames</b></div>'+
+  '<div class="row"><span>…as 60 fps video</span><b>'+fmt(frames4k/60,1)+' seconds</b></div>';
+ $("killFrames").textContent=fmt(Math.floor(frames4k))+" frames ("+fmt(frames4k/60,1)+" s at 60 fps)";
+ var v=$("stripVerdict");
+ if(pitch<=5){v.innerHTML='<span class="warn">⚠ Theoretical</span> — '+fmt(pitch,1)+' µm pitch demands print/exposure and focus proof before this number is believed.';}
+ else if(usableMB>=100){v.innerHTML='<span class="pass">✓ Archive-class density</span> — even derated, the optical layer dwarfs the magnetic side. Bandwidth, not capacity, is the limit.';}
+ else{v.innerHTML='<span class="warn">⚠ Modest strip</span> — widen it, lengthen it, or tighten pitch; area is the whole game.';}
+}
+["stripW","stripL","stripPitch","stripDerate"].forEach(function(id){
+ $(id).addEventListener("input",function(){
+  document.querySelectorAll("[data-strip]").forEach(function(b){b.setAttribute("aria-pressed","false")});
+  stripCalc();
+ });
+});
+document.querySelectorAll("[data-strip]").forEach(function(b){
+ b.addEventListener("click",function(){
+  var p=b.getAttribute("data-strip").split(",");
+  $("stripW").value=p[0];$("stripL").value=p[1];$("stripPitch").value=p[2];
+  document.querySelectorAll("[data-strip]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  stripCalc();
+ });
+});
+stripCalc();
+
+/* magnified frame: deterministic data matrix beside a color block */
+(function drawFrame(){
+ var cv=$("frameCanvas"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var seed=1234567;
+ function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+ ctx.fillStyle="#f3efe2";ctx.fillRect(0,0,W,H);
+ /* sprocket holes */
+ ctx.fillStyle="#181b17";
+ for(var y=26;y<H-20;y+=52){ctx.fillRect(14,y,20,30);ctx.fillRect(W-34,y,20,30);}
+ /* frame border */
+ ctx.strokeStyle="#181b17";ctx.lineWidth=4;ctx.strokeRect(52,34,W-104,H-68);
+ /* fiducials */
+ function fiducial(x,y,dx,dy){
+  ctx.strokeStyle="#b14e18";ctx.lineWidth=7;ctx.beginPath();
+  ctx.moveTo(x+dx*44,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*44);ctx.stroke();
+  ctx.fillStyle="#b14e18";ctx.beginPath();ctx.arc(x+dx*20,y+dy*20,7,0,Math.PI*2);ctx.fill();
+ }
+ fiducial(74,56,1,1);fiducial(W-74,56,-1,1);fiducial(74,H-56,1,-1);fiducial(W-74,H-56,-1,-1);
+ /* sync + checksum strip */
+ ctx.fillStyle="#181b17";ctx.fillRect(140,52,W-280,34);
+ ctx.fillStyle="#f3efe2";ctx.font="600 21px 'IBM Plex Mono',monospace";
+ ctx.fillText("SYNC · FRAME 0042 · SHA-256 9f2c…a41d",158,76);
+ /* color image block */
+ var ix=140,iy=112,iw=330,ih=300;
+ var grad=ctx.createLinearGradient(0,iy,0,iy+ih);
+ grad.addColorStop(0,"#e8a34c");grad.addColorStop(0.55,"#c95f2e");grad.addColorStop(1,"#5d2a1a");
+ ctx.fillStyle=grad;ctx.fillRect(ix,iy,iw,ih);
+ ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(ix+iw*0.68,iy+ih*0.34,44,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#0d6e5f";ctx.beginPath();
+ ctx.moveTo(ix,iy+ih);ctx.lineTo(ix+iw*0.34,iy+ih*0.52);ctx.lineTo(ix+iw*0.58,iy+ih);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#123f36";ctx.beginPath();
+ ctx.moveTo(ix+iw*0.42,iy+ih);ctx.lineTo(ix+iw*0.74,iy+ih*0.62);ctx.lineTo(ix+iw,iy+ih);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#181b17";ctx.lineWidth=3;ctx.strokeRect(ix,iy,iw,ih);
+ /* data matrix */
+ var mx=506,my=112,cell=11,cols=28,rows=27;
+ for(var r=0;r<rows;r++){for(var c=0;c<cols;c++){
+  if(rnd()<0.5){ctx.fillStyle="#181b17";ctx.fillRect(mx+c*cell,my+r*cell,cell-1.5,cell-1.5);}
+ }}
+ ctx.strokeStyle="#181b17";ctx.strokeRect(mx-4,my-4,cols*cell+8,rows*cell+8);
+ /* RS parity band */
+ var py=H-108;
+ for(var x=140;x<W-140;x+=16){
+  ctx.fillStyle=((x/16)%2===0)?"#0d6e5f":"#45bfa4";
+  ctx.fillRect(x,py,13,34);
+ }
+ ctx.fillStyle="#181b17";ctx.font="600 19px 'IBM Plex Mono',monospace";
+ ctx.fillText("COLOR IMAGE",ix,iy+ih+34);
+ ctx.fillText("DATA MATRIX",mx,my+rows*cell+34);
+ ctx.fillText("RS PARITY",140,py+58);
+})();
+
+
+/* ---------- little discs + NFC hub ---------- */
+(function(){
+ var stage=$("discStage"),log=$("discLog"),broken=false,restored=false,spinning=false;
+ /* groove waveform: a wavy ring, amplitude = the "music" */
+ var d="",cx=160,cy=160;
+ for(var i=0;i<=360;i++){
+   var a=i*Math.PI/180;
+   var amp=7*Math.sin(a*3)+5*Math.sin(a*11+1.3)+3*Math.sin(a*23);
+   var r=112+amp, x=cx+r*Math.cos(a), y=cy+r*Math.sin(a);
+   d+=(i===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);
+ }
+ $("grooveWave").setAttribute("d",d+"Z");
+ /* optical matrix band: deterministic dots between groove and rim */
+ var seed=987654,html="";
+ function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+ for(var ring=0;ring<2;ring++){
+   var rr=ring?143:134,count=ring?72:64;
+   for(var j=0;j<count;j++){
+     if(rnd()<0.45)continue;
+     var aa=j/count*Math.PI*2;
+     html+='<rect x="'+(cx+rr*Math.cos(aa)-2.2).toFixed(1)+'" y="'+(cy+rr*Math.sin(aa)-2.2).toFixed(1)+'" width="4.4" height="4.4"/>';
+   }
+ }
+ $("discMatrix").innerHTML=html;
+ function say(m){log.textContent=m;}
+ function spin(on){spinning=on;stage.classList.toggle("spinning",on);
+   $("discPlay").textContent=on?"■ Stop":"▶ Play the groove";}
+ function melody(clean){
+   var ctx=audio(),t=ctx.currentTime+0.06;
+   var notes=[523.25,587.33,659.25,783.99,659.25,587.33,523.25];
+   var filt=ctx.createBiquadFilter();filt.type="lowpass";
+   filt.frequency.value=clean?6500:1300;filt.connect(ctx.destination);
+   notes.forEach(function(f,i){
+     var o=ctx.createOscillator(),g=ctx.createGain(),t0=t+i*0.24;
+     o.type=clean?"sine":"triangle";
+     o.frequency.setValueAtTime(f*(clean?1:0.995+Math.random()*0.01),t0);
+     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.16,t0+0.02);
+     g.gain.setValueAtTime(0.16,t0+0.18);g.gain.linearRampToValueAtTime(0,t0+0.24);
+     o.connect(g);g.connect(filt);o.start(t0);o.stop(t0+0.26);
+   });
+   if(!clean){ /* groove crackle */
+     var len=ctx.sampleRate*1.8,buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+     for(var k=0;k<len;k++){ch[k]=(Math.random()<0.0012)?(Math.random()*2-1)*0.5:0;}
+     var src=ctx.createBufferSource();src.buffer=buf;
+     var ng=ctx.createGain();ng.gain.value=0.5;src.connect(ng);ng.connect(filt);src.start(t);
+   }
+   return notes.length*0.24;
+ }
+ $("discPlay").addEventListener("click",function(){
+   if(spinning){spin(false);say(broken&&!restored?"Stopped. The crack is still there — tap the hub.":"Stopped.");return;}
+   if(broken&&!restored){
+     var ctx=audio();tone(180,ctx.currentTime+0.05,0.14,"sawtooth",0.08);
+     say("The needle hits the crack — skip, thump, silence. The groove is gone.\nBut look at the label: the NFC hub survived. Tap it to the deck.");
+     return;
+   }
+   spin(true);
+   var dur=melody(restored);
+   say(restored
+     ? "Playing the restored copy — the digital master Lazarus pulled from the surviving shards. Cleaner than the groove ever was."
+     : "Playing the groove: honest lo-fi, crackle and all. Loud notes wobble wider — watch the orange ring.");
+   setTimeout(function(){if(spinning){spin(false);say(restored?"Restored playback finished. The disc is still broken; the song isn't.":"Groove finished. Now try breaking the disc.");}},dur*1000+250);
+ });
+ $("discBreak").addEventListener("click",function(){
+   if(broken)return;
+   broken=true;restored=false;spin(false);
+   stage.classList.add("broken");
+   $("discBreak").disabled=true;$("discTap").disabled=false;
+   var ctx=audio();tone(90,ctx.currentTime+0.05,0.2,"square",0.07);
+   say("CRACK. Groove split, matrix band torn — the plastic is done.\nThe NFC hub in the label is unharmed (green ring): manifest, hash, and pointer intact. It never held the song. It holds the way back.");
+ });
+ $("discTap").addEventListener("click",function(){
+   if(!broken||restored)return;
+   $("discTap").disabled=true;
+   say("Hub tapped. Deck reads manifest: REM-DISC-0007 · SHA-256 9f2c…a41d · shard map 5-of-9.\nAsking Lazarus for the surviving shards…");
+   setTimeout(function(){
+     restored=true;
+     say("Lazarus: 7 of 9 shards present — volume restored, hash verified ✓.\nPress play: the deck plays the surviving copy. The broken disc stays on the shelf as the souvenir it now is.");
+   },900);
+ });
+ $("discReset").addEventListener("click",function(){
+   broken=false;restored=false;spin(false);
+   stage.classList.remove("broken");
+   $("discBreak").disabled=false;$("discTap").disabled=true;
+   say("Fresh blank, embossed and labeled. Disc intact — play it, then break it again. The hub doesn't mind.");
+ });
+})();
+
+/* ---------- kids everything-box: carry forms + modes ---------- */
+var CARRY=[
+ {id:"case",name:"Remy Case — lunchbox carry box",desc:"The full everything-box: deck, projector, speaker, and battery under a handle, six cartridge slots in the lid, figure dock on top. Projects on wall, tent, or ceiling; USB-C charge; offline library inside. The shareable family and classroom unit.",
+  rows:[["Carries","6 cartridges + figure dock"],["Projects","wall · tent · ceiling"],["Power","enclosed battery, USB-C charge"],["Best for","home base, sharing, classroom"]],
+  art:'<svg width="220" height="130" viewBox="0 0 220 130"><path d="M70 34 V22 a10 10 0 0 1 10-10 h60 a10 10 0 0 1 10 10 v12" fill="none" stroke="var(--ink)" stroke-width="5"/><rect x="34" y="34" width="152" height="82" rx="14" fill="none" stroke="var(--ferric)" stroke-width="5"/><rect x="34" y="62" width="152" height="4" fill="var(--signal)"/><circle cx="74" cy="90" r="13" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="146" cy="90" r="13" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="96" y="42" width="28" height="12" rx="4" fill="var(--signal)"/></svg>'},
+ {id:"purse",name:"Purse — crossbody carry",desc:"Girls carry it like a purse because it is one: crossbody strap, cartridge pockets like makeup slots, a character figure as a charm on the strap, projector flap inside. Lessons where the lip gloss would be.",
+  rows:[["Carries","cartridges in makeup-style slots"],["Charm","character figure on the strap"],["Projects","projector flap inside"],["Best for","museums, travel days, every day"]],
+  art:'<svg width="220" height="130" viewBox="0 0 220 130"><path d="M52 118 C60 40 96 8 150 6 C182 5 196 30 198 62" fill="none" stroke="var(--ink)" stroke-width="5"/><rect x="42" y="62" width="136" height="58" rx="16" fill="none" stroke="var(--ferric)" stroke-width="5"/><path d="M42 84 h136" stroke="var(--signal)" stroke-width="4"/><rect x="96" y="76" width="28" height="14" rx="5" fill="var(--signal)"/><circle cx="196" cy="84" r="11" fill="var(--amber)"/></svg>'},
+ {id:"backpack",name:"Mini backpack — character-face shell",desc:"Character-face shell with a clear cartridge window pocket, so kids see their lesson tapes. Figure dock on the front, projector flap in the top lid, tap-card pockets on the straps. Lunchbox-size for little ones, school-size for bigger kids.",
+  rows:[["Carries","clear window pocket + strap pockets"],["Dock","figure dock on the front"],["Projects","projector flap in top lid"],["Sizes","lunchbox-size · school-size"]],
+  art:'<svg width="220" height="130" viewBox="0 0 220 130"><path d="M86 26 a24 16 0 0 1 48 0" fill="none" stroke="var(--ink)" stroke-width="5"/><rect x="58" y="24" width="104" height="98" rx="26" fill="none" stroke="var(--ferric)" stroke-width="5"/><circle cx="90" cy="58" r="7" fill="var(--ink)"/><circle cx="130" cy="58" r="7" fill="var(--ink)"/><path d="M92 76 q18 14 36 0" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="78" y="92" width="64" height="22" rx="7" fill="none" stroke="var(--signal)" stroke-width="4"/></svg>'},
+ {id:"belt",name:"Belt pack — hands-free minimum",desc:"The lightest shell: deck core, a few cartridges, figure on the belt loop. For hikes, bikes, and kids who travel light. Same media, smallest footprint.",
+  rows:[["Carries","a few cartridges + figure"],["Projects","via wall kit or phone tap"],["Power","enclosed battery"],["Best for","hikes, bikes, light travel"]],
+  art:'<svg width="220" height="130" viewBox="0 0 220 130"><path d="M8 52 h204 M8 78 h204" stroke="var(--ink)" stroke-width="5"/><rect x="62" y="38" width="96" height="62" rx="18" fill="none" stroke="var(--ferric)" stroke-width="5"/><rect x="62" y="62" width="96" height="4" fill="var(--signal)"/><rect x="98" y="56" width="24" height="13" rx="4" fill="var(--signal)"/></svg>'},
+ {id:"roll",name:"Travel roll — soft pockets, shade screen",desc:"A soft roll with pockets for tapes, discs, cards, and figures. The projector flap doubles as a shade screen for daylight projection and a seat-back screen on a plane.",
+  rows:[["Carries","tapes · discs · cards · figures"],["Screen","flap doubles as shade screen"],["Projects","daylight + seat-back"],["Best for","planes, road trips, sleepovers"]],
+  art:'<svg width="220" height="130" viewBox="0 0 220 130"><rect x="26" y="30" width="168" height="72" rx="12" fill="none" stroke="var(--ferric)" stroke-width="5"/><path d="M68 30 v72 M110 30 v72 M152 30 v72" stroke="var(--signal)" stroke-width="4"/><circle cx="47" cy="62" r="11" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="78" y="50" width="22" height="28" rx="4" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="173" cy="62" r="11" fill="var(--amber)"/></svg>'},
+ {id:"wallkit",name:"Wall kit — projector + IR touch frame",desc:"Not a carry form but the home base the carry forms plug into: projector plus stick-on IR touch frame strips for a wall or door. Characters life-size, press-to-play games, block coding at arm's length.",
+  rows:[["Carries","lives on the wall"],["Touch","IR frame strips, press-to-play"],["Projects","life-size characters"],["Best for","home, classroom, tent wall"]],
+  art:'<svg width="220" height="130" viewBox="0 0 220 130"><rect x="96" y="14" width="108" height="102" rx="8" fill="none" stroke="var(--signal)" stroke-width="4"/><circle cx="150" cy="52" r="17" fill="var(--amber)"/><path d="M122 116 q28-34 56 0" fill="none" stroke="var(--ferric)" stroke-width="5"/><rect x="16" y="54" width="34" height="24" rx="6" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M50 58 L96 26 M50 74 L96 104" stroke="rgba(255,200,60,.8)" stroke-width="4"/></svg>'}
+];
+var carryBtns=$("carryBtns");
+CARRY.forEach(function(c,i){
+ var b=document.createElement("button");b.textContent=c.name.split(" — ")[0];b.setAttribute("aria-pressed",i===0?"true":"false");
+ b.addEventListener("click",function(){showCarry(i)});carryBtns.appendChild(b);
+});
+function showCarry(i){
+ var c=CARRY[i];
+ Array.prototype.forEach.call(carryBtns.children,function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+ $("carryArt").innerHTML=c.art;$("carryName").textContent=c.name;$("carryDesc").textContent=c.desc;
+ $("carryRows").innerHTML=c.rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b style="font-family:inherit;font-weight:400">'+r[1]+'</b></div>'}).join("")+
+  '<div class="row"><span>Cartridge standard</span><b>same in every shell</b></div>';
+}
+showCarry(0);
+
+var MODES=[
+ {name:"Museum mode — quiet hunt",desc:"Library museum passes become lesson days. A scavenger-hunt cartridge ties exhibits to NFC tap points; the character guides the hunt along a parent-approved route, and the box stays museum-quiet.",
+  rows:[["Speaker","quiet cap"],["Listening","headphone jack + sibling splitter"],["Projector","dimmed"],["Hunt","NFC tap points at exhibits, parent-approved route"]]},
+ {name:"Travel mode — fully offline",desc:"Airplane-safe and off-grid: every lesson already on the cartridge, nothing needs phone data, seat-back shade screen for projection, swappable enclosed battery for the long haul.",
+  rows:[["Connectivity","none required — offline library"],["Screen","seat-back shade screen"],["Power","swappable enclosed battery"],["Data","zero phone data, zero accounts"]]},
+ {name:"Touch wall — press and play",desc:"Projector plus IR touch frame: characters life-size on the wall, kids press to play, AI responds to the actions of play — processed on-device only, camera cover and parent indicator always in reach. Daylight brightness is the honest limit; shade and throw distance are part of the spec.",
+  rows:[["Sensing","IR touch frame + on-device only"],["Characters","life-size, press-to-play"],["Privacy","physical camera cover · parent indicator"],["Limit","daylight brightness — shade required"]]}
+];
+var modeBtns=$("modeBtns");
+MODES.forEach(function(m,i){
+ var b=document.createElement("button");b.textContent=m.name.split(" — ")[0];b.setAttribute("aria-pressed",i===0?"true":"false");
+ b.addEventListener("click",function(){showMode(i)});modeBtns.appendChild(b);
+});
+function showMode(i){
+ var m=MODES[i];
+ Array.prototype.forEach.call(modeBtns.children,function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+ $("modeName").textContent=m.name;$("modeDesc").textContent=m.desc;
+ $("modeRows").innerHTML=m.rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b style="font-family:inherit;font-weight:400">'+r[1]+'</b></div>'}).join("");
+}
+showMode(0);
+
+/* ---------- kids beat box demo ---------- */
+(function(){
+ var TRACKS=["KICK","HAT","CLAP","BASS"];
+ var grid=TRACKS.map(function(){return [false,false,false,false,false,false,false,false]});
+ var starter=[[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,1],[0,0,0,0,1,0,0,0],[1,0,0,1,0,0,1,0]];
+ var playing=false,step=0,timer=null,noiseBuf=null;
+ function render(){
+  var html="";
+  TRACKS.forEach(function(name,t){
+   html+='<span class="track-lbl">'+name+'</span>';
+   for(var s=0;s<8;s++){
+    html+='<button class="pad" data-t="'+t+'" data-s="'+s+'" aria-pressed="'+grid[t][s]+'" aria-label="'+name+' step '+(s+1)+(grid[t][s]?" on":" off")+'">'+(grid[t][s]?"●":"·")+'</button>';
+   }
+  });
+  $("beatGrid").innerHTML=html;
+  document.querySelectorAll(".pad").forEach(function(p){
+   p.addEventListener("click",function(){
+    var t=parseInt(p.getAttribute("data-t"),10),s=parseInt(p.getAttribute("data-s"),10);
+    grid[t][s]=!grid[t][s];render();markStep();
+    if(grid[t][s]){playSound(t,audio().currentTime+0.02);}
+   });
+  });
+ }
+ function markStep(){
+  document.querySelectorAll(".pad").forEach(function(p){
+   p.classList.toggle("now",playing&&parseInt(p.getAttribute("data-s"),10)===step);
+  });
+ }
+ function noise(ctx){
+  if(!noiseBuf){var len=ctx.sampleRate*0.5;noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+   var ch=noiseBuf.getChannelData(0);for(var i=0;i<len;i++){ch[i]=Math.random()*2-1;}}
+  var src=ctx.createBufferSource();src.buffer=noiseBuf;return src;
+ }
+ function playSound(t,when){
+  var ctx=audio();
+  if(t===0){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";
+   o.frequency.setValueAtTime(150,when);o.frequency.exponentialRampToValueAtTime(48,when+0.14);
+   g.gain.setValueAtTime(0.5,when);g.gain.exponentialRampToValueAtTime(0.001,when+0.18);
+   o.connect(g);g.connect(ctx.destination);o.start(when);o.stop(when+0.2);}
+  else if(t===1){var n=noise(ctx),f=ctx.createBiquadFilter(),g2=ctx.createGain();
+   f.type="highpass";f.frequency.value=7000;
+   g2.gain.setValueAtTime(0.16,when);g2.gain.exponentialRampToValueAtTime(0.001,when+0.05);
+   n.connect(f);f.connect(g2);g2.connect(ctx.destination);n.start(when);n.stop(when+0.07);}
+  else if(t===2){var n2=noise(ctx),f2=ctx.createBiquadFilter(),g3=ctx.createGain();
+   f2.type="bandpass";f2.frequency.value=1600;f2.Q.value=1.2;
+   g3.gain.setValueAtTime(0.32,when);g3.gain.exponentialRampToValueAtTime(0.001,when+0.16);
+   n2.connect(f2);f2.connect(g3);g3.connect(ctx.destination);n2.start(when);n2.stop(when+0.18);}
+  else{tone(110,when,0.22,"triangle",0.3);tone(220,when,0.12,"sine",0.08);}
+ }
+ function tick(){
+  var when=audio().currentTime+0.03;
+  for(var t=0;t<4;t++){if(grid[t][step]){playSound(t,when);}}
+  markStep();
+  step=(step+1)%8;
+ }
+ function setPlaying(on){
+  playing=on;
+  $("beatPlay").setAttribute("aria-pressed",on?"true":"false");
+  $("beatPlay").textContent=on?"■ Stop beat":"▶ Play beat";
+  if(on){audio();step=0;tick();
+   var bpm=parseFloat($("beatTempo").value);
+   timer=setInterval(tick,60000/bpm/2);
+   $("beatStatus").textContent="Looping at "+bpm+" BPM — 8 steps, then repeat. That repeat is the loop.";
+  }else{clearInterval(timer);timer=null;markStep();
+   $("beatStatus").textContent="Stopped. Tap pads to rewrite the program, then play it again.";}
+ }
+ $("beatPlay").addEventListener("click",function(){setPlaying(!playing)});
+ $("beatTempo").addEventListener("input",function(){
+  var bpm=parseFloat($("beatTempo").value);
+  $("beatTempoVal").textContent=bpm+" BPM";
+  if(playing){clearInterval(timer);timer=setInterval(tick,60000/bpm/2);
+   $("beatStatus").textContent="Looping at "+bpm+" BPM — tempo is just how fast the program runs.";}
+ });
+ $("beatPreset").addEventListener("click",function(){
+  grid=starter.map(function(r){return r.map(function(v){return !!v})});render();markStep();
+  $("beatStatus").textContent="Starter beat loaded: kick on 1 and 5 — halfway is step 5. Press play, then move one pad and hear the program change.";
+ });
+ $("beatClear").addEventListener("click",function(){
+  grid=TRACKS.map(function(){return [false,false,false,false,false,false,false,false]});
+  render();markStep();
+  $("beatStatus").textContent="Pads cleared — an empty program. Tap any pad to write the first instruction.";
+ });
+ $("beatTempoVal").textContent=$("beatTempo").value+" BPM";
+ grid=starter.map(function(r){return r.map(function(v){return !!v})});
+ render();
+})();
+
+/* ---------- kids field kit module dock ---------- */
+(function(){
+ var ART={
+  binoculars:'<svg width="230" height="150" viewBox="0 0 230 150"><g fill="none" stroke="#e8e2d2" stroke-width="5"><rect x="38" y="34" width="56" height="84" rx="14"/><rect x="136" y="34" width="56" height="84" rx="14"/><path d="M94 58 h42 M94 92 h42"/></g><circle cx="66" cy="96" r="17" fill="#0d6e5f"/><circle cx="164" cy="96" r="17" fill="#0d6e5f"/><circle cx="60" cy="90" r="5" fill="#e8e2d2"/><circle cx="158" cy="90" r="5" fill="#e8e2d2"/><rect x="103" y="40" width="24" height="16" rx="4" fill="#e07a35"/><text x="115" y="140" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">REAL GLASS · ZOOM LENS</text></svg>',
+  microscope:'<svg width="230" height="150" viewBox="0 0 230 150"><g fill="none" stroke="#e8e2d2" stroke-width="5" stroke-linecap="round"><path d="M70 132 h96 M118 132 V84 M118 84 q44 -6 40 -44"/><path d="M92 30 l34 34" stroke="#e07a35" stroke-width="13"/><rect x="84" y="94" width="76" height="9" fill="#e8e2d2" stroke="none"/></g><circle cx="122" cy="88" r="6" fill="#45bfa4"/><text x="115" y="146" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">MAGNIFIER → MICROSCOPE</text></svg>',
+  sound:'<svg width="230" height="150" viewBox="0 0 230 150"><path d="M52 62 h22 l34 -26 v78 l-34 -26 H52 Z" fill="#e07a35"/><g fill="none" stroke="#e8e2d2" stroke-width="5" stroke-linecap="round"><path d="M126 56 q18 19 0 38"/><path d="M146 42 q30 33 0 66"/><path d="M166 28 q42 47 0 94" stroke="#45bfa4"/></g><text x="115" y="140" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">SOUND DETECTOR</text></svg>',
+  light:'<svg width="230" height="150" viewBox="0 0 230 150"><circle cx="92" cy="70" r="28" fill="#ffd75e"/><path d="M92 42 a28 28 0 0 1 0 56 Z" fill="#8a6fd6"/><g stroke="#e8e2d2" stroke-width="5" stroke-linecap="round"><path d="M92 22 V10 M52 34 l-9 -9 M132 34 l9 -9 M44 70 H30 M140 70 h14 M54 106 l-9 9 M130 106 l9 9"/></g><text x="115" y="140" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">LIGHT / UV METER</text></svg>',
+  metal:'<svg width="230" height="150" viewBox="0 0 230 150"><path d="M70 26 v52 a30 30 0 0 0 60 0 V26" fill="none" stroke="#e07a35" stroke-width="20"/><rect x="58" y="18" width="24" height="18" fill="#e8e2d2"/><rect x="118" y="18" width="24" height="18" fill="#e8e2d2"/><circle cx="168" cy="104" r="17" fill="none" stroke="#ffd75e" stroke-width="5"/><text x="168" y="110" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="14" fill="#ffd75e">¢</text><text x="100" y="140" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">METAL DETECTOR</text></svg>',
+  weather:'<svg width="230" height="150" viewBox="0 0 230 150"><circle cx="66" cy="48" r="20" fill="#ffd75e"/><path d="M78 104 a24 24 0 0 1 4 -47 a30 30 0 0 1 56 8 a20 20 0 0 1 -2 39 Z" fill="#e8e2d2"/><g stroke="#45bfa4" stroke-width="5" stroke-linecap="round"><path d="M96 116 l-5 12 M124 116 l-5 12 M152 116 l-5 12"/></g><text x="115" y="146" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">WEATHER STATION</text></svg>',
+  water:'<svg width="230" height="150" viewBox="0 0 230 150"><path d="M92 16 q34 44 34 70 a34 34 0 1 1 -68 0 q0 -26 34 -70Z" fill="#45bfa4"/><rect x="148" y="34" width="20" height="84" rx="6" fill="#e8e2d2"/><rect x="152" y="86" width="12" height="12" fill="#e07a35"/><rect x="152" y="66" width="12" height="12" fill="#ffd75e"/><rect x="152" y="46" width="12" height="12" fill="#8a6fd6"/><text x="115" y="142" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">WATER TESTER</text></svg>',
+  recorder:'<svg width="230" height="150" viewBox="0 0 230 150"><rect x="42" y="22" width="146" height="92" rx="14" fill="none" stroke="#e8e2d2" stroke-width="5"/><circle cx="82" cy="62" r="17" fill="none" stroke="#e07a35" stroke-width="5"/><circle cx="148" cy="62" r="17" fill="none" stroke="#e07a35" stroke-width="5"/><circle cx="82" cy="62" r="4" fill="#e8e2d2"/><circle cx="148" cy="62" r="4" fill="#e8e2d2"/><rect x="58" y="92" width="26" height="12" rx="4" fill="#a4261f"/><rect x="94" y="92" width="26" height="12" rx="4" fill="#e8e2d2"/><rect x="130" y="92" width="26" height="12" rx="4" fill="#45bfa4"/><text x="115" y="140" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#d8d0ba">RETRO RECORDER</text></svg>'
+ };
+ var MODULES=[
+  {id:"binoculars",name:"Zoom binoculars — see it, capture it, name it",
+   desc:"Real lens, real glass, honest zoom printed on the shell. The kid finds the animal with their own eyes; the capture button saves what they saw and the on-device identifier names it — animals, plants, rocks, stars, letters — then the lesson cartridge makes it a journal page.",
+   rows:[["Optics","real zoom lens · optical range on shell"],["Capture","photo to the box only — no cloud upload"],["Identify","on-device: animals · plants · rocks · stars · letters"],["People","never identified — no face recognition, by design"]]},
+  {id:"microscope",name:"Magnifier / microscope — the small world",
+   desc:"Clip-on magnifier for trail finds, microscope head for the desk: leaf veins, sand grains, pond water. Focus is a chunky dial a kid can learn by feel, and the projected wall turns one slide into a class.",
+   rows:[["Range","magnifier to microscope head, one dock"],["Lesson","cells, crystals, tiny life — sketch what you see"],["Safety","LED light only, enclosed slide tray"],["Honesty","magnification printed, not inflated"]]},
+  {id:"sound",name:"Sound detector — ears with numbers",
+   desc:"A level meter and wave view for birdsong, rain on the tent, the Resonant Ear comb ringing. Kids learn that loud is a number, quiet is a place, and a waveform is a sound you can see.",
+   rows:[["Measures","sound level + waveform, on-device"],["Lesson","decibels, pitch, the comb as instrument"],["Privacy","levels and shapes — no recording by default"],["Pairs with","retro recorder, when narration is wanted"]]},
+  {id:"light",name:"Light / UV meter — invisible made visible",
+   desc:"Visible light for the projector-shade question, UV for the sunscreen lesson: measure the shade of the oak against the open field and watch the number fall. Science you can stand in.",
+   rows:[["Measures","visible lux + UV index, with error band"],["Lesson","shade, seasons, why hats exist"],["Safety","never aimed at eyes · no solar viewing"],["Honesty","index is an estimate, labeled as one"]]},
+  {id:"metal",name:"Metal detector — buried treasure, mostly bottle caps",
+   desc:"Sweep the coil, follow the rising tone, dig where allowed. Coins, keys, and the archaeology of the picnic ground — plus the lesson that a signal is a probability, not a promise.",
+   rows:[["Measures","metal proximity tone + meter"],["Lesson","magnetism, conductivity, patience"],["Rules","dig only where permitted, fill every hole"],["Honesty","finds are usually bottle caps — say so"]]},
+  {id:"weather",name:"Weather station — the sky, logged",
+   desc:"Temperature, humidity, pressure, light: the box keeps a weather diary on the cartridge, and the lesson graph grows day by day. A falling barometer becomes a story the kid predicted.",
+   rows:[["Measures","temperature · humidity · pressure · light"],["Lesson","graphs, forecasts, seasons"],["Storage","logged to cartridge, synced at home hub"],["Honesty","sensors drift — calibration is a lesson too"]]},
+  {id:"water",name:"Water tester — dip, read, wonder",
+   desc:"Test-strip reader for pond, creek, and rain barrel: pH and dissolved solids with a color chart the sensor reads so small eyes don't have to guess. A science instrument, never a drinking verdict.",
+   rows:[["Measures","pH + dissolved solids, strip-read"],["Lesson","acids, habitats, watershed"],["Safety","adult-supervised · wash hands after"],["Kill claim","never “safe to drink” — lesson only"]]},
+  {id:"recorder",name:"Retro recorder — their own documentary",
+   desc:"Tape-style voice journal with big chunky buttons: REC, STOP, PLAY, and reels that turn while it runs. Narration saves to the kid's own mixtape beside the finds it describes — the field journal you can hear.",
+   rows:[["Controls","chunky REC / STOP / PLAY, glove-friendly"],["Saves to","their mixtape, beside the journal page"],["Privacy","no cloud, no account, parent-approved sharing"],["Feel","reels turn — recording you can watch"]]}
+ ];
+ var journalEmpty=true, recTimer=null, recSecs=0, recOn=false;
+ function status(t){$("fieldStatus").textContent=t}
+ function journal(tag,text){
+  if(journalEmpty){$("fieldJournal").innerHTML="";journalEmpty=false}
+  var li=document.createElement("li");
+  li.innerHTML="<b>"+tag+"</b> "+text;
+  $("fieldJournal").appendChild(li);
+ }
+ function stopRec(silent){
+  if(recTimer){clearInterval(recTimer);recTimer=null}
+  recOn=false;
+  var b=$("recBtn"); if(b){b.setAttribute("aria-pressed","false");b.textContent="● REC"}
+  if(!silent){var dur=recSecs>0?recSecs+" s":"under 1 s";journal("VOICE NOTE","Narration saved to mixtape ("+dur+", simulated). Reels stop; the memory stays.");status("Saved "+dur+" voice note to the mixtape (simulated — no microphone was used).")}
+  recSecs=0; var t=$("recTime"); if(t)t.textContent="0:00";
+ }
+ var IDS={heron:"Great blue heron — a wading bird. Long legs, dagger bill, patient as a statue.",
+  leaf:"Live oak leaf — thick, curled edges, built for Florida sun.",
+  rock:"Limestone — ancient seabed, full of shell ghosts. Florida was underwater once.",
+  star:"Orion's belt — three stars in a row. Best after dark, away from porch lights.",
+  letters:"Letters A · B · C on the trail sign — reading the world counts as identifying it."};
+ function demo(id){
+  var d=$("fieldDemo"); stopRec(true);
+  if(id==="binoculars"){
+   d.innerHTML='<svg class="scene" viewBox="0 0 640 300" role="img" aria-label="Simulated binocular view: heron, oak leaf, limestone, stars and a trail sign"><g id="sceneZoom"><circle cx="540" cy="52" r="4" fill="#fff"/><circle cx="580" cy="78" r="4" fill="#fff"/><circle cx="618" cy="104" r="4" fill="#fff"/><path d="M0 238 Q180 208 360 232 T640 226 V300 H0 Z" fill="#0d6e5f" opacity=".55"/><path d="M60 240 q10 -90 90 -128" stroke="#6b4a26" stroke-width="10" fill="none"/><ellipse cx="196" cy="128" rx="52" ry="26" fill="#5b7a8c"/><path d="M238 116 q34 -22 44 -44 l26 8 -22 14 q-6 26 -34 34Z" fill="#5b7a8c"/><path d="M182 150 v74 M212 150 v74" stroke="#3a2a1a" stroke-width="6"/><path d="M330 96 q44 -34 78 -6 q-16 44 -62 40 q-22 -12 -16 -34Z" fill="#2e7d4f"/><path d="M338 118 q34 -16 62 -24" stroke="#17352d" stroke-width="4" fill="none"/><path d="M452 244 l34 -44 52 12 16 32Z" fill="#a7ad9c"/><rect x="70" y="252" width="104" height="34" rx="6" fill="#f3efe2" stroke="#6b4a26" stroke-width="3"/><text x="122" y="276" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="19" font-weight="600" fill="#241a12">A B C</text><g id="reticle" stroke="#b14e18" stroke-width="3" fill="none"><circle id="reticleC" cx="220" cy="130" r="34"/><path id="reticleH" d="M172 130 h28 M240 130 h28"/><path id="reticleV" d="M220 82 v28 M220 150 v28"/></g></g></svg>'
+   +'<div style="margin-top:.7rem"><label for="zoomRange">Zoom <span class="val" id="zoomVal"></span></label><input type="range" id="zoomRange" min="1" max="8" step="0.5" value="1"></div>'
+   +'<div style="margin-top:.4rem"><label for="subjectSel">Center the subject</label><select id="subjectSel"><option value="heron">The tall bird</option><option value="leaf">The big leaf</option><option value="rock">The pale rock</option><option value="star">Three stars, top right</option><option value="letters">The trail sign</option></select></div>'
+   +'<div class="btn-row"><button class="primary" id="captureBtn">Capture + identify</button></div>';
+   var zr=$("zoomRange");
+   var COORDS={heron:[220,130],leaf:[368,98],rock:[500,228],star:[580,78],letters:[122,269]};
+   function zoom(){
+    var z=parseFloat(zr.value),c=COORDS[$("subjectSel").value];
+    var tx=Math.max(640-640*z,Math.min(0,320-c[0]*z));
+    var ty=Math.max(300-300*z,Math.min(0,150-c[1]*z));
+    $("sceneZoom").setAttribute("transform","translate("+tx+" "+ty+") scale("+z+")");
+    $("reticleC").setAttribute("cx",c[0]);$("reticleC").setAttribute("cy",c[1]);
+    $("reticleH").setAttribute("d","M"+(c[0]-48)+" "+c[1]+" h28 M"+(c[0]+20)+" "+c[1]+" h28");
+    $("reticleV").setAttribute("d","M"+c[0]+" "+(c[1]-48)+" v28 M"+c[0]+" "+(c[1]+20)+" v28");
+    $("zoomVal").textContent=z.toFixed(1)+"×"+(z>6?" — past 6× optical target: digital crop, labeled crop":" optical (target spec)");
+   }
+   zr.addEventListener("input",zoom);
+   $("subjectSel").addEventListener("change",function(){
+    if(parseFloat(zr.value)<2.5)zr.value="2.5";
+    zoom();
+    status("Subject centered in the reticle (simulated view). Zoom in, then capture.");
+   });
+   zoom();
+   $("captureBtn").addEventListener("click",function(){
+    var s=$("subjectSel").value;
+    journal("IDENTIFIED",IDS[s]+" <i>(simulated on-device ID — photo stayed on the box)</i>");
+    status("Identified on-device (simulated). No photo left the box; no location was recorded.");
+   });
+  }else if(id==="microscope"){
+   d.innerHTML='<svg class="scene" viewBox="0 0 640 260" role="img" aria-label="Simulated microscope view of leaf cells sharpening with focus"><g id="cells" style="filter:blur(7px)">'
+   +[0,1,2,3].map(function(r){return [0,1,2,3,4,5].map(function(c){
+      return '<rect x="'+(36+c*100+(r%2)*34)+'" y="'+(24+r*56)+'" width="88" height="46" rx="20" fill="'+( (r+c)%2?"#2e7d4f":"#45bfa4")+'" opacity=".8"/><circle cx="'+(80+c*100+(r%2)*34)+'" cy="'+(47+r*56)+'" r="9" fill="#17352d"/>';
+     }).join("")}).join("")
+   +'</g></svg><div style="margin-top:.7rem"><label for="focusRange">Focus dial <span class="val" id="focusVal"></span></label><input type="range" id="focusRange" min="0" max="100" step="1" value="15"></div>'
+   +'<div class="btn-row"><button class="primary" id="logObs">Log observation</button></div>';
+   var fr=$("focusRange");
+   function focus(){
+    var v=parseFloat(fr.value);
+    $("cells").style.filter="blur("+((100-v)/14).toFixed(1)+"px)";
+    $("focusVal").textContent=v<60?"blurry — keep turning":v<90?"nearly there":"sharp — leaf cells, walls and nuclei";
+   }
+   fr.addEventListener("input",focus);focus();
+   $("logObs").addEventListener("click",function(){
+    if(parseFloat(fr.value)>=90){journal("OBSERVED","Leaf cells under the microscope — walls, nuclei, green rooms where sunlight becomes food. (simulated)");status("Observation logged to the field journal (simulated).")}
+    else status("Not sharp yet — turn the focus dial until the cells snap clear, then log it.");
+   });
+  }else if(id==="recorder"){
+   d.innerHTML='<p class="mono" style="font-size:1.4rem;margin:.2rem 0">⏺ <span id="recTime">0:00</span></p>'
+   +'<div class="chunky"><button class="rec" id="recBtn" aria-pressed="false">● REC</button><button id="stopBtn">■ STOP</button><button id="playBtn">▶ PLAY</button></div>'
+   +'<p style="font-size:.92rem;margin:0">Chunky buttons, turning reels, narration saved to their mixtape. This demo uses no microphone.</p>';
+   $("recBtn").addEventListener("click",function(){
+    if(recOn){stopRec(false);return}
+    recOn=true;recSecs=0;
+    this.setAttribute("aria-pressed","true");this.textContent="● REC…";
+    status("Recording (simulated) — narrate the find like a nature documentary. STOP saves it to the mixtape.");
+    recTimer=setInterval(function(){recSecs++;var t=$("recTime");if(t)t.textContent=Math.floor(recSecs/60)+":"+("0"+(recSecs%60)).slice(-2)},1000);
+   });
+   $("stopBtn").addEventListener("click",function(){if(recOn)stopRec(false);else status("Nothing recording. Press the big red REC first.")});
+   $("playBtn").addEventListener("click",function(){
+    try{tone(880,audio().currentTime+0.02,0.14,"sine",0.12);tone(1320,audio().currentTime+0.2,0.18,"sine",0.12)}catch(e){}
+    status("Playback chirp (simulated) — on the real module, their own voice comes back off the mixtape.");
+   });
+  }else{
+   var CFG={
+    sound:{btn:"Listen",unit:"dB",max:90,steps:[[42,"42 dB — leaves rustling, a quiet trail."],[58,"58 dB — birdsong peak, close and loud."],[35,"35 dB — library-quiet. Even the box whispers." ]],tag:"SOUND"},
+    light:{btn:"Measure light",unit:"",max:100,steps:[[86,"Bright sun — UV index ≈ 8 (simulated estimate). Hat weather."],[34,"Oak shade — UV index ≈ 3 (simulated). The tree is sunscreen."],[12,"Porch shade — UV index ≈ 1 (simulated). Reading light."]],tag:"LIGHT / UV"},
+    metal:{btn:"Sweep the coil",unit:"",max:100,steps:[[14,"Faint tick… something small, or deep."],[52,"Tone rising — closer. Slow down, overlap the sweep."],[94,"Strong signal! Dig only where permitted — probably a bottle cap, maybe a coin."]],tag:"METAL"},
+    weather:{btn:"Read sensors",unit:"",max:100,steps:[[64,"24 °C · humidity 68% · pressure steady (simulated). A Florida morning."],[48,"Pressure falling since noon (simulated) — predict rain, then check tonight."]],tag:"WEATHER"},
+    water:{btn:"Dip test strip",unit:"",max:100,steps:[[58,"Pond water: pH ≈ 7.2 · dissolved solids moderate (simulated strip read). Good frog habitat."],[76,"Rain barrel: pH ≈ 6.4 (simulated). Slightly acid — plants will tell you more."]],tag:"WATER"}
+   }[id];
+   var i=0;
+   d.innerHTML='<div class="meter" aria-hidden="true"><i id="fieldMeter" style="width:4%"></i></div>'
+   +'<p class="mono" id="fieldReading" style="font-size:.92rem">Module docked. Press the button to take a reading.</p>'
+   +'<div class="btn-row"><button class="primary" id="fieldRun">'+CFG.btn+'</button></div>';
+   $("fieldRun").addEventListener("click",function(){
+    var s=CFG.steps[i%CFG.steps.length];i++;
+    $("fieldMeter").style.width=s[0]+"%";
+    $("fieldReading").textContent=s[1];
+    journal(CFG.tag,s[1]);
+    status("Reading logged to the field journal (simulated — real module, real error band).");
+   });
+  }
+ }
+ var btns=$("fieldBtns");
+ MODULES.forEach(function(m,i){
+  var b=document.createElement("button");
+  b.textContent=m.name.split(" — ")[0];
+  b.setAttribute("aria-pressed",i===0?"true":"false");
+  b.addEventListener("click",function(){show(i)});
+  btns.appendChild(b);
+ });
+ function show(i){
+  var m=MODULES[i];
+  Array.prototype.forEach.call(btns.children,function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+  $("fieldArt").innerHTML=ART[m.id];
+  $("fieldName").textContent=m.name;
+  $("fieldDesc").textContent=m.desc;
+  $("fieldRows").innerHTML=m.rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b style="font-family:inherit;font-weight:400">'+r[1]+'</b></div>'}).join("");
+  demo(m.id);
+  status(m.name.split(" — ")[0]+" docked on the one connection. Demo is simulated; nothing leaves the box.");
+ }
+ show(0);
+})();
+
+/* ---------- kids honest cap ---------- */
+(function(){
+ var COLORS=[["Sunbeam","#ffd75e"],["Tape orange","#e07a35"],["Signal teal","#45bfa4"],["Sky","#5aa7e8"],["Grape","#a78bfa"],["Rose","#f27ba7"]];
+ var ci=0, lit=false, coverOpen=false, eyeOn=false, recording=false, hudDown=false, street=false;
+ var focusTimer=null, focusVal=8;
+ var band=$("ledBand"), statusEl=$("capStatus");
+ function status(t){statusEl.textContent=t}
+ function paint(){
+  band.style.setProperty("--led",COLORS[ci][1]);
+  band.classList.toggle("on",lit);
+  $("capTap").setAttribute("aria-pressed",lit?"true":"false");
+  $("capTap").textContent=lit?"Tap the brim — lights off":"Tap the brim — light it up";
+  Array.prototype.forEach.call($("capSwatches").children,function(b,j){b.setAttribute("aria-pressed",j===ci?"true":"false")});
+ }
+ var sw=$("capSwatches");
+ COLORS.forEach(function(c,i){
+  var b=document.createElement("button");
+  b.className="swatch";b.style.background=c[1];b.title=c[0];
+  b.setAttribute("aria-label","LED color "+c[0]);
+  b.setAttribute("aria-pressed",i===0?"true":"false");
+  b.addEventListener("click",function(){ci=i;paint();status("Color: "+c[0]+", chosen by the kid."+(lit?" The band is lit.":" Tap the brim to light it."))});
+  sw.appendChild(b);
+ });
+ $("capWords").addEventListener("input",function(){
+  band.textContent=this.value.trim()||"· · ·";
+ });
+ Array.prototype.forEach.call(document.querySelectorAll("[data-words]"),function(b){
+  b.addEventListener("click",function(){
+   $("capWords").value=b.getAttribute("data-words");
+   band.textContent=b.getAttribute("data-words");
+   status("Wording set: “"+b.getAttribute("data-words")+"” — the kid's words, nobody else's.");
+  });
+ });
+ $("capTap").addEventListener("click",function(){
+  lit=!lit;paint();
+  status(lit?"Lit by kid tap: "+COLORS[ci][0]+" — “"+band.textContent+"”. Mood, team, lesson word of the day: the kid decides.":"Lights off by kid tap. The cap says nothing until the kid says so.");
+ });
+ $("capGesture").addEventListener("click",function(){
+  ci=(ci+1)%COLORS.length;lit=true;paint();
+  status("Wave gesture caught — color cycles to "+COLORS[ci][0]+" and the band lights. Tap and gesture only; no thought was read, because none can be.");
+ });
+ $("focusBtn").addEventListener("click",function(){
+  if(focusTimer){
+   clearInterval(focusTimer);focusTimer=null;
+   this.setAttribute("aria-pressed","false");this.textContent="Start focus game";
+   $("focusMeter").style.width="8%";
+   status("Focus game stopped. Coarse signal only — focus, calm, blinks. Never thoughts.");
+   return;
+  }
+  lit=true;paint();
+  this.setAttribute("aria-pressed","true");this.textContent="Stop focus game";
+  status("Focus game running (simulated coarse signal): steadier signal, brighter band. This is a game about attention — not mind reading.");
+  focusTimer=setInterval(function(){
+   focusVal=Math.max(12,Math.min(96,focusVal+(Math.random()*36-15)));
+   $("focusMeter").style.width=focusVal+"%";
+   band.style.opacity=(0.45+focusVal/160).toFixed(2);
+  },450);
+ });
+ function vol(){
+  var v=parseFloat($("capVol").value);
+  $("capVolVal").textContent=v+" dBA"+(v>=75?" — hardware cap reached, cannot go higher":"");
+ }
+ $("capVol").addEventListener("input",vol);vol();
+ function paintHud(){
+  var show=hudDown&&!street;
+  $("capHud").setAttribute("opacity",show?"1":"0");
+  $("capHudText").setAttribute("opacity",show?"1":"0");
+  $("hudBtn").setAttribute("aria-pressed",show?"true":"false");
+  $("hudBtn").textContent=show?"Flip HUD up":"Flip HUD down";
+  $("streetBtn").setAttribute("aria-pressed",street?"true":"false");
+ }
+ $("hudBtn").addEventListener("click",function(){
+  if(street){status("HUD locked out: street-crossing mode is on. Eyes on the road until crossing mode ends.");return}
+  hudDown=!hudDown;paintHud();
+  status(hudDown?"HUD flipped down from the bill — passthrough on: lesson arrows and Mom's call float over the real world, which stays visible. Daylight brightness is the honest limit.":"HUD flipped up and parked. Plain cap, plain world.");
+ });
+ $("streetBtn").addEventListener("click",function(){
+  street=!street;
+  if(street)hudDown=false;
+  paintHud();
+  status(street?"Street-crossing mode ON: HUD locked out and flipped up, bone conduction ducks the music. Crossing first, content later.":"Street-crossing mode off. HUD available again.");
+ });
+ $("talkBtn").addEventListener("click",function(){
+  try{tone(660,audio().currentTime+0.02,0.12,"sine",0.1);tone(880,audio().currentTime+0.18,0.16,"sine",0.1)}catch(e){}
+  status("Parent talk-through (simulated chime): “I can hear you — stay with the group, I'm right here.” The hat speaks to people nearby; the kid hears Mom hands-free.");
+ });
+ function paintEye(){
+  $("capCover").setAttribute("opacity",coverOpen?"0":"1");
+  $("capIndicator").setAttribute("fill",eyeOn?"#ef8a7d":"#57452c");
+  $("eyeDot").classList.toggle("live",eyeOn);
+  $("coverBtn").setAttribute("aria-pressed",coverOpen?"true":"false");
+  $("coverBtn").textContent=coverOpen?"Close camera cover":"Open camera cover";
+  $("eyeBtn").setAttribute("aria-pressed",eyeOn?"true":"false");
+  $("eyeBtn").textContent=eyeOn?"Deactivate parent eye":"Activate parent eye";
+  $("recCapBtn").setAttribute("aria-pressed",recording?"true":"false");
+  $("recCapBtn").textContent=recording?"Stop local recording":"Record locally";
+  $("eyeText").textContent=!coverOpen
+   ?"cover closed — no image exists. Closed means closed, provably."
+   :eyeOn
+    ?"LIVE to parent only (simulated view: museum hall, group ahead). Indicator hardwired on. No face recognition, no stranger scoring, no cloud."+(recording?" Recording locally, parent-controlled.":" Not recording.")
+    :"cover open, eye inactive. Nothing is seen or sent until a kid or parent activates it.";
+ }
+ $("coverBtn").addEventListener("click",function(){
+  coverOpen=!coverOpen;
+  if(!coverOpen){eyeOn=false;recording=false}
+  paintEye();
+  status(coverOpen?"Cover open. The eye is still inactive — opening the cover alone sees nothing.":"Cover closed: eye and recording forced off. No image exists to leak.");
+ });
+ $("eyeBtn").addEventListener("click",function(){
+  if(!coverOpen){status("Parent eye refused: the physical cover is closed. Software cannot open what a hand has shut.");return}
+  eyeOn=!eyeOn;
+  if(!eyeOn)recording=false;
+  paintEye();
+  status(eyeOn?"Parent eye activated (simulated). Indicator lit, view goes to the parent only, nothing uploads. It watches surroundings — it never flags or scores people.":"Parent eye deactivated. Indicator dark.");
+ });
+ $("recCapBtn").addEventListener("click",function(){
+  if(!eyeOn){status("Recording refused: the parent eye is not active. Local, parent-controlled, activated-only — in that order.");return}
+  recording=!recording;paintEye();
+  status(recording?"Recording locally on the cap (simulated), parent-controlled, indicator lit. Recording law still applies — some places require consent.":"Local recording stopped and kept on the cap. No cloud copy was made.");
+ });
+ paint();paintHud();paintEye();
+})();
+
+/* ---------- falsification ---------- */
+var FALSIFY=[
+ ["Kid completes the build","takes > 4 h without adult help","Timed builds, ages 10–15","NOT TESTED"],
+ ["Cassette data error rate","BER > 1×10⁻⁴ after ECC","Known-pattern tapes, all 3 materials","NOT TESTED"],
+ ["Portable runtime","< 6 h in Pocket/Boom burst mode","Discharge test at stated duty cycle","PAPER ONLY"],
+ ["Print farm reject rate","> 10% of shells rejected","100-shell farm run","NOT TESTED"],
+ ["BOM vs target","> 25% over target","Supplier-quoted BOM","NOT COMPUTED"],
+ ["Thermal skin temperature","> 48 °C in normal use","Thermocouple + IR, worst-case duty","NOT TESTED"],
+ ["Compute module ecosystem","fewer than 3 interchangeable sleds","Swap test across all shells","SPECULATIVE"],
+ ["Reverse weave verification","reverse pass fails to catch injected dropouts","Fault-injection tapes","SPECULATIVE"],
+ ["Room Ears replay resistance","a recorded code actuates a relay","Replay attack, as demoed above","DEMO ONLY"],
+ ["PUF tape identity","reads drift beyond correction over 90 days","Aged-tape re-read study","EXPERIMENTAL"],
+ ["RS burst / interleave budget","required depth exceeds buffer or latency budget at 44 kbps","Dropout simulator vs measured dropout lengths","PAPER ONLY"],
+ ["Wow/flutter + clock recovery","PLL loses lock before BER 1×10⁻⁴ after ECC","Pilot + known-pattern flutter sweep","NOT TESTED"],
+ ["Lazarus kill-test","restore from tapes + signed manifest alone is not byte-identical","Blind restore on a fresh deck, hashes compared","NOT TESTED"],
+ ["Resonant Ear comb","reed response time or frequency error misses spec at chosen Q","Swept-tone pickup measurement per tooth","SPECULATIVE"],
+  ["Speed-layer degradation","base layer unreadable at 0.5× or 2×","Speed-sweep decode test","NOT TESTED"],
+ ["Optical strip readback","frame decode fails at chosen pitch after RS, or registration cannot hold strip-wide","Printed test strip, sensor decode + dust/scratch fault injection","SPECULATIVE"],
+  ["Little disc + NFC hub","hub manifest cannot restore playback from surviving shards after disc destruction, or embosser cannot hold a playable groove at safe force","Break-test discs, tap hub, Lazarus restore; guarded-embosser groove measurement","SPECULATIVE"],
+  ["Kids everything-box kill-test","touch-wall game needs cloud sensing or phone data, or camera cover closed does not prove sensing off","One carry box, three lesson cartridges, touch-wall game fully offline, parent-approved lessons","NOT TESTED"],
+  ["Field kit module dock","identification needs cloud upload, a person is face-recognized, zoom past optical range is sold as optical, or a detector reading is presented as a safety verdict","Offline field day: capture + identify animals/plants/rocks/stars/letters, swap every detector module on the one dock, record narration to mixtape, audit network silence","NOT TESTED"],
+ ["Honest cap kill-test","cap cannot light by kid tap, HUD passthrough fails, parent talk-through fails, camera cover closed does not prove no image, EEG game is marketed as thought-reading, or any stranger-flagging ships","Kid tap/gesture light-up, HUD flip + street-crossing lockout, talk-through, cover-closed no-image proof, volume-cap measurement, marketing-copy audit","NOT TESTED"]
+];
+$("falsifyRows").innerHTML=FALSIFY.map(function(r){
+ var cls=r[3]==="PAPER ONLY"?"warn":"fail";
+ return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td class="hide-m" style="color:var(--muted)">'+r[2]+'</td><td class="verdict '+cls+'">'+r[3]+'</td></tr>';
+}).join("");
+</script>
+</body>
+</html>
