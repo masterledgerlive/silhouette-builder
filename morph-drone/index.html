@@ -54,9 +54,13 @@ button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 .wheel .wlabel{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:8.5px;letter-spacing:.18em;line-height:1.5;color:#a9cbe4;pointer-events:none;z-index:2;text-shadow:0 1px 4px #000}
 #wheelL .wlabel{color:#fdba74}
 .actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:1;max-width:150px}
-#thrust{min-height:60px;font-size:15px;letter-spacing:.14em;background:#7c2d12cc;border-color:#fb923c}
+#thrust{min-height:52px;font-size:15px;letter-spacing:.14em;background:#7c2d12cc;border-color:#fb923c}
 #thrust:active,#thrust.on{background:#c2410c;box-shadow:0 0 22px #f97316aa}
-#halt{border-color:#f472b6;min-height:38px}
+.btnrow{display:flex;gap:8px}
+.btnrow button{flex:1;min-height:38px;padding:6px 2px;font-size:11px;letter-spacing:.06em}
+#reverse{border-color:#facc15;color:#fef08a}
+#reverse:active,#reverse.on{background:#a16207;border-color:#fde047;color:#fff;box-shadow:0 0 20px #eab308aa}
+#halt{border-color:#f472b6}
 #tilt{min-height:38px;border-color:#a78bfa;font-size:11px;letter-spacing:.1em}
 #tilt.on{background:#5b21b6;border-color:#c4b5fd;box-shadow:0 0 18px #8b5cf688}
 #reticle{left:50%;top:44%;width:96px;height:96px;border:1px solid #7dd3fc44;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
@@ -84,8 +88,10 @@ button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
  #formbar button{padding:7px 8px;font-size:10px}
  #controls{gap:7px;padding-left:8px;padding-right:8px}
  .actions{gap:6px}
- #thrust{min-height:52px;font-size:13px;padding:6px 4px}
- #halt,#tilt{min-height:34px;padding:5px 4px;font-size:10px}
+ #thrust{min-height:42px;font-size:13px;padding:6px 4px}
+ .btnrow{gap:6px}
+ .btnrow button{min-height:32px;font-size:10px}
+ #tilt{min-height:32px;padding:5px 4px;font-size:10px}
  .wheel .orb{width:40px;height:40px}
  #reticle{width:76px;height:76px}
  .card h1{font-size:25px}
@@ -125,13 +131,16 @@ button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 <div class="hud" id="formbar" role="group" aria-label="Shell form"></div>
 
 <div class="hud" id="controls">
-  <div class="wheel" id="wheelL" tabindex="0" aria-label="Left orbital: push up for thrust, sideways to strafe, pull down to brake and sink">
+  <div class="wheel" id="wheelL" tabindex="0" aria-label="Left orbital: push up for thrust, sideways to strafe, pull down to brake, pull all the way down for reverse thrust">
     <div class="spokes"></div><div class="hub"></div><div class="orb" id="orbL"></div>
-    <div class="wlabel">THRUST · STRAFE</div>
+    <div class="wlabel">THRUST · REVERSE</div>
   </div>
   <div class="actions">
     <button id="thrust">THRUST</button>
-    <button id="halt">◉ HALT</button>
+    <div class="btnrow">
+      <button id="reverse" aria-label="Reverse thrust">◀◀ REV</button>
+      <button id="halt">◉ HALT</button>
+    </div>
     <button id="tilt" aria-pressed="false">TILT OFF</button>
   </div>
   <div class="wheel" id="wheelR" tabindex="0" aria-label="Right orbital: drag to pitch, yaw and roll the craft">
@@ -148,7 +157,8 @@ button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
     <div><b>⬭ GLIDE</b>Wide shell. Lift + hover in a medium.</div>
     <div><b>● ORB</b>Halt &amp; sense. Brakes hard, qubit core stable.</div>
   </div>
-  <p style="font-size:11px">Two orbital wheels, a hand in each ring. <b style="color:#fdba74">Left orbital:</b> push up = thrust, sideways = strafe, pull down = brake &amp; sink. <b style="color:#7dd3fc">Right orbital:</b> drag to pitch, yaw &amp; roll — the camera gimbal follows your hand. Tap <b style="color:#c4b5fd">TILT</b> and lean the phone (or glasses) up/down to pitch while thrusting. Keyboard: WASD / arrows steer, Space thrust, Shift halt, Q / E morph, 1–5 environments.</p>
+  <p style="font-size:11px">Two orbital wheels, a hand in each ring. <b style="color:#fdba74">Left orbital:</b> push up = thrust, sideways = strafe, pull down = brake &amp; sink, <b style="color:#fde047">pull all the way down = REVERSE</b> (or hold the REV button / R key). <b style="color:#7dd3fc">Right orbital:</b> drag to pitch, yaw &amp; roll — the camera gimbal follows your hand. Tap <b style="color:#c4b5fd">TILT</b> and lean the phone (or glasses) up/down to pitch while thrusting. Keyboard: WASD / arrows steer, Space thrust, R reverse, Shift halt, Q / E morph, 1–5 environments.</p>
+  <p style="font-size:11px">And yes — the rear bumper stickers are load-bearing. Your racing livery rearranges itself with every morph: DART, GLIDE and ORB each wear their own set of human-for-aliens warnings, so everyone behind you knows whose ship it is.</p>
   <button id="launch">LAUNCH ▸</button>
 </section>
 
@@ -255,27 +265,132 @@ scene.add(new THREE.Points(pGeo,pMat));
 
 /* ---- the drone: one morphing shell ---- */
 var drone=new THREE.Group(); scene.add(drone);
+var shellGroup=new THREE.Group(); drone.add(shellGroup); /* only the shell morph-scales; stickers ride unscaled */
 var profile=[];
 [[0.02,-1.15],[0.75,-1.02],[1.45,-0.72],[2.15,-0.32],[2.55,0.02],[2.35,0.34],[1.8,0.68],[1.05,0.95],[0.35,1.12],[0.02,1.18]].forEach(function(q){profile.push(new THREE.Vector2(q[0],q[1]));});
 var shellMat=new THREE.MeshPhysicalMaterial({color:0x93a9c9,roughness:0.24,metalness:0.95,clearcoat:0.7,clearcoatRoughness:0.25});
 var shell=new THREE.Mesh(new THREE.LatheGeometry(profile,72),shellMat);
-shell.castShadow=true; drone.add(shell);
+shell.castShadow=true; shellGroup.add(shell);
 var seamMat=new THREE.MeshStandardMaterial({color:0x0ea5e9,emissive:0x0284c7,emissiveIntensity:1.6,roughness:0.4});
 var seam=new THREE.Mesh(new THREE.TorusGeometry(2.56,0.045,10,90),seamMat);
-seam.rotation.x=Math.PI/2; seam.position.y=0.02; drone.add(seam);
+seam.rotation.x=Math.PI/2; seam.position.y=0.02; shellGroup.add(seam);
 var coreMat=new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xff5a1f,emissiveIntensity:3.2,roughness:0.3});
 var core=new THREE.Mesh(new THREE.SphereGeometry(0.72,32,24),coreMat);
-core.position.y=-1.25; drone.add(core);
-var coreLight=new THREE.PointLight(0xff6a2a,90,46); coreLight.position.y=-2; drone.add(coreLight);
+core.position.y=-1.25; shellGroup.add(core);
+var coreLight=new THREE.PointLight(0xff6a2a,90,46); coreLight.position.y=-2; shellGroup.add(coreLight);
 var eyeMat=new THREE.MeshStandardMaterial({color:0xa5f3fc,emissive:0x22d3ee,emissiveIntensity:2.4});
 var eye=new THREE.Mesh(new THREE.SphereGeometry(0.3,24,18),eyeMat);
-eye.position.set(0,0.28,-2.35); drone.add(eye);
+eye.position.set(0,0.28,-2.35); shellGroup.add(eye);
 /* qubit ring inside the shell, visible through the seam glow */
 var qring=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.07,10,64),
   new THREE.MeshStandardMaterial({color:0xa78bfa,emissive:0x7c3aed,emissiveIntensity:1.8,transparent:true,opacity:0.85}));
-qring.rotation.x=Math.PI/2.4; drone.add(qring);
+qring.rotation.x=Math.PI/2.4; shellGroup.add(qring);
 var shellTarget=new THREE.Vector3(form.scale[0],form.scale[1],form.scale[2]);
-drone.scale.copy(shellTarget);
+shellGroup.scale.copy(shellTarget);
+
+/* ---- rear bumper stickers: racing livery that rearranges per morph ---- */
+function rrPath(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+}
+function alienHead(g,cx,cy,s,color){
+  g.save(); g.translate(cx,cy); g.scale(s,s);
+  g.fillStyle=color;
+  g.beginPath(); g.ellipse(0,0,26,32,0,0,Math.PI*2); g.fill();
+  g.fillStyle='#0b1220';
+  g.beginPath(); g.ellipse(-11,-4,7,11,-0.5,0,Math.PI*2); g.fill();
+  g.beginPath(); g.ellipse(11,-4,7,11,0.5,0,Math.PI*2); g.fill();
+  g.restore();
+}
+function stickerTexture(lines,bg,fg,border,checker){
+  var c=document.createElement('canvas'); c.width=640; c.height=208;
+  var g=c.getContext('2d');
+  g.clearRect(0,0,640,208);
+  rrPath(g,10,10,620,188,34); g.fillStyle=bg; g.fill();
+  g.lineWidth=13; g.strokeStyle=border; g.stroke();
+  if(checker){
+    g.save(); rrPath(g,10,10,620,188,34); g.clip();
+    for(var i=0;i<20;i++){ g.fillStyle=i%2?'#111827':'#f8fafc';
+      g.fillRect(10+i*31,10,31,26); g.fillRect(10+i*31,172,31,26); }
+    g.restore();
+  }
+  alienHead(g,66,104,0.95,border==='#f8fafc'?'#4ade80':border);
+  g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
+  var maxLen=0; lines.forEach(function(l){maxLen=Math.max(maxLen,l.length);});
+  var size=Math.min(lines.length>1?62:76, Math.floor(500/(maxLen*0.60)));
+  g.font='900 '+size+'px Arial, Helvetica, sans-serif';
+  lines.forEach(function(l,i){
+    g.fillText(l,352,104+(i-(lines.length-1)/2)*(size*1.12));
+  });
+  var tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  return tex;
+}
+function roundelTexture(){
+  var c=document.createElement('canvas'); c.width=c.height=320;
+  var g=c.getContext('2d');
+  g.beginPath(); g.arc(160,160,148,0,Math.PI*2); g.fillStyle='#f8fafc'; g.fill();
+  g.lineWidth=20; g.strokeStyle='#dc2626'; g.stroke();
+  g.fillStyle='#111827'; g.textAlign='center'; g.textBaseline='middle';
+  g.font='900 150px Arial, Helvetica, sans-serif'; g.fillText('51',160,150);
+  g.font='900 34px Arial, Helvetica, sans-serif'; g.fillStyle='#dc2626';
+  g.fillText('EARTHLING',160,248);
+  var tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  return tex;
+}
+function makeSticker(lines,bg,fg,border,w,checker){
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*208/640),
+    new THREE.MeshBasicMaterial({map:stickerTexture(lines,bg,fg,border,checker),
+      transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+  return m;
+}
+function makeRoundel(w){
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,w),
+    new THREE.MeshBasicMaterial({map:roundelTexture(),transparent:true,
+      side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+}
+/* sit a sticker on the rear (+Z) ellipsoid of a given form, facing outward */
+function placeRear(mesh,formIdx,x,y,tilt){
+  var s=FORMS[formIdx].scale, a=2.55*s[0], b=2.55*s[2];
+  var z=b*Math.sqrt(Math.max(0.04,1-(x/a)*(x/a)));
+  var ang=Math.atan2(x/(a*a),z/(b*b));
+  mesh.position.set(x+Math.sin(ang)*0.09,y,z+Math.cos(ang)*0.09);
+  mesh.rotation.order='YXZ'; mesh.rotation.y=ang; mesh.rotation.z=tilt||0;
+  return mesh;
+}
+var stickerGroups=[];
+/* DART — narrow racing tail: one big centre sticker, wing stickers angled round the sides */
+(function(){
+  var grp=new THREE.Group();
+  grp.add(placeRear(makeSticker(['HONK IF','YOU ABDUCT'],'#facc15','#111827','#111827',2.9,true),0,0,0.02,-0.03));
+  grp.add(placeRear(makeSticker(['AREA 51','SURVIVOR'],'#111827','#4ade80','#4ade80',1.95),0,-1.02,0.0,0.10));
+  grp.add(placeRear(makeSticker(['MY OTHER SHIP IS','A MOTHERSHIP'],'#f8fafc','#1d4ed8','#dc2626',1.95),0,1.02,0.0,-0.10));
+  grp.add(placeRear(makeRoundel(0.95),0,0,-0.78,0.06));
+  drone.add(grp); stickerGroups.push(grp);
+})();
+/* GLIDE — wide shell: three across the bumper */
+(function(){
+  var grp=new THREE.Group();
+  grp.add(placeRear(makeSticker(['WE BRAKE FOR','CROP CIRCLES'],'#14532d','#fef9c3','#facc15',2.55),1,-2.45,0.05,0.05));
+  grp.add(placeRear(makeSticker(['EARTHLING','ON BOARD'],'#facc15','#111827','#111827',2.55),1,0,0.10,-0.02));
+  grp.add(placeRear(makeSticker(['NO PROBING','PLEASE'],'#f8fafc','#b91c1c','#b91c1c',2.55),1,2.45,0.05,-0.05));
+  grp.add(placeRear(makeRoundel(0.9),1,0,-0.72,-0.05));
+  drone.add(grp); stickerGroups.push(grp);
+})();
+/* ORB — round tail: stacked, tailgaters get warned */
+(function(){
+  var grp=new THREE.Group();
+  grp.add(placeRear(makeSticker(['IF YOU CAN READ THIS','YOU’RE BEING ABDUCTED'],'#1e1b4b','#e9d5ff','#a78bfa',2.9),2,0,0.48,-0.03));
+  grp.add(placeRear(makeSticker(['TAILGATERS','GET PROBED'],'#7f1d1d','#fecaca','#f87171',2.3),2,-1.15,-0.48,0.07));
+  grp.add(placeRear(makeSticker(['PROBE','RESPONSIBLY'],'#0f766e','#ccfbf1','#5eead4',2.3),2,1.15,-0.48,-0.07));
+  grp.add(placeRear(makeRoundel(0.85),2,0,-0.05,0.04));
+  drone.add(grp); stickerGroups.push(grp);
+})();
+var morphT=10;
 
 /* thrust trail */
 var T=260, tGeo=new THREE.BufferGeometry(), tArr=new Float32Array(T*3), tLife=new Float32Array(T), tHead=0;
@@ -358,6 +473,8 @@ function setEnv(idx){
 function setForm(idx){
   formIdx=(idx+FORMS.length)%FORMS.length; form=FORMS[formIdx];
   shellTarget.set(form.scale[0],form.scale[1],form.scale[2]);
+  stickerGroups.forEach(function(g,i){g.visible=(i===formIdx);});
+  morphT=0; /* livery pops in as the shell morphs */
   formBtns.forEach(function(b,i){b.classList.toggle('on',i===formIdx);});
   document.getElementById('t-form').textContent=form.id.toUpperCase();
   showMsg('SHELL → '+form.id.toUpperCase());
@@ -373,7 +490,7 @@ function bindHold(id,name){
   el.addEventListener('pointerdown',on);
   el.addEventListener('pointerup',off); el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off);
 }
-bindHold('thrust','thrust');bindHold('halt','halt');
+bindHold('thrust','thrust');bindHold('halt','halt');bindHold('reverse','reverse');
 
 /* ---- dual orbital wheels: a thumb inside each ring ---- */
 function bindWheel(id,orbId,state){
@@ -493,6 +610,16 @@ function step(dt,t){
   });
   var thrustAmt=Math.max((hold.thrust||keys.Space)?1:0, orbL.y>0?orbL.y:0);
   var thrustIn=thrustAmt>0.05?1:0;
+  /* pull the left orbital past the brake zone = reverse thrust */
+  var reverseAmt=Math.max((hold.reverse||keys.KeyR)?1:0,
+    orbL.y<-0.5?Math.min(1,(-orbL.y-0.5)/0.5):0);
+  var reverseIn=reverseAmt>0.05?1:0;
+  var powerAmt=Math.max(thrustAmt,reverseAmt);
+  if(reverseIn&&!step._revWas&&playing){
+    showMsg('◀◀ REVERSE'); blip(220);
+    setTimeout(function(){blip(220);},160);
+  }
+  step._revWas=reverseIn;
   var haltIn=(hold.halt||keys.ShiftLeft||keys.ShiftRight)?1:0;
   if(playing&&!finished){
     elapsed=(performance.now()-startT)/1000;
@@ -509,12 +636,14 @@ function step(dt,t){
     fwd.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
     /* body = thrust: form sets thrust, medium sets drag, shell lift fights gravity */
     if(thrustAmt>0)vel.addScaledVector(fwd,form.thrust*thrustAmt*dt*(coherence>5?1:0.45));
+    if(reverseAmt>0)vel.addScaledVector(fwd,-form.thrust*0.62*reverseAmt*dt*(coherence>5?1:0.45));
     /* left orbital sideways = strafe; pulled down = brake + sink (altitude) */
     if(Math.abs(orbL.x)>0.01){
       tmp.set(Math.cos(yaw),0,-Math.sin(yaw));
       vel.addScaledVector(tmp,orbL.x*form.thrust*0.5*dt);
     }
-    if(orbL.y<-0.01){
+    if(orbL.y<-0.01&&orbL.y>=-0.5){
+      /* brake & sink zone, before reverse kicks in */
       vel.y+=orbL.y*16*dt;
       vel.multiplyScalar(Math.exp(orbL.y*1.1*dt));
     }
@@ -558,7 +687,7 @@ function step(dt,t){
       r.userData.prev=side;
     });
 
-    coherence=Math.max(0,Math.min(100,coherence+(thrustIn?form.coh*Math.max(thrustAmt,0.3):form.coh*0.4+1.2)*dt));
+    coherence=Math.max(0,Math.min(100,coherence+((thrustIn||reverseIn)?form.coh*Math.max(powerAmt,0.3):form.coh*0.4+1.2)*dt));
     topSpeed=Math.max(topSpeed,vel.length());
     if(hull<=0)finish(false);
   } else {
@@ -568,19 +697,26 @@ function step(dt,t){
 
   drone.position.copy(pos);
   drone.rotation.set(-pitch,yaw,roll,'YXZ');
-  drone.scale.lerp(shellTarget,Math.min(1,dt*4.5));
+  shellGroup.scale.lerp(shellTarget,Math.min(1,dt*4.5));
+  morphT+=dt;
+  var pop=Math.min(1,morphT*2.4);
+  var popS=0.55+0.45*(1+2.7*Math.pow(pop-1,3)+1.7*Math.pow(pop-1,2)); /* easeOutBack */
+  stickerGroups[formIdx].scale.setScalar(Math.max(0.4,popS));
   qring.rotation.z+=dt*(1+coherence/40);
-  core.scale.setScalar(1+thrustAmt*0.45+Math.sin(t*6)*0.05);
-  coreMat.emissiveIntensity=2.6+thrustAmt*3.4;
-  coreLight.intensity=70+thrustAmt*160;
+  core.scale.setScalar(1+powerAmt*0.45+Math.sin(t*6)*0.05);
+  coreMat.emissiveIntensity=2.6+powerAmt*3.4;
+  coreLight.intensity=70+powerAmt*160;
+  eyeMat.emissiveIntensity=2.4+reverseAmt*3; /* nose eye flares in reverse */
   eye.position.z=-2.35*1; /* nose eye rides the shell */
   rim.position.copy(pos).add(tmp.set(Math.sin(yaw)*30,10,Math.cos(yaw)*30));
 
-  if(thrustIn&&playing){
-    for(var s=0;s<1+Math.round(thrustAmt*2);s++){
-      tArr[tHead*3]=pos.x+(Math.random()-0.5)*1.4;
-      tArr[tHead*3+1]=pos.y-1.4*drone.scale.y;
-      tArr[tHead*3+2]=pos.z+(Math.random()-0.5)*1.4;
+  if((thrustIn||reverseIn)&&playing){
+    fwd.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+    for(var s=0;s<1+Math.round(powerAmt*2);s++){
+      var ex=reverseIn?fwd.x*3.2:0, ez=reverseIn?fwd.z*3.2:0;
+      tArr[tHead*3]=pos.x+ex+(Math.random()-0.5)*1.4;
+      tArr[tHead*3+1]=pos.y-1.4*shellGroup.scale.y+(reverseIn?1.2:0);
+      tArr[tHead*3+2]=pos.z+ez+(Math.random()-0.5)*1.4;
       tLife[tHead]=0.9; tHead=(tHead+1)%T;
     }
   }
@@ -615,8 +751,8 @@ function step(dt,t){
   sun.position.set(pos.x+60,90,pos.z+40); sun.target.position.copy(pos);
 
   if(AC&&gain){
-    gain.gain.value+=(((playing&&thrustIn)?0.02+thrustAmt*0.04:0.012)-gain.gain.value)*0.1;
-    osc.frequency.value=48+vel.length()*1.5+thrustAmt*26;
+    gain.gain.value+=(((playing&&(thrustIn||reverseIn))?0.02+powerAmt*0.04:0.012)-gain.gain.value)*0.1;
+    osc.frequency.value=48+vel.length()*1.5+thrustAmt*26-reverseAmt*18;
   }
   if(msgTimer>0){msgTimer-=dt; if(msgTimer<=0)document.getElementById('msg').style.opacity=0;}
 
@@ -629,7 +765,7 @@ function step(dt,t){
   document.getElementById('cohval').textContent=Math.round(coherence)+'%';
   document.getElementById('t-vel').textContent=vel.length().toFixed(1)+' m/s';
   document.getElementById('t-alt').textContent=pos.y.toFixed(0)+' m';
-  document.getElementById('t-thrust').textContent=Math.round(thrustAmt*100)+'%';
+  document.getElementById('t-thrust').textContent=reverseIn?('REV '+Math.round(reverseAmt*100)+'%'):(Math.round(thrustAmt*100)+'%');
   document.getElementById('t-orb').textContent=
     'L '+Math.round(orbL.x*100)+','+Math.round(orbL.y*100)+
     ' · R '+Math.round(orbR.x*100)+','+Math.round(orbR.y*100)+(tiltOn?' · TILT':'');
